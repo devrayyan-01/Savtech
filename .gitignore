@@ -1,0 +1,13 @@
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.trash/
+.DS_Store
+Thumbs.db
+
+private/
+.env
+.env.*
+.local/
+__pycache__/
+
