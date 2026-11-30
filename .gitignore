@@ -4,7 +4,6 @@
 .trash/
 .DS_Store
 Thumbs.db
-
 private/
 .env
 .env.*
