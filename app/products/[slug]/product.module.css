@@ -13,8 +13,6 @@
 .workflow h2,.cta h2{max-width:12ch;margin:24px 0 0;font-size:clamp(48px,6.6vw,92px);font-weight:500;line-height:.97;letter-spacing:-.07em}
 .workflow>p{max-width:42ch;margin:42px 0 0;color:var(--quiet);font-size:clamp(18px,2vw,27px);line-height:1.5}
 .cta{padding:140px 0}.cta h2{max-width:17ch}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:50px}
-.actions button{display:inline-flex;align-items:center;justify-content:space-between;gap:50px;min-height:54px;padding:14px 20px;border:1px solid var(--lime);border-radius:100px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer}
-.primary{background:var(--lime);color:#182005}.primary:hover{background:var(--lime)}.secondary{background:transparent;color:var(--ink)}.secondary:hover{background:var(--surface)}
 .next{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:36px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .next span{color:var(--quiet);font-size:13px;text-transform:uppercase;letter-spacing:.12em}.next strong{font-size:clamp(28px,4vw,56px);font-weight:500;letter-spacing:-.05em}.next:hover strong{color:var(--lime)}
 @media(max-width:800px){.main{padding-top:90px}.hero{padding:70px 0 50px}.workflow{grid-template-columns:1fr;gap:20px;padding:100px 0}.workflow>p{margin:0}.cta{padding:100px 0}}

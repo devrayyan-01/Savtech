@@ -108,22 +108,36 @@ def check_particle_hero(page):
         copy.width = field.width; copy.height = field.height;
         const ctx = copy.getContext('2d'); ctx.drawImage(field, 0, 0);
         const px = ctx.getImageData(0, 0, copy.width, copy.height).data;
-        let count = 0;
+        let stars = 0, lime = 0;
         for (let i=0; i<px.length; i+=4) {
-            if (px[i+3]>192 && px[i]>220 && px[i+1]>242 && px[i+2]>152) count++;
+            if (px[i+3]>192 && px[i]>220 && px[i+1]>242 && px[i+2]>152) stars++;
+            if (px[i+3]>195 && px[i+1]>210 && px[i+1]-px[i+2]>80) lime++;
         }
-        resolve(count);
+        resolve({stars,lime});
     }))""")
-    assert highlights > 30, f"Expected pale specular cores within the lime grain field, got {highlights}"
+    assert 0 < highlights["stars"] < 1000, f"Keep a sparse scattering of sparkle highlights: {highlights}"
+    assert highlights["lime"] > 4000, f"The ring and disk should remain brightly lit: {highlights}"
+    # Verify a region of the rim moves even with the pointer outside the hero.
+    frame = """() => new Promise(resolve => requestAnimationFrame(() => {
+        const field=document.querySelector('#sand'), copy=document.createElement('canvas');
+        copy.width=96; copy.height=72;
+        copy.getContext('2d').drawImage(field,field.width*.42,field.height*.07,
+            field.width*.16,field.height*.15,0,0,96,72);
+        resolve(copy.toDataURL());
+    }))"""
+    resting_frame = page.evaluate(frame)
+    page.wait_for_timeout(450)
+    assert resting_frame != page.evaluate(frame), "Orbital grains should rotate at rest"
     idle=[page.evaluate(probe) for _ in range(4)]
     peak=0
     for offset in (-30,12,-10,18):
         page.mouse.move(x+offset,y,steps=2)
         peak=max(peak,page.evaluate(probe))
     assert peak>max(idle)+35, f"Expected lime pointer glow: idle {idle}, peak {peak}"
-    page.mouse.move(1,1)
+    # A stationary pointer must stop exciting the grains even before it leaves.
     page.wait_for_timeout(1750)
-    assert page.evaluate(probe)<peak, "Grains did not settle"
+    assert page.evaluate(probe)<peak, "Pointer glow persisted after motion stopped"
+    page.mouse.move(1,1)
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_timeout(100)
     still=canvas.screenshot()
@@ -140,7 +154,7 @@ def check_routes(browser, url, shots):
     try:
         page.goto(url, wait_until="load")
         assert page.locator("h1").count() == 1, "Home must have one primary heading"
-        assert "Software that earns its place." == " ".join(page.locator(".hero h1").inner_text().split())
+        assert "Brands people notice. Products people use." == " ".join(page.locator(".hero h1").inner_text().split())
         intake = page.get_by_role("region", name="What are you trying to build or improve?")
         assert intake.locator("#idea").count() == 1
         assert intake.bounding_box()["y"] >= page.locator(".hero").bounding_box()["height"]
@@ -148,7 +162,7 @@ def check_routes(browser, url, shots):
         bar = wrapper.locator(".top")
         inset = bar.bounding_box()
         assert 12 <= inset["x"] <= 32 and 8 <= inset["y"] <= 18, f"Header inset: {inset}"
-        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#c7f36a"
+        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#bff45e"
         assert wrapper.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
         assert bar.evaluate("e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=e.clientHeight/2")
         nav = wrapper.get_by_role("navigation").bounding_box()
@@ -331,6 +345,59 @@ def check_motion_controls(browser, url):
         page.close()
 
 
+def check_showcase(browser, url):
+    for width in (320, 1440):
+        page = browser.new_page(viewport={"width": width, "height": 850})
+        try:
+            page.goto(url, wait_until="load")
+            for theme in ("light", "dark"):
+                page.locator("html").evaluate("(e,t)=>e.dataset.theme=t", theme)
+                primary = page.get_by_role("link", name="Start a project", exact=True)
+                secondary = page.get_by_role("link", name="View our work", exact=True)
+                for link in (primary, secondary):
+                    assert link.bounding_box()["height"] >= 44
+                    assert link.evaluate("e=>getComputedStyle(e).textShadow") == "none"
+                    link.hover()
+                    assert link.evaluate("e=>getComputedStyle(e).boxShadow") == "none"
+                assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(191, 244, 94)"
+                primary.click()
+                assert page.locator("#idea").evaluate("e=>e===document.activeElement")
+                secondary.click()
+                assert page.url.endswith("#work")
+            gallery = page.locator("#work")
+            links = gallery.get_by_role("link")
+            assert links.count() == len(PRODUCTS)
+            card = links.first
+            pause = gallery.get_by_role("button", name="Pause portfolio")
+            pause.click()
+            transform = lambda: card.evaluate("e=>e.style.transform")
+            fixed = transform()
+            page.wait_for_timeout(150)
+            assert fixed == transform()
+            gallery.get_by_role("button", name="Next project").click()
+            page.wait_for_function("(old)=>document.querySelector('#work a').style.transform!==old", arg=fixed)
+            page.emulate_media(reduced_motion="reduce")
+            for link in links.all():
+                link.focus()
+                assert 0 < link.bounding_box()["x"] + link.bounding_box()["width"]/2 < width
+            expected = links.last.get_attribute("href")
+            page.keyboard.press("Enter")
+            page.wait_for_url("**" + expected)
+            page.goto(url, wait_until="load")
+            strip = page.get_by_role("region", name="Our stack and capabilities")
+            assert strip.get_by_role("list", name="Technology stack").count() == 1
+            row = strip.get_by_role("list").first.locator("..")
+            assert row.evaluate("e=>getComputedStyle(e).animationName") == "none"
+            page.emulate_media(reduced_motion="no-preference")
+            strip.get_by_role("button", name="Pause stack slider").click()
+            assert row.evaluate("e=>getComputedStyle(e).animationPlayState") == "paused"
+            strip.get_by_role("button", name="Play stack slider").click()
+            assert row.evaluate("e=>getComputedStyle(e).animationPlayState") == "running"
+            assert_no_horizontal_overflow(page, "showcase")
+        finally:
+            page.close()
+
+
 def check_mobile(browser, url, shots):
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
                             has_touch=True, device_scale_factor=1, reduced_motion="reduce")
@@ -396,6 +463,7 @@ def main():
                     check_planner_and_contact(browser, url, inquiry_dir, args.screenshot_dir)
                     check_mobile(browser, url, args.screenshot_dir)
                     check_motion_controls(browser, url)
+                    check_showcase(browser, url)
                 finally:
                     browser.close()
             print(f"Browser smoke passed: {url}; inquiry writes: {'isolated' if inquiry_dir else 'skipped'}")

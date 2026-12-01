@@ -4,10 +4,10 @@
 .nav-trigger[aria-expanded=true] .menu-glyph i:last-child {opacity:1}
 
 @media (prefers-reduced-motion:no-preference) {
-  :where(button:not(.scroll-handle),.contact,.pill,.work-link) {
+  :where(button:not(.scroll-handle),.contact,.pill) {
     transition:scale 120ms ease-out;
   }
-  :where(button:not(.scroll-handle),.contact,.pill,.work-link):active {
+  :where(button:not(.scroll-handle),.contact,.pill):active {
     scale:.97;transition-duration:0s;
   }
   .menu-glyph i {transition:opacity 160ms ease-out,filter 160ms ease-out}

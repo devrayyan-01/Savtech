@@ -1,0 +1,40 @@
+.action, .sv-planner__button {
+  display:inline-flex; align-items:center; justify-content:center; gap:.85rem;
+  min-height:2.875rem; padding:.63rem 1.2rem; border:1px solid var(--line); border-radius:999px;
+  font:600 .94rem/1.2 Space,Arial,sans-serif; text-decoration:none; text-shadow:none;
+}
+.action-primary, .sv-planner__button--primary, .top .contact, .send {
+  background:var(--lime); color:#182005; border-color:color-mix(in srgb,var(--lime) 72%,#182005);
+}
+.action-secondary, .sv-planner__button:not(.sv-planner__button--primary), .round-control {
+  color:var(--ink); background:var(--ground); border:1px solid color-mix(in srgb,var(--quiet) 60%,var(--ground));
+}
+.round-control {
+  display:inline-grid; place-items:center; flex:none; width:2.75rem; height:2.75rem;
+  padding:0; border-radius:50%; font:500 1.125rem/1 Space,Arial,sans-serif;
+}
+.hero-links, .studio-actions {display:flex;flex-wrap:wrap;gap:.65rem}
+.hero-links {margin-top:1.55rem}
+.hero-links .action {min-width:9.75rem;justify-content:space-between}
+.action span[aria-hidden] {display:inline-flex;font:1.1rem/1 Arial,sans-serif}
+.top .contact {min-height:2.5rem;margin-block:2px;font-weight:600}
+.top .nav-trigger,.sv-planner__close {min-height:2.75rem}
+.sv-planner__close {width:2.75rem;flex:none}
+:is(a,button,summary,input,textarea):focus-visible {
+  outline:2px solid var(--ink);outline-offset:3px
+}
+.action:disabled,.sv-planner__button:disabled {opacity:.55;cursor:default}
+@media(hover:hover) {
+  :is(.action-primary,.sv-planner__button--primary,.top .contact,.send):hover:not(:disabled) {
+    border-color:currentColor;background:var(--lime);color:#182005;
+  }
+  :is(.action-secondary,.round-control,.sv-planner__button:not(.sv-planner__button--primary)):hover:not(:disabled) {
+    background:var(--surface);border-color:var(--ink);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .action,.round-control {transition:background-color 160ms ease-out,border-color 160ms ease-out,scale 120ms ease-out}
+  .action:active,.round-control:active {scale:.97;transition-duration:0s}
+}
+@media(max-width:460px){.top .contact{width:2.75rem}.hero-links .action{min-width:0;padding-inline:1rem}}
+@media(max-width:355px){.hero-links{gap:.42rem}.hero-links .action{gap:.5rem;padding-inline:.75rem}}

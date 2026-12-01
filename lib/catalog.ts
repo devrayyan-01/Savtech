@@ -38,12 +38,12 @@ export const products = [
 ] as const;
 
 export const services = [
-  { name: 'Web Development', description: 'Fast, accessible websites and web applications built around the tasks your visitors come to finish.' },
-  { name: 'Mobile Apps', description: 'Mobile experiences for the people who need your product away from their desks.' },
-  { name: 'E-commerce', description: 'Storefronts, checkout flows and order workflows designed around the way you sell.' },
-  { name: 'Branding & Growth Marketing', description: 'A clear identity, consistent launch materials and campaigns tied to a business goal.' },
-  { name: 'Custom Software', description: 'Internal tools and business systems that fit the way your team works.' },
-  { name: 'UI/UX Design', description: 'Interface design, user flows and prototypes that let you test an idea before building it.' },
-  { name: 'AI & Automation', description: 'Assistants and workflows that reduce repetitive work and keep people in control.' },
-  { name: 'Cloud & DevOps', description: 'Deployment, infrastructure and delivery workflows for operating the systems we build.' },
+  { name: 'Web Development', description: 'Give visitors a clear path from their first question to a booking, purchase or inquiry.', deliverables: 'Responsive websites, content management and forms that connect to your team.' },
+  { name: 'Mobile Apps', description: 'Let customers book a service or field teams record a job while they’re on the move.', deliverables: 'Mobile prototypes, app development and release preparation.' },
+  { name: 'E-commerce', description: 'Help shoppers find the right product, pay for it and follow their order.', deliverables: 'Product catalogs, checkout integrations and order management.' },
+  { name: 'Branding & Growth Marketing', description: 'Give your brand a recognizable voice and carry it from the first ad to the landing page.', deliverables: 'Visual identity, campaign creative and conversion tracking.' },
+  { name: 'Custom Software', description: 'Bring the work scattered across spreadsheets and inboxes into one place.', deliverables: 'Internal tools, ERP integrations and dashboards built around your workflow.' },
+  { name: 'UI/UX Design', description: 'Find where people get stuck and test a clearer way through before development begins.', deliverables: 'User flows, clickable prototypes and reusable interface components.' },
+  { name: 'AI & Automation', description: 'Route incoming requests, extract information or flag an exception for someone to review.', deliverables: 'Workflow automation, AI integrations and human review steps.' },
+  { name: 'Cloud & DevOps', description: 'Release updates with a repeatable process and see when a running service needs attention.', deliverables: 'Deployment pipelines, monitoring and backup workflows.' },
 ] as const;

@@ -8,6 +8,7 @@ import ThemeSwitch from '../components/ThemeSwitch';
 import './globals.css';
 import './planner.css';
 import './motion.css';
+import './controls.css';
 
 export const metadata: Metadata = {
   title: { default: 'Savtech — Digital product studio', template: '%s | Savtech' },

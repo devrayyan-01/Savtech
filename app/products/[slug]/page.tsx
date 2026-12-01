@@ -44,8 +44,8 @@ export default async function ProductPage({ params }: Props) {
         <p className={styles.eyebrow}>Your next project</p>
         <h2 id="project-cta-title">Have a problem like this to solve<span>?</span></h2>
         <div className={styles.actions}>
-          <button type="button" data-plan={product.detail} className={styles.primary}>Plan a project <span aria-hidden="true">↗</span></button>
-          <button type="button" data-contact className={styles.secondary}>Contact the studio <span aria-hidden="true">↗</span></button>
+          <button type="button" data-plan={product.detail} className="action action-primary">Plan a project <span aria-hidden="true">↗</span></button>
+          <button type="button" data-contact className="action action-secondary">Contact the studio <span aria-hidden="true">↗</span></button>
         </div>
       </section>
       <Link className={styles.next} href={`/products/${next.slug}`}><span>Next product</span><strong>{next.name} ↗</strong></Link>

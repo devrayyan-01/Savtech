@@ -12,16 +12,15 @@ uniform float spread;
 uniform float time, density;
 varying float strength, heat, glint;
 void main() {
-  vec2 position = grain.xy + motion.xy / size;
-  position.x += (grain.x - .5) * (spread - 1.);
+  vec2 position = vec2((grain.x - .5) * spread + .5, grain.y) + motion.xy / size;
   gl_Position = vec4((position * 2. - 1.) * vec2(1., -1.), 0., 1.);
   heat = motion.z;
-  float sparkle = pow(max(0., sin(time * 2.7 + grain.w * 91.)), 8.);
+  float sparkle = pow(max(0., sin(time * .62 + grain.w * 91.)), 8.);
   strength = min(1., grain.z + sparkle * grain.w * grain.z * .55 + heat);
   float angle = atan(grain.y - .48, grain.x - .5);
-  float sweep = .5 + .5 * cos(2. * angle - time * 1.35 + grain.w * 2.);
-  glint = smoothstep(.84, .995, grain.w) * clamp(smoothstep(.15,.77,grain.z) * (.35 + .65 * sweep) + heat, 0., 1.);
-  gl_PointSize = density * (1.65 + 5.2 * strength + heat * 4. + glint * 18.) * clamp(size.x / 800., .7, 1.15);
+  float sweep = .5 + .5 * cos(2. * angle - time * .32 + grain.w * 2.);
+  glint = smoothstep(.984, .998, grain.w) * clamp(smoothstep(.15,.77,grain.z) * (.35 + .65 * sweep) + heat, 0., 1.);
+  gl_PointSize = density * (1.65 + 5.2 * strength + heat * 4. + glint * 9.) * clamp(size.x / 800., .7, 1.15);
 }`;
 const fragmentSource = `
 precision mediump float;
@@ -35,7 +34,7 @@ void main() {
   vec3 color = mix(lime * .32, lime, smoothstep(.06, .55, strength + core * .30));
   float rays = exp(-24. * min(abs(p.x),abs(p.y))) * (1.-smoothstep(.07,.88,r)) * glint;
   float highlight = clamp(core * glint * 1.7 + rays * .65, 0., 1.);
-  color = mix(color, mix(lime,vec3(1.),.78), highlight);
+  color = mix(color, mix(lime,vec3(1.),.53), highlight);
   float alpha = min(1., core * (.24 + strength * 1.4) + halo * (.12 + strength * .45 + heat * .2 + glint * .45) + rays * .7);
   gl_FragColor = vec4(color, alpha);
 }`;
@@ -121,22 +120,28 @@ export default function ParticleHero() {
       last = ms;
       elapsed += dt;
       const step = dt * 60, damping = Math.pow(.88, step);
+      // Gently bank the image as a single tilted disk, retaining the lensed silhouette.
+      const angle = reduced.matches ? 0 : .065 * Math.sin(elapsed * .12);
+      const cosine = Math.cos(angle), sine = Math.sin(angle);
+      const activity = pointer.active ? Math.max(0, 1 - (ms - pointer.last) / 260) : 0;
       const reach2 = pointer.radius * pointer.radius;
       if (!reduced.matches) {
         for (let g = 0, m = 0, v = 0; g < grains.length; g += 4, m += 3, v += 2) {
-          const dx = ((grains[g] - .5) * spread + .5) * width + motion[m] - pointer.x;
-          const dy = grains[g + 1] * height + motion[m + 1] - pointer.y;
+          const u = (grains[g] - .5) * spread * width, w = (grains[g + 1] - .5) * height;
+          const orbitX = u * (cosine - 1) - w * sine, orbitY = u * sine + w * (cosine - 1);
+          const dx = width * .5 + u + motion[m] - pointer.x;
+          const dy = height * .5 + w + motion[m + 1] - pointer.y;
           const distance2 = dx * dx + dy * dy;
           let heat = 0;
-          if (pointer.active && distance2 < reach2) {
+          if (activity > 0 && distance2 < reach2) {
             const distance = Math.sqrt(distance2) || .01;
-            heat = 1 - distance / pointer.radius;
+            heat = (1 - distance / pointer.radius) * activity;
             const force = heat * 2.1 * step / distance;
             velocity[v] += dx * force;
             velocity[v + 1] += dy * force;
           }
-          velocity[v] = (velocity[v] - motion[m] * .018 * step) * damping;
-          velocity[v + 1] = (velocity[v + 1] - motion[m + 1] * .018 * step) * damping;
+          velocity[v] = (velocity[v] - (motion[m] - orbitX) * .018 * step) * damping;
+          velocity[v + 1] = (velocity[v + 1] - (motion[m + 1] - orbitY) * .018 * step) * damping;
           motion[m] += velocity[v] * step;
           motion[m + 1] += velocity[v + 1] * step;
           motion[m + 2] = Math.max(heat, motion[m + 2] * damping);
@@ -159,7 +164,7 @@ export default function ParticleHero() {
     const resize = new ResizeObserver(() => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      spread = Math.max(1, Math.min(1.9, height * 2 / width));
+      spread = Math.max(1, Math.min(1.43, height * 1.26 / width));
       gl.uniform1f(spreadUniform, spread);
       const dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
@@ -174,8 +179,8 @@ export default function ParticleHero() {
       if (reduced.matches || !visible) return;
       const rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left, y = event.clientY - rect.top;
-      const speed = pointer.active ? Math.hypot(x - pointer.x, y - pointer.y) / Math.max(8, event.timeStamp - pointer.last) : 0;
-      Object.assign(pointer, { x, y, radius: Math.min(170, 72 + speed * 110), active: true, last: event.timeStamp });
+      const speed = pointer.active ? Math.hypot(x - pointer.x, y - pointer.y) / Math.max(8, performance.now() - pointer.last) : 0;
+      Object.assign(pointer, { x, y, radius: Math.min(118, 64 + speed * 31), active: true, last: performance.now() });
     };
     const release = () => { pointer.active = false; };
     const endTouch = (event: PointerEvent) => { if (event.pointerType === 'touch') release(); };
@@ -187,8 +192,8 @@ export default function ParticleHero() {
       velocity = new Float32Array(count * 2);
       for (let i = 0; i < count; i++) {
         const seed = grains[i * 4 + 3], angle = seed * 301;
-        motion[i * 3] = Math.cos(angle) * seed * canvas.clientWidth * .19;
-        motion[i * 3 + 1] = Math.sin(angle) * seed * canvas.clientHeight * .24;
+        motion[i * 3] = Math.cos(angle) * seed * canvas.clientWidth * .012;
+        motion[i * 3 + 1] = Math.sin(angle) * seed * canvas.clientHeight * .013;
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, homes); gl.bufferData(gl.ARRAY_BUFFER, grains, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, offsets); gl.bufferData(gl.ARRAY_BUFFER, motion, gl.DYNAMIC_DRAW);
