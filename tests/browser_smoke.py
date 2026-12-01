@@ -99,6 +99,7 @@ def check_particle_hero(page):
     }))"""
     box=canvas.bounding_box()
     x,y=box['x']+box['width']*.48,box['y']+box['height']*.10
+    page.wait_for_timeout(1450)
     idle=[page.evaluate(probe) for _ in range(4)]
     peak=0
     for offset in (-30,12,-10,18):
@@ -124,8 +125,15 @@ def check_routes(browser, url, shots):
     try:
         page.goto(url, wait_until="load")
         assert page.locator("h1").count() == 1, "Home must have one primary heading"
+        assert "We ship software" in page.locator(".hero h1").inner_text()
+        intake = page.get_by_role("region", name="What are you trying to build or improve?")
+        assert intake.locator("#idea").count() == 1
+        assert intake.bounding_box()["y"] >= page.locator(".hero").bounding_box()["height"]
         wrapper = page.locator(".site-header")
         bar = wrapper.locator(".top")
+        inset = bar.bounding_box()
+        assert 12 <= inset["x"] <= 32 and 8 <= inset["y"] <= 18, f"Header inset: {inset}"
+        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#c7f36a"
         assert wrapper.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
         assert bar.evaluate("e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=e.clientHeight/2")
         nav = wrapper.get_by_role("navigation").bounding_box()
@@ -134,6 +142,28 @@ def check_routes(browser, url, shots):
         current_link = wrapper.locator('a[aria-current="location"]')
         assert current_link.inner_text() == "Home"
         screenshot(page, shots, "home-desktop")
+        handle = page.get_by_role("scrollbar", name="Scroll vertically")
+        page.mouse.move(1438, 205)
+        handle.wait_for(state="visible")
+        handle_box = handle.bounding_box()
+        hx = handle_box["x"] + handle_box["width"] / 2
+        hy = handle_box["y"] + handle_box["height"] / 2
+        page.mouse.move(hx, hy)
+        page.mouse.down()
+        page.mouse.move(hx, hy + 130, steps=5)
+        page.mouse.up()
+        assert page.evaluate("window.scrollY > 50")
+        page.mouse.move(1438, 205)
+        handle.focus()
+        page.keyboard.press("End")
+        assert page.evaluate("window.scrollY > 500")
+        page.keyboard.press("Home")
+        handle.evaluate("e => e.blur()")
+        page.mouse.move(600, 240)
+        handle.wait_for(state="hidden")
+        page.emulate_media(forced_colors="active")
+        assert page.locator("html").evaluate("e => getComputedStyle(e).scrollbarWidth") != "none"
+        page.emulate_media(forced_colors="none")
         wrapper.get_by_role("link", name="Services").click()
         wrapper.locator('a[href="/#services"][aria-current]').wait_for()
         for slug, title in PRODUCTS.items():
@@ -236,6 +266,8 @@ def check_mobile(browser, url, shots):
             path = "" if slug is None else f"/products/{slug}"
             page.goto(url + path, wait_until="load")
             if not slug:
+                art = page.locator(".hero-art").bounding_box()
+                assert art["x"] >= 0 and art["x"] + art["width"] <= 391, "Black hole extends past the phone edges"
                 menu = page.get_by_role("button", name="Menu")
                 menu.click()
                 assert page.get_by_role("navigation").get_by_role("link", name="Services").is_visible()

@@ -20,6 +20,8 @@ Docker Compose serves the site at http://127.0.0.1:4390. The image runs as a non
 
 ## Visual design
 
-The centered black hole uses a transparent WebGL particle field with a smaller footprint. The dark theme uses luminous grains, and the light theme uses graphite grains on the page background. Both respond with the same lime pointer glow. Reduced motion uses a still frame, and the CSS artwork provides a fallback when WebGL is unavailable. The fixed star field continues through the studio, portfolio and product pages.
+The homepage shows the full particle black hole above “Most agencies sell decks. We ship software.” The project question and input occupy the following section. Grains assemble on entry, scatter around the pointer and spring home using the earlier preview’s movement. Both themes draw the same acid-lime particles (#C7F36A). Reduced motion uses a still frame, and CSS supplies the fallback artwork. The fixed star field continues through the studio, portfolio and product pages.
 
 The sticky header is a slim translucent capsule on a transparent wrapper. Its centered navigation highlights the section in view. The wordmark and hero use self-hosted Orbitron, with Space Grotesk for navigation and body text. The logo and controls sit at opposite ends. Phones expose the links through a centered Menu button.
+
+Scroll handles follow Trivio’s narrow edge-reveal behavior. Pointer dragging and keyboard navigation are available. Forced-colors mode uses native scrollbars.

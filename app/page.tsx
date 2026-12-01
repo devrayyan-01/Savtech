@@ -7,16 +7,20 @@ export default function Home() {
   return <main id="main">
     <section className="hero" aria-labelledby="hero-title">
       <ParticleHero />
-      <div className="wrap hero-inner"><div className="hero-copy">
-        <p className="discipline"><i />Digital product studio</p>
-        <h1 id="hero-title">What are you trying<br />to build or <span>improve?</span></h1>
+      <div className="wrap hero-inner">
+        <h1 id="hero-title"><small>Most agencies sell decks.</small>We ship software<span>.</span></h1>
+        <p className="hero-proof">Our team built its own project workspace, live chat, and ERP software. Yours next.</p>
+        <div className="hero-links"><a className="contact" href="#project-intake">Start a project ↗</a>
+          <a href="#work" className="work-link">View our work <span aria-hidden="true">↘</span></a></div>
+      </div>
+    </section>
+    <section className="wrap project-intake" id="project-intake" aria-labelledby="project-question">
+        <h2 id="project-question">What are you trying to build or improve?</h2>
         <form id="project-form">
           <label className="sr" htmlFor="idea">Describe your project</label>
           <input id="idea" name="idea" placeholder="Describe your project…" maxLength={2000} required />
           <button type="submit" className="send" aria-label="Start the project planner">→</button>
         </form>
-        <a href="#work" className="work-link">View our work <span aria-hidden="true">↘</span></a>
-      </div></div>
     </section>
     <div className="wrap bridge"><span>AI systems <b>/</b> Apps <b>/</b> Business solutions</span><a href="#products">Explore products ↓</a></div>
     <section id="products"><ProductOrbit /></section>

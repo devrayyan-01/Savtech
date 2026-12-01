@@ -16,4 +16,4 @@ The eight agency services and four portfolio products appear on a Next.js site. 
 
 ## Design
 
-Center the project question inside a black-hole hero. Bright orbital grains respond to the pointer with the same acid lime used by the theme switch in light and dark modes. Carry a quieter star field through the site and retain the interactive product orbit and reduced-motion support.
+Lead with the studio's software delivery message and a fully framed particle black hole. The project question and editable input belong in a separate section immediately below the hero. This replaces the earlier direction to put the question inside the event horizon. Bright grains use the palette's acid lime in both themes and spring back after pointer interaction. Carry a quieter star field through the site and retain the interactive product orbit and reduced-motion support.

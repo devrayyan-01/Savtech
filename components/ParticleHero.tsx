@@ -2,167 +2,202 @@
 
 import { useEffect, useRef } from 'react';
 
-// Each particle keeps its original place in the accretion disk. The vertex shader
-// evaluates drift and the short pointer trail without moving buffers each frame.
+// Each point has a dense lime core and a wider, softer halo. Both themes draw
+// the same transparent frame, including the darker under-edge for contrast.
 const vertexSource = `
 attribute vec4 grain;
+attribute vec3 motion;
 uniform vec2 size;
-uniform float time, density, lightMode, still;
-uniform vec4 brush[6];
-uniform vec2 starts[6];
-uniform vec3 lime;
-varying vec3 tint;
-varying float opacity;
-void main(){
-  vec2 home = grain.xy * size;
-  float brightness = grain.z, seed = grain.w;
-  vec2 radial = home - size * vec2(.50,.51);
-  vec2 tangent = normalize(vec2(-radial.y,radial.x) + .001);
-  float phase = time * (1.3 + .8 * seed) + seed * 31.;
-  float orbitalWave = sin(time * 1.65 + atan(radial.y,radial.x) * 3. + brightness);
-  vec2 drift = tangent * (orbitalWave * 7. + sin(phase) * (1.4 + seed * 2.8));
-  float heat = 0.;
-  vec2 impulse = vec2(0.);
-  for(int i=0;i<6;i++){
-    float age = max(0., time - brush[i].z);
-    vec2 stroke = brush[i].xy - starts[i];
-    float along = clamp(dot(home-starts[i],stroke)/max(dot(stroke,stroke),.01),0.,1.);
-    vec2 delta = home - starts[i] - along*stroke;
-    float speed = brush[i].w;
-    float reach = (1.-smoothstep(4.,37.+speed*36.,length(delta))) * exp(-5.4*age);
-    if(reach>heat){
-      heat=reach;
-      vec2 outward=normalize(delta + vec2(cos(seed*39.),sin(seed*39.)) + .001);
-      vec2 sweep=stroke/max(1.,length(stroke));
-      impulse=(outward*(14.+45.*seed)+sweep*(9.+22.*speed)+tangent*(seed-.5)*17.)*reach;
-    }
-  }
-  heat *= 1.-still;
-  vec2 pos=home+(drift+impulse)*(1.-still);
-  gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
-  gl_PointSize=density*clamp((.88+1.6*brightness+.35*seed)*(size.x/920.)+heat*4.,1.1,8.);
-  vec3 darkInk=mix(vec3(.44,.55,.29),mix(lime,vec3(.96,.98,.90),seed*.85),brightness);
-  vec3 dayInk=mix(vec3(.22,.27,.20),vec3(.45,.52,.33),seed);
-  tint=mix(mix(darkInk,dayInk,lightMode),lime,smoothstep(.04,.55,heat));
-  opacity=min(.98,.15+.79*sqrt(brightness)+heat*.8);
+uniform float time, density;
+varying float strength, heat;
+void main() {
+  vec2 position = grain.xy + motion.xy / size;
+  gl_Position = vec4((position * 2. - 1.) * vec2(1., -1.), 0., 1.);
+  heat = motion.z;
+  float sparkle = pow(max(0., sin(time * 2.7 + grain.w * 91.)), 8.);
+  strength = min(1., grain.z + sparkle * grain.w * grain.z * .55 + heat);
+  gl_PointSize = density * (1.65 + 5.2 * strength + heat * 4.) * clamp(size.x / 800., .7, 1.15);
 }`;
 const fragmentSource = `
 precision mediump float;
-varying vec3 tint;
-varying float opacity;
-void main(){
-  float r=length(gl_PointCoord-.5)*2.;
-  gl_FragColor=vec4(tint,opacity*(1.-smoothstep(.32,1.,r)));
+uniform vec3 lime;
+varying float strength, heat;
+void main() {
+  float r = length(gl_PointCoord - .5) * 2.;
+  float core = 1. - smoothstep(.18, .48, r);
+  float halo = exp(-4. * r * r) * (1. - smoothstep(.78, 1., r));
+  vec3 color = mix(lime * .32, lime, smoothstep(.06, .55, strength + core * .30));
+  float alpha = min(1., core * (.24 + strength * 1.4) + halo * (.12 + strength * .45 + heat * .2));
+  gl_FragColor = vec4(color, alpha);
 }`;
 
-function makeProgram(gl:WebGLRenderingContext) {
-  const program=gl.createProgram();
-  if(!program) return null;
-  for(const [type, source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]] as const) {
-    const shader=gl.createShader(type);
-    if(!shader){gl.deleteProgram(program);return null;}
-    gl.shaderSource(shader,source); gl.compileShader(shader);
-    gl.attachShader(program,shader); gl.deleteShader(shader);
+function makeProgram(gl: WebGLRenderingContext) {
+  const program = gl.createProgram();
+  if (!program) return null;
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) { gl.deleteProgram(program); return null; }
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
   }
   gl.linkProgram(program);
-  if(gl.getProgramParameter(program,gl.LINK_STATUS)) return program;
-  gl.deleteProgram(program); return null;
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+  gl.deleteProgram(program);
+  return null;
 }
 
-function sampleGrains(image:HTMLImageElement) {
-  const sample=document.createElement('canvas');
-  sample.width=1200; sample.height=Math.round(sample.width*image.height/image.width);
-  const ctx=sample.getContext('2d')!;
-  ctx.drawImage(image,0,0,sample.width,sample.height);
-  const pixels=ctx.getImageData(0,0,sample.width,sample.height).data;
-  const points:number[]=[];
-  let random=7;
-  for(let y=0;y<sample.height;y+=2) for(let x=0;x<sample.width;x+=2){
-    random=(Math.imul(random,1664525)+1013904223)>>>0;
-    const seed=random/4294967296;
-    const px=x+(random&1), py=Math.min(y+((random>>>13)&1),sample.height-1);
-    const intensity=pixels[(py*sample.width+px)*4+1]/255;
-    if(intensity>.048) points.push(px/sample.width,py/sample.height,intensity,seed);
+function sampleGrains(image: HTMLImageElement) {
+  const sample = document.createElement('canvas');
+  sample.width = 1000;
+  sample.height = Math.round(sample.width * image.height / image.width);
+  const ctx = sample.getContext('2d')!;
+  ctx.drawImage(image, 0, 0, sample.width, sample.height);
+  const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
+  const points: number[] = [];
+  let state = 41;
+  function random() {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  }
+  for (let y = 0; y < sample.height; y += 3) {
+    for (let x = 0; x < sample.width; x += 3) {
+      const px = Math.min(sample.width - 1, x + Math.floor(random() * 3));
+      const py = Math.min(sample.height - 1, y + Math.floor(random() * 3));
+      const intensity = pixels[(py * sample.width + px) * 4 + 1] / 255;
+      if (intensity > .045) points.push(px / sample.width, py / sample.height, intensity, random());
+    }
   }
   return new Float32Array(points);
 }
 
 export default function ParticleHero() {
-  const ref=useRef<HTMLCanvasElement>(null);
-  useEffect(()=>{
-    const canvas=ref.current, hero=canvas?.closest('section');
-    if(!canvas || !hero) return;
-    const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false});
-    if(!gl) return;
-    const program=makeProgram(gl);
-    if(!program) return;
-    const buffer=gl.createBuffer();
-    gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-    const grain=gl.getAttribLocation(program,'grain');
-    gl.enableVertexAttribArray(grain);gl.vertexAttribPointer(grain,4,gl.FLOAT,false,0,0);
-    const uniform=(name:string)=>gl.getUniformLocation(program,name);
-    const clock=uniform('time'), brushUniform=uniform('brush[0]'), startsUniform=uniform('starts[0]');
-    const size=uniform('size'), density=uniform('density'), light=uniform('lightMode'), still=uniform('still');
-    const rgb=getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().slice(1);
-    gl.uniform3f(uniform('lime'),parseInt(rgb.slice(0,2),16)/255,parseInt(rgb.slice(2,4),16)/255,parseInt(rgb.slice(4,6),16)/255);
-    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    const brush=new Float32Array(24), starts=new Float32Array(12);
-    for(let i=0;i<6;i++) brush[i*4+2]=-100;
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let count=0, frame=0, visible=false, cursor=0;
-    let previous:{x:number;y:number;time:number}|null=null;
-    const draw=(ms:number)=>{
-      frame=0;
-      if(!count || !visible || document.hidden) return;
-      gl.uniform1f(clock,ms/1000);gl.uniform4fv(brushUniform,brush);gl.uniform2fv(startsUniform,starts);
-      gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);
-      canvas.dataset.ready='true';
-      if(!reduced.matches) frame=requestAnimationFrame(draw);
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const hero = canvas?.closest('section');
+    if (!canvas || !hero) return;
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false });
+    if (!gl) return;
+    const program = makeProgram(gl);
+    if (!program) return;
+    gl.useProgram(program);
+    const bind = (name: string, length: number) => {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      const location = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, length, gl.FLOAT, false, 0, 0);
+      return buffer;
     };
-    const sync=()=>{
-      cancelAnimationFrame(frame);frame=0;
-      gl.uniform1f(light,document.documentElement.dataset.theme==='light'?1:0);
-      gl.uniform1f(still,reduced.matches?1:0);
-      if(visible && !document.hidden && count) frame=requestAnimationFrame(draw);
-    };
-    const resize=new ResizeObserver(()=>{
-      const dpr=Math.min(devicePixelRatio || 1,1.75);
-      canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));
-      canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
-      gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(size,canvas.clientWidth,canvas.clientHeight);
-      gl.uniform1f(density,dpr);sync();
-    });
-    const theme=new MutationObserver(sync);
-    const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
-    function move(event:PointerEvent){
-      if(!canvas || reduced.matches || !visible) return;
-      const rect=canvas.getBoundingClientRect();
-      const x=event.clientX-rect.left,y=event.clientY-rect.top,time=performance.now();
-      const from=previous && time-previous.time<150 ? previous : {x,y,time};
-      const speed=Math.min(1,Math.hypot(x-from.x,y-from.y)/Math.max(8,time-from.time)/2);
-      starts.set([from.x,from.y],cursor*2);brush.set([x,y,time/1000,speed],cursor*4);
-      cursor=(cursor+1)%6;previous={x,y,time};
+    const homes = bind('grain', 4), offsets = bind('motion', 3);
+    const size = gl.getUniformLocation(program, 'size'), time = gl.getUniformLocation(program, 'time');
+    const density = gl.getUniformLocation(program, 'density');
+    const hex = getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().slice(1);
+    const color = parseInt(hex, 16);
+    gl.uniform3f(gl.getUniformLocation(program, 'lime'), (color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = { x: 0, y: 0, radius: 72, active: false, last: 0 };
+    let grains = new Float32Array(), motion = new Float32Array(), velocity = new Float32Array();
+    let width = 0, height = 0, visible = false, frame = 0, last = 0, elapsed = 0;
+    function draw(ms: number) {
+      frame = 0;
+      const dt = last ? Math.min((ms - last) / 1000, 1 / 30) : 1 / 60;
+      last = ms;
+      elapsed += dt;
+      const step = dt * 60, damping = Math.pow(.88, step);
+      const reach2 = pointer.radius * pointer.radius;
+      if (!reduced.matches) {
+        for (let g = 0, m = 0, v = 0; g < grains.length; g += 4, m += 3, v += 2) {
+          const dx = grains[g] * width + motion[m] - pointer.x;
+          const dy = grains[g + 1] * height + motion[m + 1] - pointer.y;
+          const distance2 = dx * dx + dy * dy;
+          let heat = 0;
+          if (pointer.active && distance2 < reach2) {
+            const distance = Math.sqrt(distance2) || .01;
+            heat = 1 - distance / pointer.radius;
+            const force = heat * 2.1 * step / distance;
+            velocity[v] += dx * force;
+            velocity[v + 1] += dy * force;
+          }
+          velocity[v] = (velocity[v] - motion[m] * .018 * step) * damping;
+          velocity[v + 1] = (velocity[v + 1] - motion[m + 1] * .018 * step) * damping;
+          motion[m] += velocity[v] * step;
+          motion[m + 1] += velocity[v + 1] * step;
+          motion[m + 2] = Math.max(heat, motion[m + 2] * damping);
+        }
+      }
+      gl!.bindBuffer(gl!.ARRAY_BUFFER, offsets);
+      gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, motion);
+      gl!.uniform1f(time, reduced.matches ? 0 : elapsed);
+      gl!.clear(gl!.COLOR_BUFFER_BIT);
+      gl!.drawArrays(gl!.POINTS, 0, grains.length / 4);
+      canvas!.dataset.ready = 'true';
+      if (!reduced.matches) frame = requestAnimationFrame(draw);
     }
-    const release=()=>{previous=null;};
-    const image=new Image();
-    image.onload=()=>{
-      const points=sampleGrains(image);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
-      count=points.length/4;sync();
+    function sync() {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (reduced.matches) { motion.fill(0); velocity.fill(0); pointer.active = false; }
+      if (visible && !document.hidden && width && grains.length) frame = requestAnimationFrame(draw);
+    }
+    const resize = new ResizeObserver(() => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(size, width, height);
+      gl.uniform1f(density, dpr);
+      sync();
+    });
+    const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const move = (event: PointerEvent) => {
+      if (reduced.matches || !visible) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      const speed = pointer.active ? Math.hypot(x - pointer.x, y - pointer.y) / Math.max(8, event.timeStamp - pointer.last) : 0;
+      Object.assign(pointer, { x, y, radius: Math.min(170, 72 + speed * 110), active: true, last: event.timeStamp });
     };
-    image.src='/assets/black-hole.webp';
-    resize.observe(canvas);visibility.observe(hero);theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-    hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move);
-    hero.addEventListener('pointerleave',release);hero.addEventListener('pointercancel',release);
-    reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
-    const lost=()=>{delete canvas.dataset.ready;cancelAnimationFrame(frame);count=0;};
-    canvas.addEventListener('webglcontextlost',lost);
-    return ()=>{
-      image.onload=null;resize.disconnect();visibility.disconnect();theme.disconnect();cancelAnimationFrame(frame);
-      hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerdown',move);
-      hero.removeEventListener('pointerleave',release);hero.removeEventListener('pointercancel',release);
-      reduced.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);
-      canvas.removeEventListener('webglcontextlost',lost);gl.deleteBuffer(buffer);gl.deleteProgram(program);
+    const release = () => { pointer.active = false; };
+    const endTouch = (event: PointerEvent) => { if (event.pointerType === 'touch') release(); };
+    const image = new Image();
+    image.onload = () => {
+      grains = sampleGrains(image);
+      const count = grains.length / 4;
+      motion = new Float32Array(count * 3);
+      velocity = new Float32Array(count * 2);
+      for (let i = 0; i < count; i++) {
+        const seed = grains[i * 4 + 3], angle = seed * 301;
+        motion[i * 3] = Math.cos(angle) * seed * canvas.clientWidth * .19;
+        motion[i * 3 + 1] = Math.sin(angle) * seed * canvas.clientHeight * .24;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, homes); gl.bufferData(gl.ARRAY_BUFFER, grains, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, offsets); gl.bufferData(gl.ARRAY_BUFFER, motion, gl.DYNAMIC_DRAW);
+      sync();
     };
-  },[]);
+    image.src = '/assets/black-hole.webp';
+    resize.observe(canvas); visibility.observe(hero);
+    hero.addEventListener('pointermove', move); hero.addEventListener('pointerdown', move);
+    hero.addEventListener('pointerleave', release); hero.addEventListener('pointercancel', release);
+    hero.addEventListener('pointerup', endTouch);
+    reduced.addEventListener('change', sync); document.addEventListener('visibilitychange', sync);
+    const lost = () => { delete canvas.dataset.ready; cancelAnimationFrame(frame); grains = new Float32Array(); };
+    canvas.addEventListener('webglcontextlost', lost);
+    return () => {
+      image.onload = null; resize.disconnect(); visibility.disconnect(); cancelAnimationFrame(frame);
+      hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerdown', move);
+      hero.removeEventListener('pointerleave', release); hero.removeEventListener('pointercancel', release);
+      hero.removeEventListener('pointerup', endTouch);
+      reduced.removeEventListener('change', sync); document.removeEventListener('visibilitychange', sync);
+      canvas.removeEventListener('webglcontextlost', lost);
+      gl.deleteBuffer(homes); gl.deleteBuffer(offsets); gl.deleteProgram(program);
+    };
+  }, []);
   return <div className="hero-art" aria-hidden="true"><canvas id="sand" ref={ref} /></div>;
 }

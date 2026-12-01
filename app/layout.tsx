@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Planner from '../components/Planner';
 import SavLive from '../components/SavLive';
 import HeaderNav from '../components/HeaderNav';
+import ScrollHandles from '../components/ScrollHandles';
 import ThemeSwitch from '../components/ThemeSwitch';
 import './globals.css';
 import './planner.css';
@@ -29,6 +30,6 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
     </div></header>
     {children}
     <footer className="wrap"><Brand /><a href="#main">Back to top ↑</a></footer>
-    <Planner /><SavLive />
+    <Planner /><SavLive /><ScrollHandles />
   </body></html>;
 }
