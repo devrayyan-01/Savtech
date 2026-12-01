@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="web" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20m-12 3-3 3 3 2m4-5 3 3-3 2"/></symbol>
+  <symbol id="mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></symbol>
+  <symbol id="e-commerce" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8zm4 1V6a4 4 0 018 0v3"/></symbol>
+  <symbol id="branding" viewBox="0 0 24 24"><path d="M3 10v5h5l11 4V5L8 10H3zm4 5 2 6h3l-2-5"/></symbol>
+  <symbol id="custom" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-3 16"/></symbol>
+  <symbol id="ui/ux" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 8h20m-13 0v13"/></symbol>
+  <symbol id="ai" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m9 10 7-4m-7 8 7 4"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18h11a4 4 0 000-8h-.5A6 6 0 006 8.5 4.8 4.8 0 007 18z"/></symbol>
+</svg>

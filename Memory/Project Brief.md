@@ -16,4 +16,4 @@ The eight agency services and four portfolio products appear on a Next.js site. 
 
 ## Design
 
-Use the approved obsidian and acid-lime palette, a sand-particle S and an interactive dashboard orbit. Provide mobile and reduced-motion interactions.
+Center the project question inside a black-hole hero. Bright orbital grains respond to the pointer with the same acid lime used by the theme switch in light and dark modes. Carry a quieter star field through the site and retain the interactive product orbit and reduced-motion support.

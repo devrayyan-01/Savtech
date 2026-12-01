@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796151403.325379,
-    "seen": 1796151534.9274168,
-    "ast_hash": "f7349e7e572dd68d7061339c48c6f460",
+    "mtime": 1796158902.532723,
+    "seen": 1796158918.8986275,
+    "ast_hash": "944829073cb2781de18ea793d7e31230",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
-    "mtime": 1796150674.324175,
-    "seen": 1796151534.92743,
-    "ast_hash": "2b275c47388f4eb53b34d8700b9d7260",
+    "mtime": 1796158857.2891276,
+    "seen": 1796158918.8986325,
+    "ast_hash": "4f72db454480f0483034d6e5783b9b34",
     "semantic_hash": ""
   },
   "components/Planner.tsx": {

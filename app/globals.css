@@ -122,3 +122,32 @@ footer { display:flex; align-items:center; justify-content:space-between; border
   :root[data-theme=light] .hero{background:radial-gradient(ellipse at 50% 80%,#46523b,var(--ground) 40%)}
   [id]{scroll-margin-top:120px}
 }
+
+/* The same distant star field remains visible between the studio sections. */
+body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#c5f36a43}
+body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle at 16% 32%,var(--star) 0 .7px,transparent 1.25px) 0 0/157px 193px,
+    radial-gradient(circle at 75% 18%,var(--dust) 0 .8px,transparent 1.4px) 0 0/313px 241px,
+    radial-gradient(circle at 45% 88%,var(--star) 0 .65px,transparent 1.2px) 0 0/221px 167px,
+    radial-gradient(ellipse at 87% 68%,#78964612,transparent 53%)}
+:root[data-theme=light] body {--star:#35433148;--dust:#6b87234d}
+.hero,:root[data-theme=light] .hero {display:grid;place-items:center;min-height:clamp(580px,82svh,840px);
+  text-align:center;background:#020302 url('/assets/black-hole.webp') center/cover no-repeat;color:#f4f6ed}
+#sand {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.hero::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,#010301a8 0%,#01030160 33%,transparent 68%)}
+.hero-inner {width:min(calc(100% - 32px),900px);padding:56px 0}
+.hero-copy {width:100%;max-width:none}
+.hero h1 {font-size:clamp(48px,5.85vw,98px);line-height:1.02;text-shadow:0 2px 22px #000b}
+.hero .discipline {justify-content:center;color:#e8eadf;margin-bottom:20px}
+.hero .discipline i {width:6px;height:6px;border-radius:50%}
+.hero #project-form {width:min(100%,470px);margin:26px auto 6px;background:#141810ed}
+.hero #idea {color:#f4f6ed}.hero #idea::placeholder {color:#bfc6b6}
+.hero .work-link {color:#f4f6ed}
+:root[data-theme=light] .hero :is(h1 span,.work-link span){background:transparent;padding:0}
+.light {color:var(--ink);background:transparent;border-block:1px solid var(--line)}
+.service-list details {border-color:var(--line)}
+.service-icon {width:24px;height:24px;flex-shrink:0;fill:none;stroke:currentColor}
+.service-list summary {justify-content:flex-start}.service-list .plus {margin-left:auto}
+.project-thumb {width:clamp(62px,8vw,108px);height:auto;aspect-ratio:1.64;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+@media(max-width:699px){.hero,:root[data-theme=light] .hero{min-height:clamp(490px,76svh,680px)}.hero h1{font-size:clamp(39px,8.7vw,60px)}.hero-inner{padding:48px 0}.project-row{gap:12px}.row-name{flex:1}}

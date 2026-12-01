@@ -85,29 +85,43 @@ def assert_no_horizontal_overflow(page, label):
 def check_particle_hero(page):
     canvas = page.locator("#sand")
     canvas.wait_for(state="visible")
-    # Measure ink around a point on each bend, using the canvas backing resolution.
-    ink = """([x,y]) => {
-      const c = document.querySelector('#sand'), rect = c.getBoundingClientRect();
-      const scale = c.width / rect.width;
-      const size = Math.round(32 * scale);
-      const pixels = c.getContext('2d').getImageData(
-        Math.round(x * scale - size/2), Math.round(y * scale - size/2), size, size
-      ).data;
-      let total = 0;
-      for (let i=3; i<pixels.length; i+=4) total += pixels[i];
-      return total;
+    # Wait until the artwork has been decoded and drawn.
+    page.wait_for_function("""() => {
+      const c=document.querySelector('#sand');
+      return c.width>300 && c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255;
+    }""")
+    # The upper ring has room for a trail and some unsaturated source grains.
+    point = canvas.evaluate("c => [Math.round(c.width*.48), Math.round(c.height*.10)]")
+    green = """([x,y]) => {
+      const p=document.querySelector('#sand').getContext('2d').getImageData(x-70,y-50,140,100).data;
+      let lime=0;
+      for(let i=0;i<p.length;i+=4){
+        if(p[i+1]>130 && p[i+1]-p[i]>20 && p[i+2]<p[i+1]*.70) lime++;
+      }
+      return lime;
     }"""
-    rect = canvas.bounding_box()
-    page.wait_for_timeout(3400)
-    for sx, sy in [(0.20, 0.33), (0.50, 0.465), (0.78, 0.60)]:
-        x = rect["width"] * (0.45 + sx * 0.53)
-        y = rect["height"] * (0.035 + sy * 0.93)
-        initial = page.evaluate(ink, [x, y])
-        assert initial > 1000, "Expected visible grains on the S"
-        page.mouse.move(rect["x"] + x, rect["y"] + y)
-        page.wait_for_function(f"(p) => ({ink})(p) < {initial * 0.7}", arg=[x, y])
-        page.mouse.move(1, 1)
-        page.wait_for_function(f"(p) => ({ink})(p) >= {initial * 0.92}", arg=[x, y])
+    baseline=page.evaluate(green,point)
+    box=canvas.bounding_box()
+    width=canvas.evaluate("c=>c.width")
+    scale=box["width"]/width
+    x=box["x"]+point[0]*scale
+    y=box["y"]+point[1]*scale
+    page.mouse.move(x-60,y)
+    page.mouse.move(x+6,y,steps=6)
+    page.wait_for_function(f"(p)=>({green})(p)>{baseline+100}",arg=point,timeout=4000)
+    page.mouse.move(1,1)
+    page.wait_for_timeout(1700)
+    assert abs(page.evaluate(green,point)-baseline)<max(18,baseline*.08), 'Grains did not settle'
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_timeout(100)
+    still=page.evaluate(green,point)
+    page.mouse.move(x-40,y)
+    page.mouse.move(x+4,y,steps=5)
+    assert page.evaluate(green,point)==still, 'Reduced-motion field should remain still'
+    page.mouse.move(1,1)
+    page.emulate_media(reduced_motion="no-preference")
+    heading=page.locator('.hero h1').bounding_box()
+    assert abs(heading["x"]+heading["width"]/2-page.viewport_size["width"]/2)<2
 
 
 def check_routes(browser, url, shots):

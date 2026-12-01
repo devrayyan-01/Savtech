@@ -20,3 +20,4 @@
 @media(max-width:800px){.main{padding-top:90px}.hero{padding:70px 0 50px}.workflow{grid-template-columns:1fr;gap:20px;padding:100px 0}.workflow>p{margin:0}.cta{padding:100px 0}}
 @media(max-width:520px){.wrap{width:calc(100% - 32px)}.hero h1{font-size:clamp(60px,16vw,100px)}.visual{padding-top:24px}.actions{display:grid}.actions button{width:100%}.next{align-items:flex-start;flex-direction:column}}
 :global(html[data-theme=light]) .eyebrow{width:fit-content;background:#171c15;border-radius:4px;padding:2px 6px}
+.main{background:transparent}
