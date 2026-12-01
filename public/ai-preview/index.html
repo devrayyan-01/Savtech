@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI hero study · Savtech</title>
+<style>
+@font-face{font-family:Space;src:url(../assets/space-grotesk.ttf)}*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101210;--fg:#f0f1e9;--muted:#a9afa4;--line:#393e35;--bar:#20251e;--accent:#c5f36a;--button-text:#1e280f}
+html[data-theme=light]{color-scheme:light;--bg:#fafbf5;--fg:#171c15;--muted:#535d4d;--line:#c8cec0;--bar:#edf0e7;--accent:#b9eb63}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Space,Arial,sans-serif}
+main{width:min(1200px,94%);margin:0 auto 3rem}
+.bar{position:sticky;top:10px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 20px;margin:16px auto;width:min(940px,94%);border:1px solid var(--line);border-radius:100px;background:var(--bar);box-shadow:0 6px 20px #0001}
+.brand{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:-.07em;font-weight:650}.brand img{width:24px}html[data-theme=light] .brand img{filter:brightness(.45)}
+.bar small{font-size:13px;font-weight:400;letter-spacing:0;border-left:1px solid var(--line);padding-left:12px;margin-left:4px;color:var(--muted)}
+button{font:inherit;cursor:pointer;color:var(--fg);border:1px solid var(--line);background:var(--bar);padding:.56em 1.05em;border-radius:100px}
+button:hover,button:focus-visible{border-color:var(--fg)}button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:clamp(28px,5vh,60px) 0 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(33px,4.1vw,64px);letter-spacing:-.065em;font-weight:550;line-height:1.04}
+.intro p{max-width:35ch;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.view{margin:0;min-width:0}.portrait{position:relative;width:100%;height:clamp(260px,48vh,525px);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#101011}
+.view.b .portrait{background:#f1ece6}.portrait canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.letter{position:absolute;top:14px;left:14px;display:grid;place-items:center;background:#171b17;color:#edf0e8;border:1px solid #6c7267;border-radius:50%;width:32px;height:32px;pointer-events:none}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 2px}
+h2{font-size:clamp(20px,2.1vw,30px);line-height:1.05;letter-spacing:-.055em;font-weight:550}
+figcaption p{color:var(--muted);font-size:14px;margin-top:5px}
+button[aria-pressed=true]:not(#theme){background:var(--accent);color:var(--button-text);border-color:var(--accent)}
+.choose{flex:none}#status{min-height:1.5em;margin-top:8px;color:var(--muted);text-align:center}
+@media(max-width:700px){.intro{display:block;margin:30px 0 16px}.intro p{margin-top:10px}.grid{gap:9px}.portrait{height:clamp(185px,42vw,295px);border-radius:16px}.letter{top:8px;left:8px;width:25px;height:25px;font-size:12px}figcaption{display:block;padding:12px 1px}figcaption p{min-height:2.9em}.choose{margin-top:10px}.bar small{font-size:11px}.bar{padding-left:12px}}
+
+.intro h1 em{font-style:normal;color:var(--accent)}
+html[data-theme=light] h1 em{color:#4d681a}
+@media(min-width:950px){main{width:min(1450px,94%);display:grid;grid-template-columns:0.86fr 2fr;column-gap:4%;align-items:center;margin-top:8vh}.intro{display:block}.intro h1{font-size:clamp(48px,5.4vw,85px);line-height:1}.intro p{margin-top:24px}.portrait{height:clamp(340px,56vh,660px)}#status{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="bar"><span class="brand"><img src="../assets/mark.svg" alt="">Savtech <small>Hero preview</small></span><button id="theme" type="button" aria-pressed="false">Light mode</button></header>
+<main><div class="intro"><h1>What are you trying to build or <em>improve?</em></h1><p>Move your pointer or touch either image to scatter the grains. Lift away to watch them return.</p></div>
+<div class="grid">
+<figure class="view"><div class="portrait"><canvas role="img" aria-label="A human profile sculpted in illuminated ivory and lime grains"></canvas><span class="letter">A</span></div><figcaption><div><h2>Human profile</h2><p>Ivory grains trace a face in profile.</p></div><button class="choose" aria-pressed="false" data-option="A">Choose A</button></figcaption></figure>
+<figure class="view b"><div class="portrait"><canvas role="img" aria-label="Translucent folds of lime and ivory particles suspended in space"></canvas><span class="letter">B</span></div><figcaption><div><h2>Particle wave</h2><p>Lime particles fold around an open center.</p></div><button class="choose" aria-pressed="false" data-option="B">Choose B</button></figcaption></figure>
+</div><p id="status" role="status"></p></main>
+<script>
+const html = document.documentElement;
+const theme = document.querySelector('#theme');
+theme.onclick = () => {
+  const light = html.dataset.theme !== 'light';
+  html.dataset.theme = light ? 'light' : 'dark';
+  theme.textContent = light ? 'Dark mode' : 'Light mode';
+  theme.setAttribute('aria-pressed', String(light));
+};
+const choices = [...document.querySelectorAll('.choose')];
+function select(option) {
+  for (const button of choices) {
+    const active = option === button.dataset.option;
+    button.setAttribute('aria-pressed', String(active));
+    button.textContent = (active ? 'Selected ' : 'Choose ') + button.dataset.option;
+  }
+  document.querySelector('#status').textContent = option ? 'Artwork ' + option + ' is your pick. Send “' + option + '” in chat to use it for the homepage.' : '';
+}
+choices.forEach(button => button.onclick = () => {
+  const option = button.dataset.option;
+  location.hash = option;
+  select(option);
+});
+window.addEventListener('hashchange', () => select(['#A','#B'].includes(location.hash) ? location.hash.slice(1) : ''));
+if (['#A','#B'].includes(location.hash)) select(location.hash.slice(1));
+const art = new Image();
+art.onload = () => document.querySelectorAll('canvas').forEach((canvas,index) => setup(canvas,index));
+art.src = 'grains.png';
+function setup(canvas,index) {
+  const ctx = canvas.getContext('2d');
+  const base = document.createElement('canvas');
+  const source = base.getContext('2d');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let x=0, y=0, intensity=0, target=0, frame=0, last=0;
+  function resize() {
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr=Math.min(devicePixelRatio || 1,2);
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+    base.width=canvas.width; base.height=canvas.height;
+    const half = art.naturalWidth / 2;
+    const height = art.naturalHeight;
+    const scale = Math.min(base.width / half, base.height / height);
+    const dw = half * scale, dh = height * scale;
+    source.fillStyle = '#010201';
+    source.fillRect(0,0,base.width,base.height);
+    source.drawImage(art,index*half,0,half,height,(base.width-dw)/2,(base.height-dh)/2,dw,dh);
+    ctx.drawImage(base,0,0);
+  }
+  function paint(time) {
+    const dt=Math.min(48,time-(last || time-16));last=time;
+    intensity+=(target-intensity)*(1-Math.exp(-dt/85));
+    ctx.drawImage(base,0,0);
+    if (intensity>.012) {
+      const ratio=canvas.width/canvas.clientWidth;
+      const radius=Math.min(canvas.width*.18,64*ratio), cell=Math.max(2,Math.round(2.7*ratio));
+      ctx.save();ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.clip();
+      const shade=ctx.createRadialGradient(x,y,0,x,y,radius);
+      shade.addColorStop(0,'#030403');shade.addColorStop(1,'#03040300');
+      ctx.globalAlpha=intensity;ctx.fillStyle=shade;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);ctx.restore();
+      for(let j=Math.max(0,Math.floor((y-radius)/cell)*cell);j<Math.min(canvas.height,y+radius);j+=cell){
+        for(let i=Math.max(0,Math.floor((x-radius)/cell)*cell);i<Math.min(canvas.width,x+radius);i+=cell){
+          const dx=i-x,dy=j-y,d=Math.hypot(dx,dy);if(d>=radius)continue;
+          const noise=Math.sin(i*12.98+j*78.23)*43758.55,random=noise-Math.floor(noise);
+          const push=Math.pow(1-d/radius,1.3)*intensity*radius*(.4+random);
+          const angle=Math.atan2(dy,dx)+(random-.5)*1.6;
+          ctx.drawImage(base,i,j,cell,cell,i+Math.cos(angle)*push,j+Math.sin(angle)*push,cell*.76,cell*.76);
+        }
+      }
+    }
+    if(Math.abs(target-intensity)>.006)frame=requestAnimationFrame(paint);else{frame=0;last=0;if(!target)ctx.drawImage(base,0,0);}
+  }
+  function wake(){if(!frame)frame=requestAnimationFrame(paint);}
+  function move(event){if(motion.matches)return;const rect=canvas.getBoundingClientRect();x=(event.clientX-rect.left)*canvas.width/rect.width;y=(event.clientY-rect.top)*canvas.height/rect.height;target=1;wake();}
+  function release(){target=0;wake();}
+  canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerdown',move);
+  canvas.addEventListener('pointerleave',release);canvas.addEventListener('pointercancel',release);
+  canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release();});
+  new ResizeObserver(resize).observe(canvas);resize();
+}
+</script>
+</body>
+</html>
