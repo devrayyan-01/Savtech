@@ -11,7 +11,6 @@ const projectDescriptions = {
   'sav-live': 'live-chat platform and shared support inbox for website visitors and agents',
   erp: 'inventory and accounts system for pharmaceutical and surgical distributors',
   vision: 'local object detection from camera input with alerts and captured evidence',
-  codex: 'developer tooling for evaluating AI-assisted development against a baseline',
 };
 const projects = Object.keys(projectDescriptions);
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };

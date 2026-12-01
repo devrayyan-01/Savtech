@@ -28,13 +28,13 @@ test('links portfolio work only for a matching product intent', () => {
     ['We need stock and invoicing for distributors', 'erp', 'Custom Software'],
     ['Build task boards to assign work', 'trivio', 'Custom Software'],
     ['Detect objects from a camera feed', 'vision', 'AI & Automation'],
-    ['Developer tooling for coding workflows', 'codex', 'Custom Software'],
   ];
   for (const [idea, project, service] of examples) {
     const result = recommend(idea);
     assert.equal(result.project, project, idea);
     assert.ok(result.services.includes(service), idea);
   }
+  assert.equal(recommend('Developer tooling for coding workflows').project, null);
   assert.equal(recommend('Build a website').project, null);
 });
 

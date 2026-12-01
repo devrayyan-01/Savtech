@@ -126,5 +126,5 @@ test('planner instructions identify the example projects by their real purpose',
   assert.match(instructions, /sav-live[^\n]*live.chat/i);
   assert.match(instructions, /erp[^\n]*inventory/i);
   assert.match(instructions, /vision[^\n]*object detection/i);
-  assert.match(instructions, /codex[^\n]*developer/i);
+  assert.doesNotMatch(instructions, /codex[^\n]*developer/i);
 });

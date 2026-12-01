@@ -12,7 +12,7 @@ Not established yet.
 
 ## Scope
 
-Not established yet.
+The agency product catalog contains Trivio, Sav Live, ERP System, and Object Detection. Use these four entries for the product orbit and planner recommendations.
 
 ## Success criteria
 

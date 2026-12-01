@@ -16,9 +16,6 @@
     vision: { title: 'Object Detection', services: ['AI & Automation'],
       signal: /\b(object detection|detect objects?|computer vision|camera (detection|monitoring|alerts?|feed)|webcam|video recognition)\b/i,
       reason: 'Object Detection explores local camera recognition and alerts.' },
-    codex: { title: 'Codex Efficiency Layer', services: ['AI & Automation', 'Custom Software'],
-      signal: /\b(developer tooling|coding tools?|code assistant|ai[ -]?assisted development|repository context|development workflow)\b/i,
-      reason: 'Codex Efficiency Layer evaluates AI assisted development workflows.' },
   };
   const SIGNALS = [
     ['E-commerce', /\b(shop|store|ecommerce|e-commerce|sell|checkout|product catalog|cart)\b/i],
