@@ -221,7 +221,10 @@ def check_routes(browser, url, shots):
             assert page.get_by_role("heading", level=1, name=title + ".", exact=False).count() == 1
             assert page.get_by_role("heading", name="Technology stack").is_visible()
             assert page.locator("main header ul li").count() >= 3
-            assert page.get_by_role("region", name="How " + title + " works.").get_by_role("listitem").count() == 3
+            assert page.get_by_label(title + " in numbers").locator("dd").count() >= 2
+            workflow = page.get_by_role("region", name="How " + title + " works.")
+            assert workflow.get_by_role("listitem").count() == 3
+            assert workflow.locator("[data-segment]").count() == 2
             screenshot(page, shots, f"product-{slug}")
         page.goto(url, wait_until="load")
         # Navigate through the site's real product link instead of typing the URL.
@@ -241,6 +244,22 @@ def check_routes(browser, url, shots):
         assert gallery.count() == 1 and gallery.get_by_role("button").count() == 0
         assert gallery.locator("img").first.evaluate("e=>getComputedStyle(e).objectFit") == "contain"
         screenshot(motion_page, shots, "work-gallery")
+        motion_page.goto(url + "/products/sav-live")
+        segment = motion_page.locator("[data-segment]").first
+        scale = "new DOMMatrix(getComputedStyle(document.querySelector('[data-segment]')).transform).m22"
+        motion_page.wait_for_function(scale + " < 0.1")
+        motion_page.evaluate("document.querySelector('[data-copy]').parentElement.nextElementSibling.scrollIntoView({block:'center', behavior:'instant'})")
+        motion_page.wait_for_function(scale + " > 0.99")
+        motion_page.emulate_media(reduced_motion="reduce")
+        motion_page.wait_for_function("getComputedStyle(document.querySelector('[data-segment]')).transform === 'none'")
+        assert segment.is_visible()
+        for theme in ("dark", "light"):
+            motion_page.emulate_media(color_scheme=theme)
+            motion_page.reload()
+            motion_page.wait_for_selector(f"html[data-theme={theme}]", state="attached")
+            figure = motion_page.get_by_label("Sav Live in numbers").locator("dd").first
+            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(191, 244, 94)"
+            screenshot(motion_page, shots, f"sav-live-{theme}")
     finally:
         motion_page.close()
 
@@ -369,7 +388,7 @@ def check_showcase(browser, url):
                 assert page.locator("#idea").evaluate("e=>e===document.activeElement")
                 secondary.click()
                 assert page.url.endswith("#work")
-            gallery = page.locator("#work")
+            gallery = page.get_by_role("region", name="Our Projects.")
             links = gallery.get_by_role("link")
             assert links.count() == len(PRODUCTS)
             card = links.first

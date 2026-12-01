@@ -11,6 +11,8 @@ test('four verified systems have unique shareable routes and local images', () =
     assert.ok(product.stack.every(tool => typeof tool === 'string' && tool.length));
     assert.ok(product.stack.length >= 3 && new Set(product.stack).size === product.stack.length);
     assert.equal(product.workflow.length, 3);
+    assert.ok(product.figures.length >= 2 && product.figureNote);
+    assert.ok(product.figures.every(([value, label]) => /\d/.test(value) && label));
     assert.ok(product.workflow.every(([heading, description]) => heading && description));
     assert.ok(existsSync(path.join(process.cwd(), 'public', product.image.slice(1))), product.image);
   }

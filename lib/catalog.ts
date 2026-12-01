@@ -6,6 +6,8 @@ export const products = [
     summary: 'From the first task to final review.',
     overview: 'A self-hosted workspace for project teams. Assign a task, submit the work and keep each round of feedback attached to the version the reviewer saw.',
     stack: ['React', 'Express', 'PostgreSQL', 'Prisma', 'TypeScript'],
+    figures: [['4', 'Views of the same project'], ['2', 'Review decisions']],
+    figureNote: 'Track work in Tasks, Board, Status or Timeline. Reviewers can approve a submission or request changes.',
     workflow: [
       ['Assign the work', 'Put a task on the project board and give a teammate responsibility for the deliverable.'],
       ['Submit a version', 'The assignee works on a draft, chooses the supporting files and submits a snapshot for review.'],
@@ -22,6 +24,8 @@ export const products = [
     summary: 'One inbox for the conversation.',
     overview: 'An embeddable chat widget and shared inbox for support teams. Visitors can ask for help on your website, and agents can pick up the conversation with its history intact.',
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Redis', 'TypeScript'],
+    figures: [['1,000', 'Visitor sessions'], ['3,000', 'Messages sent'], ['100%', 'Messages delivered']],
+    figureNote: 'Five-minute local load test with simulated visitors. All 3,000 messages arrived once.',
     workflow: [
       ['Start on the website', 'A visitor sends a message from the embedded widget while browsing a page.'],
       ['Find the right agent', 'Department, skills and availability guide the conversation into the appropriate queue.'],
@@ -38,6 +42,8 @@ export const products = [
     summary: 'Follow the stock and the money.',
     overview: 'Inventory and accounts for pharmaceutical and surgical distributors. Purchasing, warehouse and finance teams can follow a transaction through the stock ledger and the books of the right company.',
     stack: ['ERPNext', 'Frappe', 'MariaDB', 'Redis', 'Docker'],
+    figures: [['6', 'Business sections'], ['2', 'Separate company sites']],
+    figureNote: 'The distributor setup groups daily work into six sections. Each company has its own records and sign-in.',
     workflow: [
       ['Choose the company', 'Staff work within a company site with its own records, files and accounts.'],
       ['Receive a purchase', 'The purchasing team records the receipt and warehouse staff can trace the resulting stock movement.'],
@@ -54,6 +60,8 @@ export const products = [
     summary: 'From camera feed to detection event.',
     overview: 'A local computer-vision prototype for a Windows webcam. It explores how a person monitoring a feed can review a detected object and the frame that triggered the event.',
     stack: ['Python', 'OpenCV', 'OpenVINO', 'Ultralytics', 'NumPy'],
+    figures: [['4', 'Target object classes'], ['100%', 'On-device inference']],
+    figureNote: 'The webcam prototype processes each frame on the Windows machine, including when it is offline.',
     workflow: [
       ['Read the camera', 'The runtime takes frames from a connected webcam on the Windows machine.'],
       ['Identify objects locally', 'Frames are processed on the device so detections can be associated with the source image.'],

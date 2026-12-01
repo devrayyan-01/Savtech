@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { products } from '../../../lib/catalog';
+import { ProductWorkflow } from './ProductWorkflow';
 import styles from './product.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,6 +33,12 @@ export default async function ProductPage({ params }: Props) {
           <p className={styles.eyebrow}>{product.category} · {product.name}</p>
           <h1 aria-label={product.name + '. ' + product.summary}>{product.summary}</h1>
           <p className={styles.lead}>{product.overview}</p>
+          <dl className={styles.figures} aria-label={product.name + ' in numbers'}>
+            {product.figures.map(([value, label]) => <div key={label}>
+              <dt>{label}</dt><dd>{value}</dd>
+            </div>)}
+          </dl>
+          <p className={styles.figureNote}>{product.figureNote}</p>
           <h2 className={styles.stackLabel}>Technology stack</h2>
           <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
         </div>
@@ -42,8 +49,7 @@ export default async function ProductPage({ params }: Props) {
       </header>
       <section className={styles.workflow} aria-labelledby="workflow-title">
         <h2 id="workflow-title">How {product.name} works<span>.</span></h2>
-        <ol className={styles.steps}>{product.workflow.map(([title, explanation]) =>
-          <li key={title}><h3>{title}</h3><p>{explanation}</p></li>)}</ol>
+        <ProductWorkflow key={product.slug} steps={product.workflow} />
       </section>
       <section className={styles.cta} aria-labelledby="project-cta-title">
         <p className={styles.eyebrow}>Your next project</p>

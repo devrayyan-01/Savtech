@@ -6,15 +6,16 @@ import { useEffect, useRef } from 'react';
 // gives small grains enough contrast to describe the full disk.
 const vertexSource = `
 attribute vec4 grain;
-attribute vec3 motion;
+attribute vec4 motion;
 uniform vec2 size;
 uniform float spread;
 uniform float time, density;
-varying float strength, heat, glint;
+varying float strength, heat, glint, visibility;
 void main() {
   vec2 position = vec2((grain.x - .5) * spread + .5, grain.y) + motion.xy / size;
   gl_Position = vec4((position * 2. - 1.) * vec2(1., -1.), 0., 1.);
   heat = motion.z;
+  visibility = motion.w;
   float sparkle = pow(max(0., sin(time * .62 + grain.w * 91.)), 8.);
   strength = min(1., grain.z + sparkle * grain.w * grain.z * .55 + heat);
   float angle = atan(grain.y - .48, grain.x - .5);
@@ -26,7 +27,7 @@ const fragmentSource = `
 precision mediump float;
 uniform vec3 lime;
 uniform bool lightTheme;
-varying float strength, heat, glint;
+varying float strength, heat, glint, visibility;
 void main() {
   vec2 p = (gl_PointCoord - .5) * 2.;
   float r = length(p);
@@ -43,7 +44,7 @@ void main() {
     color = mix(edge, lime, max(lit, highlight));
     alpha = max(alpha, halo * min(.94, .40 + strength * .8));
   }
-  gl_FragColor = vec4(color, alpha);
+  gl_FragColor = vec4(color, alpha * visibility);
 }`;
 
 function makeProgram(gl: WebGLRenderingContext) {
@@ -70,8 +71,8 @@ function sampleGrains(image: HTMLImageElement) {
   const ctx = sample.getContext('2d')!;
   ctx.drawImage(image, 0, 0, sample.width, sample.height);
   const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
-  const points: number[] = [];
-  const paths: number[] = [];
+  type Sample = { x: number; y: number; intensity: number; seed: number; angle: number };
+  const bands = new Map<number, Sample[]>();
   let state = 41;
   function random() {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -85,21 +86,36 @@ function sampleGrains(image: HTMLImageElement) {
       if (intensity <= .045) continue;
       const nx = px / sample.width, ny = py / sample.height;
       const seed = random();
-      points.push(nx, ny, intensity, seed);
-      // Deproject the tilted foreground disk separately from the almost circular lens.
-      // Still grains preserve the original artwork's asymmetrical bands of light.
+      // Group the artwork into narrow streamlines in its two projection planes.
       const u = (nx - .5) * 2;
       const rimY = ny - .51;
       const diskY = (ny - .64 + .31 * (nx - .5)) / .14;
       const rimRadius = Math.hypot(u, rimY);
       const diskRadius = Math.hypot(u, diskY);
-      const onDisk = diskRadius >= .38 && diskRadius <= 1.15;
-      const onRim = rimRadius >= .35 && rimRadius <= .54;
-      const path = seed < .46 || seed > .984 ? (onDisk ? 2 : onRim ? 1 : 0) : 0;
-      paths.push(path, u, onDisk ? diskY : rimY);
+      const disk = diskRadius <= 1.16 || rimRadius > .57;
+      const radius = disk ? diskRadius : rimRadius;
+      const key = (disk ? 1 : -1) * (1 + Math.floor(radius / .018));
+      let band = bands.get(key);
+      if (!band) { band = []; bands.set(key, band); }
+      band.push({x:nx, y:ny, intensity, seed, angle:Math.atan2(disk ? diskY : rimY,u)});
     }
   }
-  return { grains: new Float32Array(points), paths: new Float32Array(paths) };
+  const points: number[] = [];
+  const lanes = [];
+  const hiddenGaps: number[] = [];
+  for (const [key, samples] of bands) {
+    if (samples.length < 3) continue;
+    samples.sort((a,b) => a.angle - b.angle);
+    const radius = Math.abs(key) * .018;
+    lanes.push({first:points.length / 4, count:samples.length, period:key < 0 ? 44 : 48 + 12 * radius});
+    for (let i = 0; i < samples.length; i++) {
+      const p = samples[i], next = samples[(i+1) % samples.length];
+      points.push(p.x,p.y,p.intensity,p.seed);
+      // Fade across occluded gaps instead of drawing a chord through the dark center.
+      hiddenGaps.push(Number(Math.hypot((next.x-p.x)*2,next.y-p.y) > .085));
+    }
+  }
+  return {grains:new Float32Array(points), lanes, hiddenGaps:new Uint8Array(hiddenGaps)};
 }
 
 export default function ParticleHero() {
@@ -121,7 +137,7 @@ export default function ParticleHero() {
       gl.vertexAttribPointer(location, length, gl.FLOAT, false, 0, 0);
       return buffer;
     };
-    const homes = bind('grain', 4), offsets = bind('motion', 3);
+    const homes = bind('grain', 4), offsets = bind('motion', 4);
     const size = gl.getUniformLocation(program, 'size'), time = gl.getUniformLocation(program, 'time');
     const density = gl.getUniformLocation(program, 'density');
     const spreadUniform = gl.getUniformLocation(program, 'spread');
@@ -134,53 +150,52 @@ export default function ParticleHero() {
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = { x: 0, y: 0, radius: 72, active: false, last: 0 };
-    let grains = new Float32Array(), paths = new Float32Array(), motion = new Float32Array(), velocity = new Float32Array();
+    let field: ReturnType<typeof sampleGrains> | undefined;
+    let motion = new Float32Array(), drift = new Float32Array(), velocity = new Float32Array();
     let width = 0, height = 0, visible = false, frame = 0, last = 0, elapsed = 0;
     let spread = 1;
     function draw(ms: number) {
       frame = 0;
+      if (!field) return;
+      const {grains, lanes, hiddenGaps} = field;
       const dt = last ? Math.min((ms - last) / 1000, 1 / 30) : 1 / 60;
       last = ms;
       elapsed += dt;
       const step = dt * 60, damping = Math.pow(.88, step);
-      const rimCos = Math.cos(elapsed * .14) - 1, rimSin = Math.sin(elapsed * .14);
-      const diskCos = Math.cos(elapsed * .105) - 1, diskSin = Math.sin(elapsed * .105);
-      const bank = .064 * Math.sin(elapsed * .15);
-      const bankCos = Math.cos(bank), bankSin = Math.sin(bank);
       const activity = pointer.active ? Math.max(0, 1 - (ms - pointer.last) / 260) : 0;
       const reach2 = pointer.radius * pointer.radius;
       if (!reduced.matches) {
-        for (let g = 0, m = 0, v = 0; g < grains.length; g += 4, m += 3, v += 2) {
-          const u = (grains[g] - .5) * spread * width, w = (grains[g + 1] - .5) * height;
-          let orbitX = 0, orbitY = 0;
-          if (paths[m]) {
-            const disk = paths[m] === 2;
-            const cosine = disk ? diskCos : rimCos, sine = disk ? diskSin : rimSin;
-            const a = paths[m + 1], b = paths[m + 2];
-            const shiftX = (a * cosine - b * sine) / 2;
-            orbitX = shiftX * spread * width;
-            orbitY = ((a * sine + b * cosine) * (disk ? .14 : 1) - (disk ? .31 * shiftX : 0)) * height;
+        for (const {first,count,period} of lanes) {
+          const phase = (elapsed % period) / period * count;
+          const offset = Math.floor(phase), fraction = phase - offset;
+          for (let i = 0; i < count; i++) {
+            const g = (first + i) * 4, v = (first + i) * 2;
+            const slot = (i + offset) % count;
+            const a = (first + slot) * 4, b = (first + (slot + 1) % count) * 4;
+            const gap = hiddenGaps[first + slot];
+            const t = gap ? Math.round(fraction) : fraction;
+            const nx = grains[a] + (grains[b] - grains[a]) * t;
+            const ny = grains[a + 1] + (grains[b + 1] - grains[a + 1]) * t;
+            const dx = ((nx - .5) * spread + .5) * width + drift[v] - pointer.x;
+            const dy = ny * height + drift[v + 1] - pointer.y;
+            const distance2 = dx * dx + dy * dy;
+            let heat = 0;
+            if (activity > 0 && distance2 < reach2) {
+              const distance = Math.sqrt(distance2) || .01;
+              heat = (1 - distance / pointer.radius) * activity;
+              const force = heat * 2.1 * step / distance;
+              velocity[v] += dx * force;
+              velocity[v + 1] += dy * force;
+            }
+            velocity[v] = (velocity[v] - drift[v] * .018 * step) * damping;
+            velocity[v + 1] = (velocity[v + 1] - drift[v + 1] * .018 * step) * damping;
+            drift[v] += velocity[v] * step;
+            drift[v + 1] += velocity[v + 1] * step;
+            motion[g] = (nx - grains[g]) * spread * width + drift[v];
+            motion[g + 1] = (ny - grains[g + 1]) * height + drift[v + 1];
+            motion[g + 2] = Math.max(heat, motion[g + 2] * damping);
+            motion[g + 3] = gap ? Math.abs(1 - 2 * fraction) : 1;
           }
-          // Bank the complete silhouette around its centre, including the outer dust lanes.
-          const sceneX = u + orbitX, sceneY = w + orbitY;
-          orbitX = sceneX * bankCos - sceneY * bankSin - u;
-          orbitY = sceneX * bankSin + sceneY * bankCos - w;
-          const dx = width * .5 + u + motion[m] - pointer.x;
-          const dy = height * .5 + w + motion[m + 1] - pointer.y;
-          const distance2 = dx * dx + dy * dy;
-          let heat = 0;
-          if (activity > 0 && distance2 < reach2) {
-            const distance = Math.sqrt(distance2) || .01;
-            heat = (1 - distance / pointer.radius) * activity;
-            const force = heat * 2.1 * step / distance;
-            velocity[v] += dx * force;
-            velocity[v + 1] += dy * force;
-          }
-          velocity[v] = (velocity[v] - (motion[m] - orbitX) * .018 * step) * damping;
-          velocity[v + 1] = (velocity[v + 1] - (motion[m + 1] - orbitY) * .018 * step) * damping;
-          motion[m] += velocity[v] * step;
-          motion[m + 1] += velocity[v + 1] * step;
-          motion[m + 2] = Math.max(heat, motion[m + 2] * damping);
         }
       }
       gl!.bindBuffer(gl!.ARRAY_BUFFER, offsets);
@@ -194,8 +209,11 @@ export default function ParticleHero() {
     function sync() {
       cancelAnimationFrame(frame);
       last = 0;
-      if (reduced.matches) { elapsed = 0; motion.fill(0); velocity.fill(0); pointer.active = false; }
-      if (visible && !document.hidden && width && grains.length) frame = requestAnimationFrame(draw);
+      if (reduced.matches) {
+        elapsed = 0; motion.fill(0); drift.fill(0); velocity.fill(0); pointer.active = false;
+        for (let i = 3; i < motion.length; i += 4) motion[i] = 1;
+      }
+      if (visible && !document.hidden && width && field) frame = requestAnimationFrame(draw);
     }
     const resize = new ResizeObserver(() => {
       width = canvas.clientWidth;
@@ -229,15 +247,12 @@ export default function ParticleHero() {
     const endTouch = (event: PointerEvent) => { if (event.pointerType === 'touch') release(); };
     const image = new Image();
     image.onload = () => {
-      ({grains, paths} = sampleGrains(image));
+      field = sampleGrains(image);
+      const {grains} = field;
       const count = grains.length / 4;
-      motion = new Float32Array(count * 3);
+      motion = new Float32Array(count * 4);
+      drift = new Float32Array(count * 2);
       velocity = new Float32Array(count * 2);
-      for (let i = 0; i < count; i++) {
-        const seed = grains[i * 4 + 3], angle = seed * 301;
-        motion[i * 3] = Math.cos(angle) * seed * canvas.clientWidth * .012;
-        motion[i * 3 + 1] = Math.sin(angle) * seed * canvas.clientHeight * .013;
-      }
       gl.bindBuffer(gl.ARRAY_BUFFER, homes); gl.bufferData(gl.ARRAY_BUFFER, grains, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, offsets); gl.bufferData(gl.ARRAY_BUFFER, motion, gl.DYNAMIC_DRAW);
       sync();
@@ -248,7 +263,7 @@ export default function ParticleHero() {
     hero.addEventListener('pointerleave', release); hero.addEventListener('pointercancel', release);
     hero.addEventListener('pointerup', endTouch);
     reduced.addEventListener('change', sync); document.addEventListener('visibilitychange', sync);
-    const lost = () => { delete canvas.dataset.ready; cancelAnimationFrame(frame); grains = new Float32Array(); };
+    const lost = () => { delete canvas.dataset.ready; cancelAnimationFrame(frame); field = undefined; };
     canvas.addEventListener('webglcontextlost', lost);
     return () => {
       image.onload = null; resize.disconnect(); visibility.disconnect(); themeObserver.disconnect(); cancelAnimationFrame(frame);

@@ -14,10 +14,22 @@
 .workflow {display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(2rem,4vw,5rem);padding:clamp(3rem,6vw,6rem) 0;border-bottom:1px solid var(--line)}
 .workflow h2,.cta h2 {max-width:16ch;font-size:clamp(2.4rem,4.3vw,4.5rem);font-weight:520;line-height:1.03;letter-spacing:-.06em}
 .workflow h2 span,.cta h2 span {color:var(--lime)}
-.steps {margin:0;padding:0;list-style:none;counter-reset:step}
-.steps li {position:relative;padding-left:2.6rem;counter-increment:step}
-.steps li + li {margin-top:1.4rem}
-.steps li::before {content:counter(step,decimal-leading-zero);position:absolute;left:0;top:.23rem;color:var(--quiet);font-size:.85rem;font-variant-numeric:tabular-nums}
+.eyebrow::before {content:'';display:inline-block;width:1.25rem;height:2px;margin-right:.55rem;vertical-align:middle;background:var(--lime)}
+.figures {display:flex;flex-wrap:wrap;gap:1rem clamp(1rem,2vw,2.4rem);margin:1.65rem 0 .65rem}
+.figures > div {display:flex;flex-direction:column;align-items:flex-start;max-width:12rem}
+.figures dt {color:var(--ink);font-size:.83rem;line-height:1.4}
+.figures dd {order:-1;margin:0 0 .35rem;color:var(--lime);font-weight:620;font-size:clamp(2rem,3.3vw,3.45rem);line-height:1.1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.figureNote {max-width:58ch;color:var(--quiet);font-size:.83rem;line-height:1.5}
+:global([data-theme=light]) .figures dd {background:#242a1e;border-radius:.2rem;padding-inline:.15em}
+.steps {--axis:.27rem;--node-y:.82rem;margin:0;padding:0;list-style:none}
+.steps li {position:relative;display:grid;grid-template-columns:1.5rem minmax(0,1fr);column-gap:.8rem;padding-left:1.45rem}
+.steps li:not(:last-child) {padding-bottom:1.75rem}
+.track {position:absolute;top:var(--node-y);left:var(--axis);width:1px;height:100%;background:var(--line)}
+.track i {display:block;height:100%;background:var(--lime);transform-origin:center top}
+.dot {position:absolute;left:var(--axis);top:var(--node-y);transform:translate(-50%,-50%);width:.52rem;height:.52rem;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px var(--ground)}
+.stepNumber {padding-top:.23rem;color:var(--quiet);font-size:.85rem;font-variant-numeric:tabular-nums}
+:global([data-theme=light]) .dot {outline:1px solid #587235}
+:global([data-theme=light]) .track i {background:color-mix(in srgb,var(--lime) 55%,#3b5224)}
 .steps h3 {margin:0 0 .25rem;font-size:1.25rem;font-weight:600;letter-spacing:-.025em}
 .cta {padding:clamp(3rem,6vw,6rem) 0}
 .cta h2 {margin-top:.75rem}

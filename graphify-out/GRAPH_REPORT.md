@@ -1,17 +1,17 @@
 # Graph Report - Savtech  (2026-12-02)
 
 ## Corpus Check
-- 16 files · ~6,811 words
+- 17 files · ~7,115 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 106 nodes · 150 edges · 12 communities (7 shown, 5 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.85)
+- 109 nodes · 158 edges · 8 communities (7 shown, 1 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `255d360f`
+- Built from commit: `c93a11fc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,10 +23,6 @@
 - app/page.tsx
 - web
 - HeaderNav
-- ref_react
-- Layout
-- ScrollHandles.tsx
-- ref_next
 
 ## God Nodes (most connected - your core abstractions)
 1. `Planner()` - 8 edges
@@ -47,15 +43,15 @@
   app/layout.tsx → components/Planner.tsx
 - `Layout()` --calls--> `SavLive()`  [EXTRACTED]
   app/layout.tsx → components/SavLive.tsx
-- `Layout()` --calls--> `ThemeSwitch()`  [EXTRACTED]
-  app/layout.tsx → components/ThemeSwitch.tsx
 - `Layout()` --calls--> `ScrollHandles()`  [EXTRACTED]
   app/layout.tsx → components/ScrollHandles.tsx
+- `Layout()` --calls--> `ThemeSwitch()`  [EXTRACTED]
+  app/layout.tsx → components/ThemeSwitch.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (12 total, 5 thin omitted)
+## Communities (8 total, 1 thin omitted)
 
 ### Community 0 - "Planner.tsx"
 Cohesion: 0.23
@@ -66,8 +62,12 @@ Cohesion: 0.25
 Nodes (7): allow(), calls, field(), POST(), readBody(), response(), runtime
 
 ### Community 2 - "PortfolioGallery.tsx"
-Cohesion: 0.18
-Nodes (4): Props, cards, products, services
+Cohesion: 0.17
+Nodes (7): ProductPage(), Props, ProductWorkflow(), Props, cards, products, services
+
+### Community 3 - "layout.tsx"
+Cohesion: 0.13
+Nodes (9): Brand(), Layout(), metadata, sections, SavLive(), Drag, Region, ScrollHandles() (+1 more)
 
 ### Community 4 - "app/page.tsx"
 Cohesion: 0.19
@@ -81,23 +81,21 @@ Nodes (20): NEXT_PUBLIC_SAV_LIVE_ORIGIN, NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY, args, 
 Cohesion: 0.50
 Nodes (3): HeaderNav(), schedule(), update()
 
-### Community 9 - "Layout"
-Cohesion: 0.50
-Nodes (3): Brand(), Layout(), ScrollHandles()
-
 ## Knowledge Gaps
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Planner()` connect `Planner.tsx` to `Layout`, `layout.tsx`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+- **Why does `Planner()` connect `Planner.tsx` to `layout.tsx`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `HeaderNav()` (e.g. with `closeOutside()` and `escape()`) actually correct?**
   _`HeaderNav()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `layout.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.12681159420289856 - nodes in this community are weakly interconnected._
+- **Why does `HeaderNav()` connect `HeaderNav` to `layout.tsx`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `web` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
-- **Why does `HeaderNav()` connect `HeaderNav` to `ref_next`, `Layout`, `layout.tsx`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Why does `PortfolioGallery()` connect `app/page.tsx` to `PortfolioGallery.tsx`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
