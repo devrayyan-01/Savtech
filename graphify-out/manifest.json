@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app/layout.tsx": {
-    "mtime": 1796151323.7400322,
-    "seen": 1796151534.9274073,
-    "ast_hash": "09629a00b43fac61abac3670b17708fe",
+    "mtime": 1796158456.7794924,
+    "seen": 1796158534.9203763,
+    "ast_hash": "7a4ec2d7951beed88ee6dee5f040acef",
     "semantic_hash": ""
   },
   "app/page.tsx": {
@@ -69,6 +69,12 @@
     "mtime": 1796152018.4465153,
     "seen": 1796152064.3622375,
     "ast_hash": "6c5fc94292b70616ca70f4768db565d3",
+    "semantic_hash": ""
+  },
+  "components/ThemeSwitch.tsx": {
+    "mtime": 1796158456.5570376,
+    "seen": 1796158534.920417,
+    "ast_hash": "917825beefb955a24723e4e4a9a4e3e5",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Planner from '../components/Planner';
 import SavLive from '../components/SavLive';
+import ThemeSwitch from '../components/ThemeSwitch';
 import './globals.css';
 import './planner.css';
 
@@ -16,12 +17,12 @@ function Brand() {
 }
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html: `(function(){var m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';try{m=localStorage.getItem('savtech-theme')||m}catch{}document.documentElement.dataset.theme=m})();`}} /></head><body>
     <a className="skip" href="#main">Skip to content</a>
     <header className="wrap top">
       <Brand />
       <nav aria-label="Main"><Link href="/#products">Products</Link><Link href="/#work">Work</Link><Link href="/#services">Services</Link><Link href="/#studio">Studio</Link></nav>
-      <button className="contact" data-contact>Get in touch <span aria-hidden="true">↗</span></button>
+      <ThemeSwitch /><button className="contact" data-contact>Get in touch <span aria-hidden="true">↗</span></button>
     </header>
     {children}
     <footer className="wrap"><Brand /><a href="#main">Back to top ↑</a></footer>

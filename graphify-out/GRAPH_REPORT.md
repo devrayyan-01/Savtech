@@ -1,17 +1,17 @@
 # Graph Report - Savtech  (2026-12-02)
 
 ## Corpus Check
-- 12 files · ~5,143 words
+- 13 files · ~5,267 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 79 nodes · 111 edges · 8 communities (6 shown, 2 thin omitted)
+- 83 nodes · 118 edges · 8 communities (6 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1b215ae5`
+- Built from commit: `8e3f4ebb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,24 +29,24 @@
 2. `web` - 7 edges
 3. `healthcheck` - 6 edges
 4. `POST()` - 5 edges
-5. `ProductOrbit()` - 5 edges
-6. `Layout()` - 4 edges
-7. `ParticleHero()` - 4 edges
-8. `recommend()` - 4 edges
-9. `products` - 4 edges
-10. `Home()` - 3 edges
+5. `Layout()` - 5 edges
+6. `ProductOrbit()` - 5 edges
+7. `ThemeSwitch()` - 5 edges
+8. `ParticleHero()` - 4 edges
+9. `recommend()` - 4 edges
+10. `products` - 4 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Layout()` --calls--> `Planner()`  [EXTRACTED]
   app/layout.tsx → components/Planner.tsx
 - `Layout()` --calls--> `SavLive()`  [EXTRACTED]
   app/layout.tsx → components/SavLive.tsx
+- `Layout()` --calls--> `ThemeSwitch()`  [EXTRACTED]
+  app/layout.tsx → components/ThemeSwitch.tsx
 - `Home()` --calls--> `ParticleHero()`  [EXTRACTED]
   app/page.tsx → components/ParticleHero.tsx
 - `Home()` --calls--> `ProductOrbit()`  [EXTRACTED]
   app/page.tsx → components/ProductOrbit.tsx
-- `Planner()` --calls--> `recommend()`  [EXTRACTED]
-  components/Planner.tsx → components/planner-recommend.ts
 
 ## Import Cycles
 - None detected.
@@ -62,12 +62,12 @@ Cohesion: 0.25
 Nodes (7): allow(), calls, field(), POST(), readBody(), response(), runtime
 
 ### Community 2 - "ProductOrbit.tsx"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (10): Home(), cubic(), Grain, ParticleHero(), spine(), nearestIndex(), nearestRotation(), ProductOrbit() (+2 more)
 
 ### Community 3 - "layout.tsx"
-Cohesion: 0.33
-Nodes (4): Brand(), Layout(), metadata, SavLive()
+Cohesion: 0.21
+Nodes (5): Brand(), Layout(), metadata, SavLive(), ThemeSwitch()
 
 ### Community 5 - "web"
 Cohesion: 0.12
@@ -88,4 +88,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `web` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Why does `web` connect `web` to `args`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
