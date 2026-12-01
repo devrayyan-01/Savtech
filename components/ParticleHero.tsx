@@ -64,6 +64,7 @@ function sampleGrains(image: HTMLImageElement) {
   ctx.drawImage(image, 0, 0, sample.width, sample.height);
   const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
   const points: number[] = [];
+  const paths: number[] = [];
   let state = 41;
   function random() {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -74,10 +75,24 @@ function sampleGrains(image: HTMLImageElement) {
       const px = Math.min(sample.width - 1, x + Math.floor(random() * 3));
       const py = Math.min(sample.height - 1, y + Math.floor(random() * 3));
       const intensity = pixels[(py * sample.width + px) * 4 + 1] / 255;
-      if (intensity > .045) points.push(px / sample.width, py / sample.height, intensity, random());
+      if (intensity <= .045) continue;
+      const nx = px / sample.width, ny = py / sample.height;
+      const seed = random();
+      points.push(nx, ny, intensity, seed);
+      // Deproject the tilted foreground disk separately from the almost circular lens.
+      // Still grains preserve the original artwork's asymmetrical bands of light.
+      const u = (nx - .5) * 2;
+      const rimY = ny - .51;
+      const diskY = (ny - .64 + .31 * (nx - .5)) / .14;
+      const rimRadius = Math.hypot(u, rimY);
+      const diskRadius = Math.hypot(u, diskY);
+      const onDisk = diskRadius >= .38 && diskRadius <= 1.15;
+      const onRim = rimRadius >= .35 && rimRadius <= .54;
+      const path = seed < .46 || seed > .984 ? (onDisk ? 2 : onRim ? 1 : 0) : 0;
+      paths.push(path, u, onDisk ? diskY : rimY);
     }
   }
-  return new Float32Array(points);
+  return { grains: new Float32Array(points), paths: new Float32Array(paths) };
 }
 
 export default function ParticleHero() {
@@ -111,7 +126,7 @@ export default function ParticleHero() {
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = { x: 0, y: 0, radius: 72, active: false, last: 0 };
-    let grains = new Float32Array(), motion = new Float32Array(), velocity = new Float32Array();
+    let grains = new Float32Array(), paths = new Float32Array(), motion = new Float32Array(), velocity = new Float32Array();
     let width = 0, height = 0, visible = false, frame = 0, last = 0, elapsed = 0;
     let spread = 1;
     function draw(ms: number) {
@@ -120,15 +135,22 @@ export default function ParticleHero() {
       last = ms;
       elapsed += dt;
       const step = dt * 60, damping = Math.pow(.88, step);
-      // Gently bank the image as a single tilted disk, retaining the lensed silhouette.
-      const angle = reduced.matches ? 0 : .065 * Math.sin(elapsed * .12);
-      const cosine = Math.cos(angle), sine = Math.sin(angle);
+      const rimCos = Math.cos(elapsed * .14) - 1, rimSin = Math.sin(elapsed * .14);
+      const diskCos = Math.cos(elapsed * .105) - 1, diskSin = Math.sin(elapsed * .105);
       const activity = pointer.active ? Math.max(0, 1 - (ms - pointer.last) / 260) : 0;
       const reach2 = pointer.radius * pointer.radius;
       if (!reduced.matches) {
         for (let g = 0, m = 0, v = 0; g < grains.length; g += 4, m += 3, v += 2) {
           const u = (grains[g] - .5) * spread * width, w = (grains[g + 1] - .5) * height;
-          const orbitX = u * (cosine - 1) - w * sine, orbitY = u * sine + w * (cosine - 1);
+          let orbitX = 0, orbitY = 0;
+          if (paths[m]) {
+            const disk = paths[m] === 2;
+            const cosine = disk ? diskCos : rimCos, sine = disk ? diskSin : rimSin;
+            const a = paths[m + 1], b = paths[m + 2];
+            const shiftX = (a * cosine - b * sine) / 2;
+            orbitX = shiftX * spread * width;
+            orbitY = ((a * sine + b * cosine) * (disk ? .14 : 1) - (disk ? .31 * shiftX : 0)) * height;
+          }
           const dx = width * .5 + u + motion[m] - pointer.x;
           const dy = height * .5 + w + motion[m + 1] - pointer.y;
           const distance2 = dx * dx + dy * dy;
@@ -158,7 +180,7 @@ export default function ParticleHero() {
     function sync() {
       cancelAnimationFrame(frame);
       last = 0;
-      if (reduced.matches) { motion.fill(0); velocity.fill(0); pointer.active = false; }
+      if (reduced.matches) { elapsed = 0; motion.fill(0); velocity.fill(0); pointer.active = false; }
       if (visible && !document.hidden && width && grains.length) frame = requestAnimationFrame(draw);
     }
     const resize = new ResizeObserver(() => {
@@ -186,7 +208,7 @@ export default function ParticleHero() {
     const endTouch = (event: PointerEvent) => { if (event.pointerType === 'touch') release(); };
     const image = new Image();
     image.onload = () => {
-      grains = sampleGrains(image);
+      ({grains, paths} = sampleGrains(image));
       const count = grains.length / 4;
       motion = new Float32Array(count * 3);
       velocity = new Float32Array(count * 2);

@@ -199,16 +199,15 @@ def check_routes(browser, url, shots):
             route = f"{url}/products/{slug}"
             response = page.goto(route, wait_until="load")
             assert response and response.status == 200, f"{route} did not return 200"
-            assert current_link.inner_text() == "Products"
+            assert current_link.inner_text() == "Work"
             assert page.locator("h1").count() == 1, f"{slug} must have one primary heading"
             assert title.lower() in page.locator("h1").inner_text().lower(), f"{slug} heading mismatch"
             screenshot(page, shots, f"product-{slug}")
         page.goto(url, wait_until="load")
         # Navigate through the site's real product link instead of typing the URL.
-        orbit_link = page.locator('a[href="/products/sav-live"]').first
-        assert orbit_link.count() == 1, "Sav Live product link is missing from the orbit"
-        orbit_link.scroll_into_view_if_needed()
-        orbit_link.click()
+        gallery_link = page.locator('#work a[href="/products/sav-live"]').first
+        gallery_link.focus()
+        page.keyboard.press("Enter")
         page.wait_for_url("**/products/sav-live")
     finally:
         page.close()
@@ -217,20 +216,11 @@ def check_routes(browser, url, shots):
     try:
         motion_page.goto(url, wait_until="load")
         check_particle_hero(motion_page)
-        card = motion_page.locator('[aria-label^="Product orbit"] a[href="/products/erp"]')
-        card.scroll_into_view_if_needed()
-        stage = motion_page.locator('[aria-label^="Product orbit"]')
-        stage.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
-        stage.locator('a[href="/products/sav-live"][aria-current="true"]').wait_for(timeout=10000)
-        motion_page.get_by_role("button", name="Pause rotation").click()
-        motion_page.get_by_role("button", name="Resume rotation").wait_for()
-        card.click()
-        motion_page.wait_for_url("**/products/erp", timeout=10000)
-        motion_page.go_back(wait_until="load")
-        selected = motion_page.locator('[aria-label^="Product orbit"] a[href="/products/erp"]')
-        selected.wait_for(state="visible")
-        assert selected.get_attribute("aria-current") == "true", "Back navigation lost orbit selection"
-        screenshot(motion_page, shots, "orbit-restored")
+        motion_page.goto(url + "/#products")
+        gallery = motion_page.locator("#work")
+        assert gallery.count() == 1 and gallery.get_by_role("button").count() == 0
+        assert gallery.locator("img").first.evaluate("e=>getComputedStyle(e).objectFit") == "contain"
+        screenshot(motion_page, shots, "work-gallery")
     finally:
         motion_page.close()
 
@@ -306,23 +296,16 @@ def check_motion_controls(browser, url):
         assert links.evaluate("e=>getComputedStyle(e).transitionDuration.split(',')[0]") == "0.2s"
         page.keyboard.press("Escape")
         assert links.evaluate("e=>getComputedStyle(e).transitionDuration.split(',')[0]") == "0.16s"
-        rail = page.get_by_label("Products, swipe to explore")
+        rail = page.locator("#work [data-ready]")
         rail.scroll_into_view_if_needed()
         box = rail.bounding_box()
         y = box["y"] + box["height"]/2
-        page.mouse.move(70, y)
-        page.mouse.down()
-        page.mouse.move(190, y, steps=5)
-        assert rail.get_attribute("data-held") == "true"
-        pull = rail.evaluate("e => parseFloat(e.style.getPropertyValue('--pull'))")
-        assert 0 < pull < 36
-        page.mouse.up()
-        assert rail.get_attribute("data-held") is None
-        assert page.url.rstrip("/") == url
-        page.mouse.move(290, y)
+        page.mouse.move(260, y)
+        card = rail.locator("a").first
+        before = card.evaluate("e=>e.style.transform")
         page.mouse.down()
         page.mouse.move(60, y, steps=6)
-        assert rail.evaluate("e => e.scrollLeft") > 50
+        assert before != card.evaluate("e=>e.style.transform")
         page.mouse.up()
         assert page.url.rstrip("/") == url
         contact = page.locator(".top [data-contact]")
@@ -359,6 +342,8 @@ def check_showcase(browser, url):
                     assert link.evaluate("e=>getComputedStyle(e).textShadow") == "none"
                     link.hover()
                     assert link.evaluate("e=>getComputedStyle(e).boxShadow") == "none"
+                    if theme == "light":
+                        assert link.evaluate("e=>getComputedStyle(e).borderTopStyle") == "none"
                 assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(191, 244, 94)"
                 primary.click()
                 assert page.locator("#idea").evaluate("e=>e===document.activeElement")
@@ -368,14 +353,24 @@ def check_showcase(browser, url):
             links = gallery.get_by_role("link")
             assert links.count() == len(PRODUCTS)
             card = links.first
-            pause = gallery.get_by_role("button", name="Pause portfolio")
-            pause.click()
+            assert gallery.get_by_role("button").count() == 0
+            stage = gallery.locator("[data-ready]")
+            stage.hover()
             transform = lambda: card.evaluate("e=>e.style.transform")
             fixed = transform()
             page.wait_for_timeout(150)
             assert fixed == transform()
-            gallery.get_by_role("button", name="Next project").click()
+            page.mouse.move(0,0)
             page.wait_for_function("(old)=>document.querySelector('#work a').style.transform!==old", arg=fixed)
+            metrics = card.evaluate("""e => {
+                const img=e.querySelector('img'), b=img.getBoundingClientRect();
+                const m=new DOMMatrix(getComputedStyle(e).transform);
+                return {ratio:b.width/b.height, native:img.naturalWidth/img.naturalHeight,
+                    level:m.b===0 && m.c===0 && m.m13===0 && m.m23===0 && m.a===m.d,
+                    fit:getComputedStyle(img).objectFit};
+            }""")
+            assert metrics["level"] and metrics["fit"] == "contain"
+            assert abs(metrics["ratio"] - metrics["native"]) < .01
             page.emulate_media(reduced_motion="reduce")
             for link in links.all():
                 link.focus()
@@ -389,9 +384,21 @@ def check_showcase(browser, url):
             row = strip.get_by_role("list").first.locator("..")
             assert row.evaluate("e=>getComputedStyle(e).animationName") == "none"
             page.emulate_media(reduced_motion="no-preference")
-            strip.get_by_role("button", name="Pause stack slider").click()
+            assert strip.get_by_role("button").count() == 0
+            for theme in ("light", "dark"):
+                page.locator("html").evaluate("(e,t)=>e.dataset.theme=t", theme)
+                labels = strip.get_by_role("list").locator("li:first-child")
+                text_styles = labels.evaluate_all("""items => items.map(e => {
+                    const s=getComputedStyle(e);
+                    return [s.font,s.letterSpacing,s.color,s.webkitTextFillColor,s.webkitTextStrokeWidth];
+                })""")
+                assert len(text_styles) == 2 and text_styles[0] == text_styles[1]
+                if theme == "light":
+                    assert page.locator("button").evaluate_all("nodes=>nodes.every(e=>getComputedStyle(e).borderTopWidth==='0px')")
+            strip.focus()
             assert row.evaluate("e=>getComputedStyle(e).animationPlayState") == "paused"
-            strip.get_by_role("button", name="Play stack slider").click()
+            strip.evaluate("e=>e.blur()")
+            page.mouse.move(0,0)
             assert row.evaluate("e=>getComputedStyle(e).animationPlayState") == "running"
             assert_no_horizontal_overflow(page, "showcase")
         finally:

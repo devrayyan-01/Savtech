@@ -1,7 +1,6 @@
 import ParticleHero from '../components/ParticleHero';
 import PortfolioGallery from '../components/PortfolioGallery';
 import StackStrip from '../components/StackStrip';
-import ProductOrbit from '../components/ProductOrbit';
 import { services } from '../lib/catalog';
 
 export default function Home() {
@@ -25,8 +24,7 @@ export default function Home() {
         </form>
     </section>
     <div className="wrap bridge"><span>AI systems <b>/</b> Apps <b>/</b> Business solutions</span><a href="#products">Explore products ↓</a></div>
-    <section id="products"><ProductOrbit /></section>
-    <PortfolioGallery />
+    <div id="products"><PortfolioGallery /></div>
     <section id="services" className="light"><div className="wrap block"><div className="section-title"><h2>Services<span>.</span></h2></div>
       <div className="service-list">{services.map(service => <details key={service.name}><summary><svg className="service-icon" aria-hidden="true" viewBox="0 0 24 24"><use href={'/assets/service-icons.svg#' + service.name.split(' ')[0].toLowerCase()} /></svg>{service.name}<span className="plus" aria-hidden="true" /></summary><p>{service.description}</p><p className="service-delivery">{service.deliverables}</p></details>)}</div>
     </div></section>

@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796164317.3729146,
-    "seen": 1796164329.1000755,
-    "ast_hash": "1c278d8e6325110116e9f28816b5471f",
+    "mtime": 1796165024.4548898,
+    "seen": 1796165085.4531267,
+    "ast_hash": "ecd231e5274e17c0b7807c795960e73b",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
@@ -24,21 +24,15 @@
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
-    "mtime": 1796164023.4181006,
-    "seen": 1796164096.9637413,
-    "ast_hash": "aaff84fe60de8c2621b1c3c1fbd979fd",
+    "mtime": 1796164905.1897745,
+    "seen": 1796164915.4426088,
+    "ast_hash": "b6ba73f780041ecaa36cee4a7d38938d",
     "semantic_hash": ""
   },
   "components/Planner.tsx": {
     "mtime": 1796162020.5367987,
     "seen": 1796162115.6923437,
     "ast_hash": "f000c9aeb3a786e3871cce51e5b84a70",
-    "semantic_hash": ""
-  },
-  "components/ProductOrbit.tsx": {
-    "mtime": 1796162251.2759216,
-    "seen": 1796162304.7093077,
-    "ast_hash": "f2192c68cd2107f3db291190738d43ba",
     "semantic_hash": ""
   },
   "components/SavLive.tsx": {
@@ -78,9 +72,9 @@
     "semantic_hash": ""
   },
   "components/HeaderNav.tsx": {
-    "mtime": 1796162000.3874238,
-    "seen": 1796162115.6923409,
-    "ast_hash": "8f93987bbc3ecab73c422699b2b839ed",
+    "mtime": 1796165024.6682966,
+    "seen": 1796165085.4531364,
+    "ast_hash": "4dfad48b35bd1deb46c697281a8c77f6",
     "semantic_hash": ""
   },
   "components/ScrollHandles.tsx": {
@@ -89,22 +83,16 @@
     "ast_hash": "af5e6ab0a78b60a453a75484130a10af",
     "semantic_hash": ""
   },
-  "components/useGalleryDrag.ts": {
-    "mtime": 1796162079.2544389,
-    "seen": 1796162115.692356,
-    "ast_hash": "7cc16c2651df4ff37dd5da8c306fa3ba",
-    "semantic_hash": ""
-  },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796164317.8911107,
-    "seen": 1796164329.1000957,
-    "ast_hash": "31820a0a67d6f3b973289af2605e87cf",
+    "mtime": 1796165025.4685209,
+    "seen": 1796165085.453147,
+    "ast_hash": "cbb86bb83b3e81becf61b43bc0281d54",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {
-    "mtime": 1796163797.9184055,
-    "seen": 1796164096.9637685,
-    "ast_hash": "f1a4a9b80992204a14dba2dbc311a4c6",
+    "mtime": 1796164832.7007954,
+    "seen": 1796164915.442631,
+    "ast_hash": "a11b9e2fc91e4af4fa5a2ec75c0ee387",
     "semantic_hash": ""
   },
   "package-lock.json": {

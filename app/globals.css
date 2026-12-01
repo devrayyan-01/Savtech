@@ -50,7 +50,7 @@ h1 span,h2 span,.meta { color:var(--lime) }
 .bridge b { color:#68725c; margin:0 10px; font-weight:400 }
 .bridge a { color:var(--ink) }
 .block { padding-block:clamp(70px,8vw,130px) }
-#work { padding-top:0 }
+#work { padding-block:clamp(2rem,4vw,4.5rem) }
 .section-title { margin-bottom:30px }
 h2 { font-size:clamp(2.875rem,6vw,5.75rem); font-weight:500; letter-spacing:-.073em; line-height:1.05 }
 .service-list details:last-child { border-bottom:1px solid var(--line) }
@@ -112,7 +112,6 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 
 :root[data-theme=light] .meta{background:#171c15;border-radius:.13em;padding-inline:.06em}
 :root[data-theme=light] .brand img {filter:drop-shadow(0 1px .6px #475736)}
-:root[data-theme=light] :is(.contact,.send){border:1px solid #26301e}
 #project-form,.send {border-radius:100px}
 [id]{scroll-margin-top:100px}
 @media(max-width:799px){

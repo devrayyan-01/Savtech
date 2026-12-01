@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-const sections = ['Products', 'Work', 'Services', 'Studio'];
+const sections = ['Work', 'Services', 'Studio'];
 
 export default function HeaderNav() {
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState('Home');
   const pathname = usePathname();
-  const active = pathname === '/' ? section : pathname.startsWith('/products/') ? 'Products' : '';
+  const active = pathname === '/' ? section : pathname.startsWith('/products/') ? 'Work' : '';
   const nav = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 

@@ -1,6 +1,6 @@
 ﻿# Savtech
 
-A Next.js and TypeScript agency site with a GSAP particle hero, an interactive orbit of four products, and a rule-based project planner. The planner runs without an AI service.
+A Next.js and TypeScript agency site with a WebGL particle hero, a GSAP gallery of four products, and a rule-based project planner. The planner runs without an AI service.
 
 ## Run locally
 

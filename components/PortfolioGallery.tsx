@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { products } from '../lib/catalog';
 import styles from './PortfolioGallery.module.css';
@@ -11,9 +11,6 @@ const cards = [...products, ...products];
 export default function PortfolioGallery() {
   const stage = useRef<HTMLDivElement>(null);
   const position = useRef(0);
-  const advance = useRef<(steps: number) => void>(() => {});
-  const userPaused = useRef(false);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const node = stage.current;
@@ -21,46 +18,41 @@ export default function PortfolioGallery() {
     const links = Array.from(node.querySelectorAll('a'));
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let pitch = 0;
+    let cardWidth = 0;
+    let speed = 0;
     let dragging = false;
     let dragged = false;
     let startX = 0;
     let startY = 0;
     let origin = 0;
-    let destination: number | null = null;
     let visible = false;
     let hover = false;
     function draw() {
       links.forEach((card, i) => {
         const u = gsap.utils.wrap(-cards.length / 2, cards.length / 2, i - position.current);
         const depth = u * u;
-        const x = pitch * u * (1 + .029 * depth);
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px,0,0) perspective(760px) rotateY(${-u * 10}deg) scale(${1 + .038 * depth})`;
+        // Account for each neighbour's scaled width to keep the gutter constant along the arc.
+        const curve = .032;
+        const x = u * (pitch + curve * cardWidth * (depth / 3 + 1 / 6));
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px,${depth * 5}px,0) scale(${1 + curve * depth})`;
       });
     }
     function resize() {
-      pitch = links[0].offsetWidth * 1.14;
+      cardWidth = links[0].offsetWidth;
+      pitch = cardWidth + parseFloat(getComputedStyle(node!).columnGap);
       draw();
     }
     function tick(_: number, elapsed: number) {
       if (!visible || document.hidden || dragging) return;
-      const dt = Math.min(elapsed, 50) / 1000;
-      if (destination !== null) {
-        position.current += (destination - position.current) * (1 - Math.exp(-13 * dt));
-        if (Math.abs(destination - position.current) < .002 || preference.matches) {
-          position.current = destination;
-          destination = null;
-        }
-      } else {
-        if (preference.matches || userPaused.current || hover || node!.matches(':focus-within')) return;
-        position.current += dt * .20;
-      }
+      if (preference.matches || hover || node!.querySelector(':focus-visible')) { speed = 0; return; }
+      const dt = Math.min(elapsed, 100) / 1000;
+      speed += (34 - speed) * (1 - Math.exp(-6 * dt));
+      position.current += speed * dt / pitch;
       draw();
     }
-    advance.current = steps => { destination = Math.round(destination ?? position.current) + steps; };
     const onFocus = (event: FocusEvent) => {
       const index = links.indexOf(event.target as HTMLAnchorElement);
       if (index >= 0 && !dragging) {
-        destination = null;
         position.current = index;
         draw();
       }
@@ -71,7 +63,6 @@ export default function PortfolioGallery() {
       if (!event.isPrimary || event.button !== 0) return;
       dragging = true;
       dragged = false;
-      destination = null;
       origin = position.current;
       startX = event.clientX;
       startY = event.clientY;
@@ -122,15 +113,7 @@ export default function PortfolioGallery() {
   }, []);
 
   return <section id="work" className="block" aria-labelledby="work-heading">
-    <div className={`wrap ${styles.heading}`}><h2 id="work-heading">Selected work<span>.</span></h2>
-      <div className={styles.controls}>
-        <button className="round-control" aria-label="Previous project" onClick={() => advance.current(-1)}>←</button>
-        <button className={`round-control ${styles.play}`} aria-label={paused ? 'Play portfolio' : 'Pause portfolio'} onClick={() => {
-          userPaused.current = !userPaused.current; setPaused(userPaused.current);
-        }}>{paused ? '▷' : 'Ⅱ'}</button>
-        <button className="round-control" aria-label="Next project" onClick={() => advance.current(1)}>→</button>
-      </div>
-    </div>
+    <div className="wrap"><h2 id="work-heading">Selected work<span>.</span></h2></div>
     <div className={styles.stage} ref={stage}>
       {cards.map((product, index) => <Link key={index} href={'/products/' + product.slug}
         aria-hidden={index >= products.length || undefined} tabIndex={index >= products.length ? -1 : undefined}
