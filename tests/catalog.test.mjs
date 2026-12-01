@@ -7,8 +7,11 @@ import { products, services } from '../lib/catalog.ts';
 test('four verified systems have unique shareable routes and local images', () => {
   assert.deepEqual(products.map(item => item.slug), ['trivio', 'sav-live', 'erp', 'vision']);
   for (const product of products) {
-    assert.deepEqual(Object.keys(product), ['slug', 'name', 'category', 'summary', 'image', 'caption', 'detail']);
-    for (const value of Object.values(product)) assert.equal(typeof value, 'string');
+    assert.ok(product.overview && product.detail && product.summary);
+    assert.ok(product.stack.every(tool => typeof tool === 'string' && tool.length));
+    assert.ok(product.stack.length >= 3 && new Set(product.stack).size === product.stack.length);
+    assert.equal(product.workflow.length, 3);
+    assert.ok(product.workflow.every(([heading, description]) => heading && description));
     assert.ok(existsSync(path.join(process.cwd(), 'public', product.image.slice(1))), product.image);
   }
 });

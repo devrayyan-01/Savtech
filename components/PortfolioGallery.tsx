@@ -32,9 +32,10 @@ export default function PortfolioGallery() {
         const u = gsap.utils.wrap(-cards.length / 2, cards.length / 2, i - position.current);
         const depth = u * u;
         // Account for each neighbour's scaled width to keep the gutter constant along the arc.
-        const curve = .032;
+        const curve = .052;
         const x = u * (pitch + curve * cardWidth * (depth / 3 + 1 / 6));
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px,${depth * 5}px,0) scale(${1 + curve * depth})`;
+        const yaw = -30 * Math.tanh(u * .57);
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px,${depth * 2}px,0) perspective(${cardWidth * 2}px) rotateY(${yaw}deg) scale(${1 + curve * depth})`;
       });
     }
     function resize() {

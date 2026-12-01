@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
-// Each point has a dense lime core and a wider, softer halo. Both themes draw
-// the same transparent frame, including the darker under-edge for contrast.
+// Both themes use the brand lime at the core. On paper, a darker edge
+// gives small grains enough contrast to describe the full disk.
 const vertexSource = `
 attribute vec4 grain;
 attribute vec3 motion;
@@ -25,6 +25,7 @@ void main() {
 const fragmentSource = `
 precision mediump float;
 uniform vec3 lime;
+uniform bool lightTheme;
 varying float strength, heat, glint;
 void main() {
   vec2 p = (gl_PointCoord - .5) * 2.;
@@ -36,6 +37,12 @@ void main() {
   float highlight = clamp(core * glint * 1.7 + rays * .65, 0., 1.);
   color = mix(color, mix(lime,vec3(1.),.53), highlight);
   float alpha = min(1., core * (.24 + strength * 1.4) + halo * (.12 + strength * .45 + heat * .2 + glint * .45) + rays * .7);
+  if (lightTheme) {
+    vec3 edge = lime * vec3(.32, .36, .24);
+    float lit = smoothstep(.34, .94, core) * smoothstep(.30, .78, strength + heat);
+    color = mix(edge, lime, max(lit, highlight));
+    alpha = max(alpha, halo * min(.94, .40 + strength * .8));
+  }
   gl_FragColor = vec4(color, alpha);
 }`;
 
@@ -118,6 +125,7 @@ export default function ParticleHero() {
     const size = gl.getUniformLocation(program, 'size'), time = gl.getUniformLocation(program, 'time');
     const density = gl.getUniformLocation(program, 'density');
     const spreadUniform = gl.getUniformLocation(program, 'spread');
+    const lightTheme = gl.getUniformLocation(program, 'lightTheme');
     const hex = getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().slice(1);
     const color = parseInt(hex, 16);
     gl.uniform3f(gl.getUniformLocation(program, 'lime'), (color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255);
@@ -137,6 +145,8 @@ export default function ParticleHero() {
       const step = dt * 60, damping = Math.pow(.88, step);
       const rimCos = Math.cos(elapsed * .14) - 1, rimSin = Math.sin(elapsed * .14);
       const diskCos = Math.cos(elapsed * .105) - 1, diskSin = Math.sin(elapsed * .105);
+      const bank = .064 * Math.sin(elapsed * .15);
+      const bankCos = Math.cos(bank), bankSin = Math.sin(bank);
       const activity = pointer.active ? Math.max(0, 1 - (ms - pointer.last) / 260) : 0;
       const reach2 = pointer.radius * pointer.radius;
       if (!reduced.matches) {
@@ -151,6 +161,10 @@ export default function ParticleHero() {
             orbitX = shiftX * spread * width;
             orbitY = ((a * sine + b * cosine) * (disk ? .14 : 1) - (disk ? .31 * shiftX : 0)) * height;
           }
+          // Bank the complete silhouette around its centre, including the outer dust lanes.
+          const sceneX = u + orbitX, sceneY = w + orbitY;
+          orbitX = sceneX * bankCos - sceneY * bankSin - u;
+          orbitY = sceneX * bankSin + sceneY * bankCos - w;
           const dx = width * .5 + u + motion[m] - pointer.x;
           const dy = height * .5 + w + motion[m + 1] - pointer.y;
           const distance2 = dx * dx + dy * dy;
@@ -197,6 +211,13 @@ export default function ParticleHero() {
       sync();
     });
     const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const setTheme = () => {
+      gl.uniform1i(lightTheme, Number(document.documentElement.dataset.theme === 'light'));
+      sync();
+    };
+    const themeObserver = new MutationObserver(setTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    setTheme();
     const move = (event: PointerEvent) => {
       if (reduced.matches || !visible) return;
       const rect = canvas.getBoundingClientRect();
@@ -230,7 +251,7 @@ export default function ParticleHero() {
     const lost = () => { delete canvas.dataset.ready; cancelAnimationFrame(frame); grains = new Float32Array(); };
     canvas.addEventListener('webglcontextlost', lost);
     return () => {
-      image.onload = null; resize.disconnect(); visibility.disconnect(); cancelAnimationFrame(frame);
+      image.onload = null; resize.disconnect(); visibility.disconnect(); themeObserver.disconnect(); cancelAnimationFrame(frame);
       hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerdown', move);
       hero.removeEventListener('pointerleave', release); hero.removeEventListener('pointercancel', release);
       hero.removeEventListener('pointerup', endTouch);

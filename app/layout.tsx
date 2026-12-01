@@ -11,8 +11,8 @@ import './motion.css';
 import './controls.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Savtech — Digital product studio', template: '%s | Savtech' },
-  description: 'Explore the apps, AI systems and business software built by Savtech. Start a project brief or contact the studio.',
+  title: { default: 'Savtech — Digital agency for brands and products', template: '%s | Savtech' },
+  description: 'Explore Savtech’s brand strategy, web and app development, growth marketing and AI automation services. See our work or start a project brief.',
   icons: { icon: '/assets/mark.svg' },
 };
 

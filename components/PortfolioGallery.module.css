@@ -1,7 +1,7 @@
 .stage {
   position:relative;display:flex;align-items:center;gap:clamp(.8rem,1.5vw,1.6rem);
   overflow:auto;margin-top:clamp(1rem,2vw,2rem);padding:1rem var(--edge);
-  --card-width:clamp(18rem,36vw,36rem);
+  --card-width:clamp(17rem,24vw,27rem);
 }
 .card {
   display:block;flex:none;width:var(--card-width);overflow:hidden;
@@ -12,7 +12,7 @@
 .caption {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.7rem 1rem;font-size:clamp(.9rem,1.3vw,1.1rem);letter-spacing:-.03em;font-weight:600}
 .caption span {font-weight:400}
 .card:is(:hover,:focus-visible) .caption {background:var(--lime);color:#182005}
-.stage[data-ready] {display:block;overflow:clip;touch-action:pan-y pinch-zoom;padding:0;height:calc(var(--card-width) / 1.598 + 6.5rem)}
+.stage[data-ready] {display:block;overflow:clip;touch-action:pan-y pinch-zoom;padding:0;height:calc(var(--card-width) / 1.598 + clamp(6.5rem,10vw,11rem))}
 .stage[data-ready] .card {position:absolute;left:50%;top:48%}
 .stage:not([data-ready]) .card[aria-hidden] {display:none}
 @media(max-width:650px){.stage{--card-width:82vw}}

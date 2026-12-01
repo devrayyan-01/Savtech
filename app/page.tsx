@@ -8,8 +8,8 @@ export default function Home() {
     <section className="hero" aria-labelledby="hero-title">
       <ParticleHero />
       <div className="wrap hero-inner">
-        <h1 id="hero-title">Brands people <em>notice.</em><br />Products people <em>use.</em></h1>
-        <p className="hero-proof">Branding, websites, apps and AI for growing businesses.</p>
+        <h1 id="hero-title">Your <em>digital agency</em><br />from brand to <em>launch.</em></h1>
+        <p className="hero-proof">Brand strategy, websites, apps, growth marketing and AI automation.</p>
         <div className="hero-links"><a className="action action-primary" href="#idea">Start a project <span aria-hidden="true">↓</span></a>
           <a href="#work" className="action action-secondary">View our work <span aria-hidden="true">↘</span></a></div>
       </div>

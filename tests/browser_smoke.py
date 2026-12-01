@@ -83,6 +83,7 @@ def assert_no_horizontal_overflow(page, label):
 
 
 def check_particle_hero(page):
+    page.locator("html").evaluate("e => e.dataset.theme='dark'")
     canvas = page.locator("#sand")
     canvas.wait_for(state="visible")
     hero = page.locator(".hero").bounding_box()
@@ -138,6 +139,22 @@ def check_particle_hero(page):
     page.wait_for_timeout(1750)
     assert page.evaluate(probe)<peak, "Pointer glow persisted after motion stopped"
     page.mouse.move(1,1)
+    page.locator("html").evaluate("e => e.dataset.theme='light'")
+    page.wait_for_timeout(120)
+    edges = page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => {
+        const source = document.querySelector('#sand'), copy = document.createElement('canvas');
+        copy.width = source.width; copy.height = source.height;
+        const ctx = copy.getContext('2d');
+        ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
+        ctx.fillRect(0,0,copy.width,copy.height); ctx.drawImage(source,0,0);
+        const pixels=ctx.getImageData(0,0,copy.width,copy.height).data;
+        let visible=0;
+        for(let i=0;i<pixels.length;i+=4) {
+            if(pixels[i+1]<185 && pixels[i+1]>pixels[i]+8 && pixels[i+1]>pixels[i+2]+25) visible++;
+        }
+        resolve(visible);
+    }))""")
+    assert edges > 2000, f"Insufficient contrast in the light-theme particle bands: {edges}"
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_timeout(100)
     still=canvas.screenshot()
@@ -154,7 +171,7 @@ def check_routes(browser, url, shots):
     try:
         page.goto(url, wait_until="load")
         assert page.locator("h1").count() == 1, "Home must have one primary heading"
-        assert "Brands people notice. Products people use." == " ".join(page.locator(".hero h1").inner_text().split())
+        assert "Your digital agency from brand to launch." == " ".join(page.locator(".hero h1").inner_text().split())
         intake = page.get_by_role("region", name="What are you trying to build or improve?")
         assert intake.locator("#idea").count() == 1
         assert intake.bounding_box()["y"] >= page.locator(".hero").bounding_box()["height"]
@@ -201,7 +218,10 @@ def check_routes(browser, url, shots):
             assert response and response.status == 200, f"{route} did not return 200"
             assert current_link.inner_text() == "Work"
             assert page.locator("h1").count() == 1, f"{slug} must have one primary heading"
-            assert title.lower() in page.locator("h1").inner_text().lower(), f"{slug} heading mismatch"
+            assert page.get_by_role("heading", level=1, name=title + ".", exact=False).count() == 1
+            assert page.get_by_role("heading", name="Technology stack").is_visible()
+            assert page.locator("main header ul li").count() >= 3
+            assert page.get_by_role("region", name="How " + title + " works.").get_by_role("listitem").count() == 3
             screenshot(page, shots, f"product-{slug}")
         page.goto(url, wait_until="load")
         # Navigate through the site's real product link instead of typing the URL.
@@ -363,13 +383,12 @@ def check_showcase(browser, url):
             page.mouse.move(0,0)
             page.wait_for_function("(old)=>document.querySelector('#work a').style.transform!==old", arg=fixed)
             metrics = card.evaluate("""e => {
-                const img=e.querySelector('img'), b=img.getBoundingClientRect();
-                const m=new DOMMatrix(getComputedStyle(e).transform);
-                return {ratio:b.width/b.height, native:img.naturalWidth/img.naturalHeight,
-                    level:m.b===0 && m.c===0 && m.m13===0 && m.m23===0 && m.a===m.d,
-                    fit:getComputedStyle(img).objectFit};
+                const img=e.querySelector('img');
+                return {ratio:img.clientWidth/img.clientHeight, native:img.naturalWidth/img.naturalHeight,
+                    localTransform:getComputedStyle(img).transform, fit:getComputedStyle(img).objectFit};
             }""")
-            assert metrics["level"] and metrics["fit"] == "contain"
+            assert metrics["localTransform"] == "none" and metrics["fit"] == "contain"
+            assert links.evaluate_all("nodes=>nodes.some(e=>Math.abs(new DOMMatrix(getComputedStyle(e).transform).m13)>.15)")
             assert abs(metrics["ratio"] - metrics["native"]) < .01
             page.emulate_media(reduced_motion="reduce")
             for link in links.all():

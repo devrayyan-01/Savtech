@@ -27,18 +27,23 @@ export default async function ProductPage({ params }: Props) {
   return <main id="main" className={styles.main}>
     <div className={styles.wrap}>
       <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#products">Products</Link><span aria-hidden="true">/</span><span>{product.name}</span></nav>
-      <header className={styles.hero}>
-        <p className={styles.eyebrow}>{String(index + 1).padStart(2, '0')} / {product.category}</p>
-        <h1>{product.name}<span>.</span></h1>
-        <p className={styles.lead}>{product.summary}</p>
-      </header>
-      <figure className={styles.visual}>
+      <header className={styles.hero} key={product.slug}>
+        <div>
+          <p className={styles.eyebrow}>{product.category} · {product.name}</p>
+          <h1 aria-label={product.name + '. ' + product.summary}>{product.summary}</h1>
+          <p className={styles.lead}>{product.overview}</p>
+          <h2 className={styles.stackLabel}>Technology stack</h2>
+          <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
+        </div>
+        <figure className={styles.visual}>
         <img src={product.image} width="1586" height="992" alt={`${product.name} interface`} />
         <figcaption>{product.caption}</figcaption>
-      </figure>
+        </figure>
+      </header>
       <section className={styles.workflow} aria-labelledby="workflow-title">
-        <div><p className={styles.eyebrow}>The workflow</p><h2 id="workflow-title">How it works<span>.</span></h2></div>
-        <p>{product.detail}</p>
+        <h2 id="workflow-title">How {product.name} works<span>.</span></h2>
+        <ol className={styles.steps}>{product.workflow.map(([title, explanation]) =>
+          <li key={title}><h3>{title}</h3><p>{explanation}</p></li>)}</ol>
       </section>
       <section className={styles.cta} aria-labelledby="project-cta-title">
         <p className={styles.eyebrow}>Your next project</p>
