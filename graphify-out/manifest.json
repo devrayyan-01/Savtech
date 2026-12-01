@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app/layout.tsx": {
-    "mtime": 1796158456.7794924,
-    "seen": 1796158534.9203763,
-    "ast_hash": "7a4ec2d7951beed88ee6dee5f040acef",
+    "mtime": 1796159924.3589041,
+    "seen": 1796159948.8796113,
+    "ast_hash": "fc6c8512f3449f28f46e3d58092ddab1",
     "semantic_hash": ""
   },
   "app/page.tsx": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
-    "mtime": 1796158857.2891276,
-    "seen": 1796158918.8986325,
-    "ast_hash": "4f72db454480f0483034d6e5783b9b34",
+    "mtime": 1796159906.4809258,
+    "seen": 1796159948.879628,
+    "ast_hash": "19508d64082c143a27c388beb5e302f1",
     "semantic_hash": ""
   },
   "components/Planner.tsx": {
@@ -75,6 +75,12 @@
     "mtime": 1796158456.5570376,
     "seen": 1796158534.920417,
     "ast_hash": "917825beefb955a24723e4e4a9a4e3e5",
+    "semantic_hash": ""
+  },
+  "components/HeaderNav.tsx": {
+    "mtime": 1796160142.09518,
+    "seen": 1796160154.1754348,
+    "ast_hash": "0d7e1e42457de3d15c4e3fa78c6e0406",
     "semantic_hash": ""
   },
   "package-lock.json": {

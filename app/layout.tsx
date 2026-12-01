@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Planner from '../components/Planner';
 import SavLive from '../components/SavLive';
+import HeaderNav from '../components/HeaderNav';
 import ThemeSwitch from '../components/ThemeSwitch';
 import './globals.css';
 import './planner.css';
@@ -19,11 +20,13 @@ function Brand() {
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html: `(function(){var m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';try{m=localStorage.getItem('savtech-theme')||m}catch{}document.documentElement.dataset.theme=m})();`}} /></head><body>
     <a className="skip" href="#main">Skip to content</a>
-    <header className="wrap top">
+    <header className="site-header"><div className="top">
       <Brand />
-      <nav aria-label="Main"><Link href="/#products">Products</Link><Link href="/#work">Work</Link><Link href="/#services">Services</Link><Link href="/#studio">Studio</Link></nav>
-      <ThemeSwitch /><button className="contact" data-contact>Get in touch <span aria-hidden="true">↗</span></button>
-    </header>
+      <HeaderNav />
+      <div className="header-actions"><ThemeSwitch />
+        <button className="contact" data-contact aria-label="Get in touch"><span className="contact-label">Get in touch</span><span aria-hidden="true">&#8599;</span></button>
+      </div>
+    </div></header>
     {children}
     <footer className="wrap"><Brand /><a href="#main">Back to top ↑</a></footer>
     <Planner /><SavLive />

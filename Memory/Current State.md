@@ -20,4 +20,6 @@ Docker Compose serves the site at http://127.0.0.1:4390. The image runs as a non
 
 ## Visual design
 
-The homepage uses a centered black-hole image with animated grains. The fixed star field continues through the studio, portfolio and product pages. The floating header includes a lime light-mode switch. Browser verification confirmed the theme preference survives navigation and reload, and the contact form follows it.
+The centered black hole uses a transparent WebGL particle field with a smaller footprint. The dark theme uses luminous grains, and the light theme uses graphite grains on the page background. Both respond with the same lime pointer glow. Reduced motion uses a still frame, and the CSS artwork provides a fallback when WebGL is unavailable. The fixed star field continues through the studio, portfolio and product pages.
+
+The sticky header is a slim translucent capsule on a transparent wrapper. Its centered navigation highlights the section in view. The wordmark and hero use self-hosted Orbitron, with Space Grotesk for navigation and body text. The logo and controls sit at opposite ends. Phones expose the links through a centered Menu button.

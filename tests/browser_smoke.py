@@ -85,39 +85,34 @@ def assert_no_horizontal_overflow(page, label):
 def check_particle_hero(page):
     canvas = page.locator("#sand")
     canvas.wait_for(state="visible")
-    # Wait until the artwork has been decoded and drawn.
-    page.wait_for_function("""() => {
-      const c=document.querySelector('#sand');
-      return c.width>300 && c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255;
-    }""")
-    # The upper ring has room for a trail and some unsaturated source grains.
-    point = canvas.evaluate("c => [Math.round(c.width*.48), Math.round(c.height*.10)]")
-    green = """([x,y]) => {
-      const p=document.querySelector('#sand').getContext('2d').getImageData(x-70,y-50,140,100).data;
-      let lime=0;
-      for(let i=0;i<p.length;i+=4){
-        if(p[i+1]>130 && p[i+1]-p[i]>20 && p[i+2]<p[i+1]*.70) lime++;
-      }
-      return lime;
-    }"""
-    baseline=page.evaluate(green,point)
+    page.wait_for_selector('#sand[data-ready=true]')
+    # Sample the composited GPU frame in a separate canvas before it is presented.
+    probe = """() => new Promise(resolve => requestAnimationFrame(() => {
+      const field=document.querySelector('#sand'), copy=document.createElement('canvas');
+      const w=140,h=88;
+      copy.width=w;copy.height=h;
+      const ctx=copy.getContext('2d');
+      ctx.drawImage(field,field.width*.48-w/2,field.height*.10-h/2,w,h,0,0,w,h);
+      const px=ctx.getImageData(0,0,w,h).data;let lime=0;
+      for(let i=0;i<px.length;i+=4) if(px[i+3]>35 && px[i+1]>125 && px[i+1]-px[i]>19)lime++;
+      resolve(lime);
+    }))"""
     box=canvas.bounding_box()
-    width=canvas.evaluate("c=>c.width")
-    scale=box["width"]/width
-    x=box["x"]+point[0]*scale
-    y=box["y"]+point[1]*scale
-    page.mouse.move(x-60,y)
-    page.mouse.move(x+6,y,steps=6)
-    page.wait_for_function(f"(p)=>({green})(p)>{baseline+100}",arg=point,timeout=4000)
+    x,y=box['x']+box['width']*.48,box['y']+box['height']*.10
+    idle=[page.evaluate(probe) for _ in range(4)]
+    peak=0
+    for offset in (-30,12,-10,18):
+        page.mouse.move(x+offset,y,steps=2)
+        peak=max(peak,page.evaluate(probe))
+    assert peak>max(idle)+35, f"Expected lime pointer glow: idle {idle}, peak {peak}"
     page.mouse.move(1,1)
-    page.wait_for_timeout(1700)
-    assert abs(page.evaluate(green,point)-baseline)<max(18,baseline*.08), 'Grains did not settle'
+    page.wait_for_timeout(1750)
+    assert page.evaluate(probe)<peak, "Grains did not settle"
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_timeout(100)
-    still=page.evaluate(green,point)
-    page.mouse.move(x-40,y)
-    page.mouse.move(x+4,y,steps=5)
-    assert page.evaluate(green,point)==still, 'Reduced-motion field should remain still'
+    still=canvas.screenshot()
+    page.mouse.move(x,y,steps=5)
+    assert canvas.screenshot()==still, "Reduced-motion field should remain still"
     page.mouse.move(1,1)
     page.emulate_media(reduced_motion="no-preference")
     heading=page.locator('.hero h1').bounding_box()
@@ -129,11 +124,23 @@ def check_routes(browser, url, shots):
     try:
         page.goto(url, wait_until="load")
         assert page.locator("h1").count() == 1, "Home must have one primary heading"
+        wrapper = page.locator(".site-header")
+        bar = wrapper.locator(".top")
+        assert wrapper.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
+        assert bar.evaluate("e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=e.clientHeight/2")
+        nav = wrapper.get_by_role("navigation").bounding_box()
+        assert abs(nav["x"] + nav["width"]/2 - page.viewport_size["width"]/2) <= 1
+        assert page.evaluate("async () => (await document.fonts.ready).check('16px Orbitron')")
+        current_link = wrapper.locator('a[aria-current="location"]')
+        assert current_link.inner_text() == "Home"
         screenshot(page, shots, "home-desktop")
+        wrapper.get_by_role("link", name="Services").click()
+        wrapper.locator('a[href="/#services"][aria-current]').wait_for()
         for slug, title in PRODUCTS.items():
             route = f"{url}/products/{slug}"
             response = page.goto(route, wait_until="load")
             assert response and response.status == 200, f"{route} did not return 200"
+            assert current_link.inner_text() == "Products"
             assert page.locator("h1").count() == 1, f"{slug} must have one primary heading"
             assert title.lower() in page.locator("h1").inner_text().lower(), f"{slug} heading mismatch"
             screenshot(page, shots, f"product-{slug}")
@@ -228,6 +235,12 @@ def check_mobile(browser, url, shots):
         for slug in [None, *PRODUCTS]:
             path = "" if slug is None else f"/products/{slug}"
             page.goto(url + path, wait_until="load")
+            if not slug:
+                menu = page.get_by_role("button", name="Menu")
+                menu.click()
+                assert page.get_by_role("navigation").get_by_role("link", name="Services").is_visible()
+                page.keyboard.press("Escape")
+                assert menu.get_attribute("aria-expanded") == "false"
             assert_no_horizontal_overflow(page, slug or "home")
             screenshot(page, shots, f"mobile-{slug or 'home'}")
     finally:

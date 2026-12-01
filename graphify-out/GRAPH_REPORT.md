@@ -1,17 +1,17 @@
 # Graph Report - Savtech  (2026-12-02)
 
 ## Corpus Check
-- 13 files · ~4,478 words
+- 14 files · ~4,838 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 85 nodes · 119 edges · 8 communities (6 shown, 2 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.85)
+- 90 nodes · 129 edges · 8 communities (6 shown, 2 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `92ccd2cf`
+- Built from commit: `b89a3bc7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,27 +26,27 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `Planner()` - 8 edges
-2. `ParticleHero()` - 7 edges
+2. `HeaderNav()` - 7 edges
 3. `web` - 7 edges
-4. `healthcheck` - 6 edges
-5. `POST()` - 5 edges
-6. `Layout()` - 5 edges
-7. `ProductOrbit()` - 5 edges
-8. `ThemeSwitch()` - 5 edges
-9. `recommend()` - 4 edges
-10. `products` - 4 edges
+4. `Layout()` - 6 edges
+5. `ParticleHero()` - 6 edges
+6. `healthcheck` - 6 edges
+7. `POST()` - 5 edges
+8. `ProductOrbit()` - 5 edges
+9. `ThemeSwitch()` - 5 edges
+10. `recommend()` - 4 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Layout()` --calls--> `Planner()`  [EXTRACTED]
   app/layout.tsx → components/Planner.tsx
+- `Layout()` --calls--> `HeaderNav()`  [EXTRACTED]
+  app/layout.tsx → components/HeaderNav.tsx
 - `Layout()` --calls--> `SavLive()`  [EXTRACTED]
   app/layout.tsx → components/SavLive.tsx
 - `Layout()` --calls--> `ThemeSwitch()`  [EXTRACTED]
   app/layout.tsx → components/ThemeSwitch.tsx
 - `Home()` --calls--> `ParticleHero()`  [EXTRACTED]
   app/page.tsx → components/ParticleHero.tsx
-- `Home()` --calls--> `ProductOrbit()`  [EXTRACTED]
-  app/page.tsx → components/ProductOrbit.tsx
 
 ## Import Cycles
 - None detected.
@@ -62,12 +62,12 @@ Cohesion: 0.25
 Nodes (7): allow(), calls, field(), POST(), readBody(), response(), runtime
 
 ### Community 2 - "ProductOrbit.tsx"
-Cohesion: 0.19
-Nodes (10): Home(), Grain, ParticleHero(), paint(), playback(), nearestIndex(), nearestRotation(), ProductOrbit() (+2 more)
+Cohesion: 0.23
+Nodes (9): Home(), makeProgram(), ParticleHero(), sampleGrains(), nearestIndex(), nearestRotation(), ProductOrbit(), products (+1 more)
 
 ### Community 3 - "layout.tsx"
-Cohesion: 0.21
-Nodes (5): Brand(), Layout(), metadata, SavLive(), ThemeSwitch()
+Cohesion: 0.15
+Nodes (9): Brand(), Layout(), metadata, HeaderNav(), schedule(), update(), sections, SavLive() (+1 more)
 
 ### Community 5 - "web"
 Cohesion: 0.12
@@ -85,9 +85,11 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Planner()` connect `Planner.tsx` to `layout.tsx`?**
   _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `ParticleHero()` (e.g. with `move()` and `paint()`) actually correct?**
-  _`ParticleHero()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 3 inferred relationships involving `HeaderNav()` (e.g. with `closeOutside()` and `escape()`) actually correct?**
+  _`HeaderNav()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `layout.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.14761904761904762 - nodes in this community are weakly interconnected._
+- **Why does `web` connect `web` to `args`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `web` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Why does `web` connect `web` to `args`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
