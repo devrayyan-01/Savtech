@@ -1,0 +1,30 @@
+﻿import type { Metadata } from 'next';
+import Link from 'next/link';
+import Planner from '../components/Planner';
+import SavLive from '../components/SavLive';
+import './globals.css';
+import './planner.css';
+
+export const metadata: Metadata = {
+  title: { default: 'Savtech — Digital product studio', template: '%s | Savtech' },
+  description: 'Explore the apps, AI systems and business software built by Savtech. Start a project brief or contact the studio.',
+  icons: { icon: '/assets/mark.svg' },
+};
+
+function Brand() {
+  return <Link className="brand" href="/" aria-label="Savtech home"><img src="/assets/mark.svg" width="31" height="31" alt="" />Savtech</Link>;
+}
+
+export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body>
+    <a className="skip" href="#main">Skip to content</a>
+    <header className="wrap top">
+      <Brand />
+      <nav aria-label="Main"><Link href="/#products">Products</Link><Link href="/#work">Work</Link><Link href="/#services">Services</Link><Link href="/#studio">Studio</Link></nav>
+      <button className="contact" data-contact>Get in touch <span aria-hidden="true">↗</span></button>
+    </header>
+    {children}
+    <footer className="wrap"><Brand /><a href="#main">Back to top ↑</a></footer>
+    <Planner /><SavLive />
+  </body></html>;
+}

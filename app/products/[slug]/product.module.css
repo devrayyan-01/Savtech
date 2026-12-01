@@ -1,0 +1,21 @@
+.main{background:#101510;color:#f1f3eb;min-height:100vh;padding:110px 0 90px}
+.wrap{width:min(1360px,calc(100% - 48px));margin-inline:auto}
+.breadcrumb{display:flex;align-items:center;gap:12px;color:#aab5a5;font-size:13px}
+.breadcrumb a{color:inherit;text-decoration:none}.breadcrumb a:hover{color:#c8f76d}
+.hero{padding:90px 0 70px;border-bottom:1px solid #3c4635}
+.eyebrow{margin:0;color:#c8f76d;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{max-width:12ch;margin:26px 0;font-size:clamp(72px,12vw,180px);font-weight:500;line-height:.87;letter-spacing:-.085em}
+.hero h1 span,.workflow h2 span,.cta h2 span{color:#c8f76d}
+.lead{max-width:25ch;margin:0;color:#d9e1d4;font-size:clamp(26px,3vw,46px);line-height:1.13;letter-spacing:-.045em}
+.visual{margin:0;padding:40px 0 0}.visual img{display:block;width:100%;height:auto;max-height:790px;object-fit:cover;border:1px solid #485344;border-radius:8px;background:#1a211b}
+.visual figcaption{padding:15px 0 0;color:#aeb8a9;font-size:12px}
+.workflow{display:grid;grid-template-columns:1fr 1fr;gap:8%;padding:150px 0;border-bottom:1px solid #3c4635}
+.workflow h2,.cta h2{max-width:12ch;margin:24px 0 0;font-size:clamp(48px,6.6vw,92px);font-weight:500;line-height:.97;letter-spacing:-.07em}
+.workflow>p{max-width:42ch;margin:42px 0 0;color:#c3cdc0;font-size:clamp(18px,2vw,27px);line-height:1.5}
+.cta{padding:140px 0}.cta h2{max-width:17ch}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:50px}
+.actions button{display:inline-flex;align-items:center;justify-content:space-between;gap:50px;min-height:54px;padding:14px 20px;border:1px solid #c8f76d;border-radius:100px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer}
+.primary{background:#c8f76d;color:#101510}.primary:hover{background:#defca8}.secondary{background:transparent;color:#f1f3eb}.secondary:hover{background:#293621}
+.next{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:36px 0;border-top:1px solid #3c4635;color:#f1f3eb;text-decoration:none}
+.next span{color:#aeb8a9;font-size:13px;text-transform:uppercase;letter-spacing:.12em}.next strong{font-size:clamp(28px,4vw,56px);font-weight:500;letter-spacing:-.05em}.next:hover strong{color:#c8f76d}
+@media(max-width:800px){.main{padding-top:90px}.hero{padding:70px 0 50px}.workflow{grid-template-columns:1fr;gap:20px;padding:100px 0}.workflow>p{margin:0}.cta{padding:100px 0}}
+@media(max-width:520px){.wrap{width:calc(100% - 32px)}.hero h1{font-size:clamp(60px,16vw,100px)}.visual{padding-top:24px}.actions{display:grid}.actions button{width:100%}.next{align-items:flex-start;flex-direction:column}}

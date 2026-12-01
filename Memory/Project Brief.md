@@ -1,23 +1,19 @@
 ---
 type: project-brief
 project: "Savtech"
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Savtech Project Brief
 
 ## Purpose
 
-Not established yet.
+Help buyers explore Savtech?s portfolio or turn a project idea into an editable inquiry.
 
 ## Scope
 
-The agency product catalog contains Trivio, Sav Live, ERP System, and Object Detection. Use these four entries for the product orbit and planner recommendations.
+The eight agency services and four portfolio products appear on a Next.js site. Trivio leads the product orbit, followed by Sav Live, ERP System and Object Detection.
 
-## Success criteria
+## Design
 
-Not established yet.
-
-## Constraints
-
-Not established yet.
+Use the approved obsidian and acid-lime palette, a sand-particle S and an interactive dashboard orbit. Provide mobile and reduced-motion interactions.

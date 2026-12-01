@@ -1,13 +1,19 @@
-# Savtech local preview
+﻿# Savtech
 
-Run with Node.js 20 or newer:
+A Next.js and TypeScript agency site with a GSAP particle hero, an interactive orbit of four products, and a rule-based project planner. The planner runs without an AI service.
 
-```sh
-node server.mjs
-```
+## Run locally
 
-Open `http://127.0.0.1:3000`. Set `PORT` to change the port; the server always binds to localhost. Run the server tests with `node --test tests/server.test.mjs`.
+Use Node.js 24 and run `npm ci`, then `npm run dev`. For a production preview, run `npm run build` and `npm start`.
 
-The contact form sends `POST /api/inquiries` with `{ "name", "email", "brief" }`. Each accepted inquiry is saved as a separate JSON file under `private/inquiries/`, outside the public web directory and excluded from Git. Back up that directory before moving or redeploying the app. A client can submit five inquiries per ten minutes.
+## Inquiries
 
-Optional AI planning uses `POST /api/plan` with `{ "idea", "answer" }`. Set `OPENAI_API_KEY` on the server to enable it; `OPENAI_MODEL` defaults to `gpt-4o-mini`. Without the key, the endpoint responds `503` so the browser can use its local fallback. Each client is limited to five planning calls per ten minutes, each model response is capped at 400 output tokens, and request bodies are capped at 24 KiB to accommodate multilingual text. No API key is sent to the browser. Rate counters live in server memory and reset on restart.
+The Node runtime handles `POST /api/inquiries` and saves each accepted inquiry as a separate JSON record. Set `SAVTECH_INQUIRY_DIR` to a persistent, private directory outside the web root on the deployment host. Local development defaults to `private/inquiries` (excluded from Git). The form confirms submission after the write succeeds. Configure storage backups and an operational process for checking incoming inquiries before opening a public site. An ephemeral filesystem is unsuitable for live leads.
+
+## Sav Live
+
+From the Savtech website entry in Sav Live, obtain its public widget key, register the site's allowed origin, and enable its inbox. Set `NEXT_PUBLIC_SAV_LIVE_ORIGIN` to the Sav Live origin that serves `/widget.js` and `NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY` to that site's public widget key before building. The widget supplies its own chat launcher. The direct studio contact form is available independently.
+
+## Verification
+
+Run `npm test`, `npm run build` and `npm run typecheck`. With Python Playwright and Microsoft Edge installed, run `python tests/browser_smoke.py` after building. The default browser check starts an isolated preview and keeps its inquiry records in temporary storage.

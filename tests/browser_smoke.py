@@ -1,0 +1,286 @@
+"""Savtech browser smoke. Build first, then run: python tests/browser_smoke.py.
+
+By default this starts a separate local production server with inquiries in a
+temporary directory. --url (or SAVTECH_SMOKE_URL) uses an existing preview;
+submission is enabled only with --inquiry-dir for that preview's isolated store.
+"""
+
+import argparse
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from uuid import uuid4
+from urllib.error import URLError
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCAL_TEMP = ROOT / ".local"
+PRODUCTS = {
+    "trivio": "Trivio",
+    "sav-live": "Sav Live",
+    "erp": "ERP System",
+    "vision": "Object Detection",
+}
+
+
+@contextmanager
+def isolated_directory():
+    LOCAL_TEMP.mkdir(exist_ok=True)
+    directory = LOCAL_TEMP / f"savtech-browser-smoke-{uuid4().hex}"
+    directory.mkdir()
+    try:
+        yield directory
+    finally:
+        if directory.resolve().parent != LOCAL_TEMP.resolve():
+            raise RuntimeError("Refusing to remove a directory outside Savtech/.local")
+        shutil.rmtree(directory)
+
+
+def available_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def wait_for_server(url, process):
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError(f"Preview exited with code {process.returncode}")
+        try:
+            with urlopen(url, timeout=1) as response:
+                if response.status == 200:
+                    return
+        except (OSError, URLError):
+            time.sleep(0.25)
+    raise TimeoutError(f"Preview did not become ready at {url}")
+
+
+def screenshot(page, directory, name):
+    if directory:
+        page.screenshot(path=str(directory / f"{name}.png"), full_page=True)
+
+
+def assert_no_horizontal_overflow(page, label):
+    measured = page.evaluate("""() => ({
+      viewport: document.documentElement.clientWidth,
+      page: document.documentElement.scrollWidth
+    })""")
+    assert measured["page"] <= measured["viewport"] + 2, (
+        f"{label}: horizontal overflow {measured['page']}px > {measured['viewport']}px"
+    )
+
+
+def check_particle_hero(page):
+    canvas = page.locator("#sand")
+    canvas.wait_for(state="visible")
+    # Measure ink around a point on each bend, using the canvas backing resolution.
+    ink = """([x,y]) => {
+      const c = document.querySelector('#sand'), rect = c.getBoundingClientRect();
+      const scale = c.width / rect.width;
+      const size = Math.round(32 * scale);
+      const pixels = c.getContext('2d').getImageData(
+        Math.round(x * scale - size/2), Math.round(y * scale - size/2), size, size
+      ).data;
+      let total = 0;
+      for (let i=3; i<pixels.length; i+=4) total += pixels[i];
+      return total;
+    }"""
+    rect = canvas.bounding_box()
+    page.wait_for_timeout(3400)
+    for sx, sy in [(0.20, 0.33), (0.50, 0.465), (0.78, 0.60)]:
+        x = rect["width"] * (0.45 + sx * 0.53)
+        y = rect["height"] * (0.035 + sy * 0.93)
+        initial = page.evaluate(ink, [x, y])
+        assert initial > 1000, "Expected visible grains on the S"
+        page.mouse.move(rect["x"] + x, rect["y"] + y)
+        page.wait_for_function(f"(p) => ({ink})(p) < {initial * 0.7}", arg=[x, y])
+        page.mouse.move(1, 1)
+        page.wait_for_function(f"(p) => ({ink})(p) >= {initial * 0.92}", arg=[x, y])
+
+
+def check_routes(browser, url, shots):
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page.goto(url, wait_until="load")
+        assert page.locator("h1").count() == 1, "Home must have one primary heading"
+        screenshot(page, shots, "home-desktop")
+        for slug, title in PRODUCTS.items():
+            route = f"{url}/products/{slug}"
+            response = page.goto(route, wait_until="load")
+            assert response and response.status == 200, f"{route} did not return 200"
+            assert page.locator("h1").count() == 1, f"{slug} must have one primary heading"
+            assert title.lower() in page.locator("h1").inner_text().lower(), f"{slug} heading mismatch"
+            screenshot(page, shots, f"product-{slug}")
+        page.goto(url, wait_until="load")
+        # Navigate through the site's real product link instead of typing the URL.
+        orbit_link = page.locator('a[href="/products/sav-live"]').first
+        assert orbit_link.count() == 1, "Sav Live product link is missing from the orbit"
+        orbit_link.scroll_into_view_if_needed()
+        orbit_link.click()
+        page.wait_for_url("**/products/sav-live")
+    finally:
+        page.close()
+
+    motion_page = browser.new_page(viewport={"width": 1440, "height": 900})
+    try:
+        motion_page.goto(url, wait_until="load")
+        check_particle_hero(motion_page)
+        card = motion_page.locator('[aria-label^="Product orbit"] a[href="/products/erp"]')
+        card.scroll_into_view_if_needed()
+        stage = motion_page.locator('[aria-label^="Product orbit"]')
+        stage.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+        stage.locator('a[href="/products/sav-live"][aria-current="true"]').wait_for(timeout=10000)
+        motion_page.get_by_role("button", name="Pause rotation").click()
+        motion_page.get_by_role("button", name="Resume rotation").wait_for()
+        card.click()
+        motion_page.wait_for_url("**/products/erp", timeout=10000)
+        motion_page.go_back(wait_until="load")
+        selected = motion_page.locator('[aria-label^="Product orbit"] a[href="/products/erp"]')
+        selected.wait_for(state="visible")
+        assert selected.get_attribute("aria-current") == "true", "Back navigation lost orbit selection"
+        screenshot(motion_page, shots, "orbit-restored")
+    finally:
+        motion_page.close()
+
+
+def check_planner_and_contact(browser, url, inquiry_dir, shots):
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+    try:
+        page.goto(url, wait_until="load")
+        idea = "Build a team dashboard for project reviews"
+        page.locator('#project-form [name="idea"]').fill(idea)
+        page.locator('#project-form button[type="submit"]').click()
+        dialog = page.locator("dialog.sv-planner")
+        assert dialog.is_visible(), "Planner did not open"
+        dialog.locator('textarea[name="answer"]').fill("Track task submissions and feedback")
+        dialog.get_by_role("button", name="See your plan").click()
+        brief = dialog.locator('textarea[name="brief"]')
+        assert brief.is_visible(), "Editable plan is missing"
+        brief.fill("A browser dashboard for reviews and team handoffs.")
+        with page.expect_download() as download_event:
+            dialog.get_by_role("button", name="Download draft").click()
+        with isolated_directory() as download_dir:
+            target = download_dir / "brief.txt"
+            download_event.value.save_as(target)
+            assert "team handoffs" in target.read_text(encoding="utf-8"), "Download missed the edited brief"
+        screenshot(page, shots, "planner-edited")
+
+        if inquiry_dir is not None:
+            before = set(inquiry_dir.glob("*.json"))
+            dialog.get_by_role("button", name="Send to Savtech").click()
+            dialog.locator('input[name="name"]').fill("Savtech Smoke Test")
+            dialog.locator('input[name="email"]').fill("smoke@example.test")
+            dialog.get_by_role("button", name="Send inquiry").click()
+            dialog.get_by_text("Your inquiry was sent.", exact=False).wait_for()
+            created = set(inquiry_dir.glob("*.json")) - before
+            assert len(created) == 1, "Planner inquiry was not saved once"
+            data = json.loads(next(iter(created)).read_text(encoding="utf-8"))
+            assert "team handoffs" in data["brief"] and data["email"] == "smoke@example.test"
+
+        dialog.get_by_role("button", name="Close planner").click()
+        page.locator("[data-contact]").first.click()
+        assert dialog.is_visible(), "Direct inquiry did not open"
+        assert dialog.locator('textarea[name="brief"]').is_visible(), "Direct inquiry field is missing"
+        if inquiry_dir is not None:
+            before = set(inquiry_dir.glob("*.json"))
+            dialog.locator('input[name="name"]').fill("Savtech Contact Test")
+            dialog.locator('input[name="email"]').fill("contact@example.test")
+            dialog.locator('textarea[name="brief"]').fill("Please contact me about a site redesign.")
+            dialog.get_by_role("button", name="Send inquiry").click()
+            dialog.get_by_text("Your inquiry was sent.", exact=False).wait_for()
+            created = set(inquiry_dir.glob("*.json")) - before
+            assert len(created) == 1, "Direct inquiry was not saved once"
+        screenshot(page, shots, "contact")
+    finally:
+        page.close()
+
+
+def check_mobile(browser, url, shots):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
+                            has_touch=True, device_scale_factor=1, reduced_motion="reduce")
+    try:
+        for slug in [None, *PRODUCTS]:
+            path = "" if slug is None else f"/products/{slug}"
+            page.goto(url + path, wait_until="load")
+            assert_no_horizontal_overflow(page, slug or "home")
+            screenshot(page, shots, f"mobile-{slug or 'home'}")
+    finally:
+        page.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--url", default=os.environ.get("SAVTECH_SMOKE_URL"))
+    parser.add_argument("--inquiry-dir", type=Path, help="Isolated inquiry store used by --url preview")
+    parser.add_argument("--screenshot-dir", type=Path)
+    args = parser.parse_args()
+    if args.screenshot_dir:
+        args.screenshot_dir.mkdir(parents=True, exist_ok=True)
+    process = None
+    with isolated_directory() as temporary:
+        inquiry_dir = args.inquiry_dir.resolve() if args.inquiry_dir else None
+        if inquiry_dir and not (inquiry_dir.is_relative_to(Path(tempfile.gettempdir()).resolve()) or
+                                inquiry_dir.is_relative_to(LOCAL_TEMP.resolve())):
+            raise ValueError("--inquiry-dir must be inside the system temporary directory or Savtech/.local")
+        if args.url:
+            url = args.url.rstrip("/")
+        else:
+            inquiry_dir = temporary / "inquiries"
+            port = available_port()
+            url = f"http://127.0.0.1:{port}"
+            node = shutil.which("node")
+            if not node:
+                raise RuntimeError("Node.js is required to start the isolated preview")
+            next_cli = ROOT / "node_modules" / "next" / "dist" / "bin" / "next"
+            if not next_cli.is_file():
+                raise RuntimeError("Install and build the Next.js app before running browser smoke")
+            log = open(temporary / "preview.log", "w", encoding="utf-8")
+            environment = {**os.environ, "SAVTECH_INQUIRY_DIR": str(inquiry_dir)}
+            process = subprocess.Popen([node, str(next_cli), "start", "-p", str(port), "-H", "127.0.0.1"],
+                                       cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            if process:
+                try:
+                    wait_for_server(url, process)
+                except Exception as error:
+                    log.flush()
+                    raise RuntimeError(f"{error}\n{Path(log.name).read_text(encoding='utf-8')[-3000:]}") from error
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(channel="msedge", headless=True)
+                try:
+                    check_routes(browser, url, args.screenshot_dir)
+                    check_planner_and_contact(browser, url, inquiry_dir, args.screenshot_dir)
+                    check_mobile(browser, url, args.screenshot_dir)
+                finally:
+                    browser.close()
+            print(f"Browser smoke passed: {url}; inquiry writes: {'isolated' if inquiry_dir else 'skipped'}")
+        finally:
+            if process:
+                process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)
+                log.close()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print(f"Browser smoke failed: {error}", file=sys.stderr)
+        traceback.print_exc()
+        sys.exit(1)
