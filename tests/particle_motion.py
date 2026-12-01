@@ -1,46 +1,32 @@
-"""Check individual trajectories in the motion buffer drawn by the hero."""
-
+﻿"""Verify playback of the reference loop, including offscreen and reduced-motion behavior."""
 import sys
 from playwright.sync_api import sync_playwright
 
 
-PROBE = """() => {
-  const api = WebGLRenderingContext.prototype;
-  const upload = api.bufferSubData;
-  let older, previous, frames = 0, moving = 0, reversals = 0;
-  api.bufferSubData = function(target, offset, data) {
-    if (this.canvas.id === 'sand' && data instanceof Float32Array) {
-      const sample = [];
-      for (let i = 0; i < data.length; i += 4 * 31) {
-        sample.push([data[i], data[i + 1], data[i + 3]]);
-      }
-      if (older) {
-        for (let i = 0; i < sample.length; i++) {
-          const a = older[i], b = previous[i], c = sample[i];
-          if (Math.min(a[2], b[2], c[2]) < 0.9) continue;
-          const x = b[0]-a[0], y = b[1]-a[1], u = c[0]-b[0], v = c[1]-b[1];
-          if (Math.min(Math.hypot(x,y), Math.hypot(u,v)) < 0.08) continue;
-          moving++;
-          if (x*u + y*v < 0) reversals++;
-        }
-      }
-      older = previous;
-      previous = sample;
-      frames++;
-    }
-    return upload.apply(this, arguments);
-  };
-  window.motionStats = () => ({frames, moving, reversals});
-}"""
+def check_playback(page):
+    page.wait_for_selector('#sand[data-ready=true]')
+    film = page.locator('.hero-art video')
+    duration = film.evaluate('v => v.duration')
+    assert abs(duration - 4.65) < .02, duration
+    assert film.evaluate('v => v.loop && v.muted && v.playbackRate === 1')
+    page.wait_for_function("document.querySelector('.hero-art video').currentTime > .15")
+    # Cross the real loop seam and verify that playback continues.
+    film.evaluate('v => { v.currentTime = v.duration - .18 }')
+    page.wait_for_function("document.querySelector('.hero-art video').currentTime < .6")
+    page.locator('#studio').scroll_into_view_if_needed()
+    page.wait_for_function("document.querySelector('.hero-art video').paused")
+    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+    page.wait_for_function("!document.querySelector('.hero-art video').paused")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function("document.querySelector('.hero-art video').paused && !document.querySelector('#sand').dataset.ready")
+    assert page.locator('.hero-art').evaluate("e => getComputedStyle(e,'::before').maskImage.includes('black-hole-poster')")
 
-with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(channel="msedge", headless=True)
-    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
-    page.add_init_script(f"({PROBE})()")
-    page.goto(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4390/")
-    page.wait_for_function("motionStats().frames >= 75")
-    stats = page.evaluate("motionStats()")
-    ratio = stats["reversals"] / max(1, stats["moving"])
-    print(f"{stats['moving']} moving samples, {ratio:.2%} reversed between adjacent frames")
-    assert stats["moving"] > 10000 and ratio < 0.01, stats
-    browser.close()
+
+if __name__ == '__main__':
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel="msedge", headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+        page.goto(sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:4390/')
+        check_playback(page)
+        print('Reference duration, native looping, offscreen pause, resume and reduced motion passed.')
+        browser.close()

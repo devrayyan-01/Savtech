@@ -113,7 +113,7 @@ export default function PortfolioGallery() {
     };
   }, []);
 
-  return <section id="work" className="block" aria-labelledby="work-heading">
+  return <section id="work" className="block" aria-labelledby="work-heading" data-reveal="gallery">
     <div className="wrap"><h2 id="work-heading">Our Projects<span>.</span></h2></div>
     <div className={styles.stage} ref={stage}>
       {cards.map((product, index) => <Link key={index} href={'/products/' + product.slug}

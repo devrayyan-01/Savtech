@@ -90,54 +90,27 @@ def check_particle_hero(page):
     field = canvas.bounding_box()
     assert all(abs(hero[k] - field[k]) < 2 for k in ("x", "y", "width", "height")), "Grains must cover the whole hero"
     page.wait_for_selector('#sand[data-ready=true]')
-    # Sample the composited GPU frame in a separate canvas before it is presented.
-    probe = """() => new Promise(resolve => requestAnimationFrame(() => {
+    # Hold a single source frame to isolate the pointer response from the moving disk.
+    film = page.locator('.hero-art video')
+    film.evaluate("v => v.pause()")
+    page.wait_for_timeout(150)
+    probe = """() => {
       const field=document.querySelector('#sand'), copy=document.createElement('canvas');
-      const w=140,h=88;
-      copy.width=w;copy.height=h;
-      const ctx=copy.getContext('2d');
-      ctx.drawImage(field,field.width*.48-w/2,field.height*.10-h/2,w,h,0,0,w,h);
-      const px=ctx.getImageData(0,0,w,h).data;let lime=0;
-      for(let i=0;i<px.length;i+=4) if(px[i+3]>35 && px[i+1]>125 && px[i+1]-px[i]>19)lime++;
-      resolve(lime);
-    }))"""
-    box=canvas.bounding_box()
-    x,y=box['x']+box['width']*.48,box['y']+box['height']*.10
-    page.wait_for_timeout(1450)
-    highlights = page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => {
-        const field = document.querySelector('#sand'), copy = document.createElement('canvas');
-        copy.width = field.width; copy.height = field.height;
-        const ctx = copy.getContext('2d'); ctx.drawImage(field, 0, 0);
-        const px = ctx.getImageData(0, 0, copy.width, copy.height).data;
-        let stars = 0, lime = 0;
-        for (let i=0; i<px.length; i+=4) {
-            if (px[i+3]>192 && px[i]>220 && px[i+1]>242 && px[i+2]>152) stars++;
-            if (px[i+3]>195 && px[i+1]>210 && px[i+1]-px[i+2]>80) lime++;
-        }
-        resolve({stars,lime});
-    }))""")
-    assert 0 < highlights["stars"] < 1000, f"Keep a sparse scattering of sparkle highlights: {highlights}"
-    assert highlights["lime"] > 4000, f"The ring and disk should remain brightly lit: {highlights}"
-    # Verify a region of the rim moves even with the pointer outside the hero.
-    frame = """() => new Promise(resolve => requestAnimationFrame(() => {
-        const field=document.querySelector('#sand'), copy=document.createElement('canvas');
-        copy.width=96; copy.height=72;
-        copy.getContext('2d').drawImage(field,field.width*.42,field.height*.07,
-            field.width*.16,field.height*.15,0,0,96,72);
-        resolve(copy.toDataURL());
-    }))"""
-    resting_frame = page.evaluate(frame)
-    page.wait_for_timeout(450)
-    assert resting_frame != page.evaluate(frame), "Orbital grains should rotate at rest"
-    idle=[page.evaluate(probe) for _ in range(4)]
-    peak=0
-    for offset in (-30,12,-10,18):
-        page.mouse.move(x+offset,y,steps=2)
-        peak=max(peak,page.evaluate(probe))
-    assert peak>max(idle)+35, f"Expected lime pointer glow: idle {idle}, peak {peak}"
-    # A stationary pointer must stop exciting the grains even before it leaves.
-    page.wait_for_timeout(1750)
-    assert page.evaluate(probe)<peak, "Pointer glow persisted after motion stopped"
+      copy.width=field.width; copy.height=field.height;
+      const ctx=copy.getContext('2d'); ctx.drawImage(field,0,0);
+      const x=Math.floor(copy.width*.31), y=Math.floor(copy.height*.52);
+      const px=ctx.getImageData(x-42,y-34,84,68).data;
+      let sum=0; for(let i=0;i<px.length;i+=4) sum+=px[i+1]*px[i+3]/65025;
+      return sum;
+    }"""
+    idle = page.evaluate(probe)
+    assert idle > 10, "Disk should be visible before interacting"
+    x = field['x'] + field['width'] * .31
+    y = field['y'] + field['height'] * .52
+    page.mouse.move(x, y)
+    page.wait_for_function(probe.replace('return sum;', f'return sum > {idle + 20};'))
+    page.wait_for_timeout(650)
+    assert abs(page.evaluate(probe) - idle) < 3, "Displaced grains should return to the reference frame"
     page.mouse.move(1,1)
     page.locator("html").evaluate("e => e.dataset.theme='light'")
     page.wait_for_timeout(120)
@@ -239,6 +212,10 @@ def check_routes(browser, url, shots):
     try:
         motion_page.goto(url, wait_until="load")
         check_particle_hero(motion_page)
+        row = motion_page.locator('#services details').last
+        assert row.evaluate("e => Number(getComputedStyle(e).opacity) < .9")
+        row.scroll_into_view_if_needed()
+        motion_page.wait_for_function("getComputedStyle(document.querySelector('#services details:last-child')).opacity === '1'")
         motion_page.goto(url + "/#products")
         gallery = motion_page.locator("#work")
         assert gallery.count() == 1 and gallery.get_by_role("button").count() == 0

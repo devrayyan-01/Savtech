@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { products } from '../../../lib/catalog';
 import { ProductWorkflow } from './ProductWorkflow';
+import ScrollMain from '../../../components/ScrollMain';
 import styles from './product.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -25,7 +26,7 @@ export default async function ProductPage({ params }: Props) {
   const index = products.indexOf(product);
   const next = products[(index + 1) % products.length];
 
-  return <main id="main" className={styles.main}>
+  return <ScrollMain key={product.slug} className={styles.main}>
     <div className={styles.wrap}>
       <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#products">Products</Link><span aria-hidden="true">/</span><span>{product.name}</span></nav>
       <header className={styles.hero} key={product.slug}>
@@ -33,7 +34,7 @@ export default async function ProductPage({ params }: Props) {
           <p className={styles.eyebrow}>{product.category} · {product.name}</p>
           <h1 aria-label={product.name + '. ' + product.summary}>{product.summary}</h1>
           <p className={styles.lead}>{product.overview}</p>
-          <dl className={styles.figures} aria-label={product.name + ' in numbers'}>
+          <dl className={styles.figures} data-reveal="figures" aria-label={product.name + ' in numbers'}>
             {product.figures.map(([value, label]) => <div key={label}>
               <dt>{label}</dt><dd>{value}</dd>
             </div>)}
@@ -61,5 +62,5 @@ export default async function ProductPage({ params }: Props) {
       </section>
       <Link className={styles.next} href={`/products/${next.slug}`}><span>Next product</span><strong>{next.name} ↗</strong></Link>
     </div>
-  </main>;
+  </ScrollMain>;
 }

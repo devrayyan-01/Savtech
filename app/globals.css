@@ -135,8 +135,14 @@ body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
 .hero {width:min(100%,100vw);min-height:clamp(30rem,82svh,56rem);display:grid;place-items:center;padding:4rem 0;text-align:center;color:var(--ink)}
 .hero-art{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent)}
 #sand,.hero-art::before{position:absolute;inset:0;width:100%;height:100%}
-.hero-art::before{content:'';background:var(--lime);mask:url('/assets/black-hole.webp') center/100% 100% no-repeat;mask-mode:luminance}
+.hero-art::before{content:'';background:var(--lime);mask:url('/assets/black-hole-poster.webp') center/contain no-repeat;mask-mode:luminance}
+#sand:not([data-ready=true]){opacity:0}
+.hero-art video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .hero-art:has(canvas[data-ready=true])::before{display:none}
+@media(prefers-reduced-motion:reduce){
+  .hero-art:has(canvas[data-ready=true])::before{display:block}
+  #sand{opacity:0}
+}
 :root[data-theme=light] .hero-art::before{background:color-mix(in srgb,var(--lime) 36%,#354e22)}
 .hero-inner {position:relative;isolation:isolate;width:min(calc(100% - 2rem),60rem);padding:0;text-shadow:0 1px 5px var(--ground)}
 .hero-inner::before {content:'';position:absolute;inset:-25% -4%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,var(--ground) 5%,color-mix(in srgb,var(--ground) 84%,transparent) 36%,transparent 71%)}
@@ -152,7 +158,7 @@ body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
 @media(min-width:700px) and (max-width:900px){.top .theme-switch span{display:none}}
 @media(max-width:599px){
   .hero {min-height:clamp(29rem,78svh,43rem)}
-  .hero-art::before {mask-size:190% 100%}
+  .hero-art::before {mask-size:165% auto}
   .project-intake {grid-template-columns:1fr;gap:20px}
 }
 @media(max-width:460px){.contact-label{display:none}.top .contact{width:34px;padding:0;justify-content:center}.top .brand{font-size:0.8125rem;gap:5px;letter-spacing:.08em}.top .brand img{width:17px;height:17px}}
