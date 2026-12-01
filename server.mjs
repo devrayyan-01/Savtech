@@ -6,8 +6,17 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const services = ['Web Development', 'Mobile Apps', 'E-commerce', 'Branding & Growth Marketing', 'Custom Software', 'UI/UX Design', 'AI & Automation', 'Cloud & DevOps'];
-const projects = ['trivio', 'sav-live', 'erp', 'vision', 'codex'];
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+const projectDescriptions = {
+  trivio: 'self-hosted team project management with tasks, submissions, and reviews',
+  'sav-live': 'live-chat platform and shared support inbox for website visitors and agents',
+  erp: 'inventory and accounts system for pharmaceutical and surgical distributors',
+  vision: 'local object detection from camera input with alerts and captured evidence',
+  codex: 'developer tooling for evaluating AI-assisted development against a baseline',
+};
+const projects = Object.keys(projectDescriptions);
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
+const bodyLimit = 24 * 1024;
+const rateWindow = 600_000;
 
 function json(res, status, value) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -16,25 +25,37 @@ function json(res, status, value) {
 
 async function body(req) {
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) throw { status: 415, message: 'Send JSON.' };
-  if (Number(req.headers['content-length']) > 8192) throw { status: 413, message: 'Request is too large.' };
-  let raw = '';
+  if (Number(req.headers['content-length']) > bodyLimit) throw { status: 413, message: 'Request is too large.' };
+  const chunks = [];
+  let bytes = 0;
   for await (const chunk of req) {
-    raw += chunk;
-    if (Buffer.byteLength(raw) > 8192) throw { status: 413, message: 'Request is too large.' };
+    bytes += chunk.length;
+    if (bytes > bodyLimit) throw { status: 413, message: 'Request is too large.' };
+    chunks.push(chunk);
   }
   try {
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
   } catch { /* handled below */ }
   throw { status: 400, message: 'Invalid JSON object.' };
 }
 
 function field(value, max) {
-  return typeof value === 'string' && value.trim().length <= max ? value.trim() : null;
+  return typeof value === 'string' && [...value.trim()].length <= max ? value.trim() : null;
 }
 
-export function createServer({ publicDir = path.join(root, 'public'), inquiryDir = path.join(root, 'private', 'inquiries'), apiKey = process.env.OPENAI_API_KEY, fetchImpl = fetch, planLimit = 5 } = {}) {
+function allowCall(calls, ip, now, limit) {
+  for (const [client, record] of calls) if (record.expires <= now) calls.delete(client);
+  const record = calls.get(ip);
+  if (record && record.count >= limit) return false;
+  if (record) record.count++;
+  else calls.set(ip, { count: 1, expires: now + rateWindow });
+  return true;
+}
+
+export function createServer({ publicDir = path.join(root, 'public'), inquiryDir = path.join(root, 'private', 'inquiries'), apiKey = process.env.OPENAI_API_KEY, fetchImpl = fetch, planLimit = 5, inquiryLimit = 5, now = Date.now } = {}) {
   const planCalls = new Map();
+  const inquiryCalls = new Map();
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
@@ -44,6 +65,7 @@ export function createServer({ publicDir = path.join(root, 'public'), inquiryDir
         const email = field(data.email, 254);
         const brief = field(data.brief, 4000);
         if (!name || !brief || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Enter your name, a valid email, and a project brief.' });
+        if (!allowCall(inquiryCalls, req.socket.remoteAddress || 'unknown', now(), inquiryLimit)) return json(res, 429, { error: 'Please try again later.' });
         await mkdir(inquiryDir, { recursive: true });
         await writeFile(path.join(inquiryDir, `${Date.now()}-${randomUUID()}.json`), JSON.stringify({ name, email, brief, receivedAt: new Date().toISOString() }), { flag: 'wx', mode: 0o600 });
         return json(res, 201, { ok: true });
@@ -54,18 +76,14 @@ export function createServer({ publicDir = path.join(root, 'public'), inquiryDir
         const answer = field(data.answer, 1000);
         if (!idea || answer === null) return json(res, 400, { error: 'Enter a short idea and answer.' });
         if (!apiKey) return json(res, 503, { error: 'AI planning is unavailable.' });
-        const now = Date.now();
         const ip = req.socket.remoteAddress || 'unknown';
-        const recent = (planCalls.get(ip) || []).filter(time => now - time < 600_000);
-        if (recent.length >= planLimit) return json(res, 429, { error: 'Please try again later.' });
-        recent.push(now);
-        planCalls.set(ip, recent);
+        if (!allowCall(planCalls, ip, now(), planLimit)) return json(res, 429, { error: 'Please try again later.' });
         let upstream;
         try {
           upstream = await fetchImpl('https://api.openai.com/v1/responses', {
             method: 'POST',
             headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-            body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4o-mini', max_output_tokens: 400, store: false, instructions: `You are a concise Savtech website consultant. Return only a JSON object with services (array of 1-3 exact labels from: ${services.join(', ')}), project (one exact slug from: ${projects.join(', ')} or null), question (one useful follow-up question), summary (one concise sentence). Do not invent contact information or case study details.`, input: `Idea: ${idea}\nAnswer: ${answer}` }),
+            body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4o-mini', max_output_tokens: 400, store: false, instructions: `You are a concise Savtech website consultant. Return only a JSON object with services (array of 1-3 exact labels from: ${services.join(', ')}), project (one matching slug from: ${Object.entries(projectDescriptions).map(([slug, description]) => `${slug} = ${description}`).join('; ')}; or null if none match), question (one useful follow-up question), summary (one concise sentence). Do not invent contact information or case study details.`, input: `Idea: ${idea}\nAnswer: ${answer}` }),
             signal: AbortSignal.timeout(10_000),
           });
         } catch { return json(res, 502, { error: 'AI planning is temporarily unavailable.' }); }

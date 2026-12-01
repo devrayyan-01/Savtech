@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, mkdir, writeFile } from 'node:fs/promises';
+import http from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { once } from 'node:events';
@@ -31,7 +32,7 @@ test('valid inquiry creates a durable private record; invalid and oversized inpu
   const { base, dir } = await fixture(t);
   const post = body => fetch(`${base}/api/inquiries`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   assert.equal((await post({ name: ' ', email: 'bad', brief: '' })).status, 400);
-  assert.equal((await post({ name: 'A', email: 'a@example.com', brief: 'x'.repeat(9000) })).status, 413);
+  assert.equal((await post({ name: 'A', email: 'a@example.com', brief: 'x'.repeat(25000) })).status, 413);
   const good = await post({ name: '  Ada  ', email: 'ada@example.com', brief: '  Need an app  ' });
   assert.equal(good.status, 201);
   assert.deepEqual(await good.json(), { ok: true });
@@ -68,4 +69,62 @@ test('upstream failure gives the browser a recoverable planning error', async t 
   const { base } = await fixture(t, { apiKey: 'test-key', fetchImpl: async () => { throw new Error('offline'); } });
   const response = await fetch(`${base}/api/plan`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idea: 'An app', answer: '' }) });
   assert.equal(response.status, 502);
+});
+
+test('stores a maximum length multilingual brief even when UTF-8 bytes split across chunks', async t => {
+  const { base, dir } = await fixture(t);
+  const payload = Buffer.from(JSON.stringify({ name: 'امان', email: 'aman@example.com', brief: '🙂'.repeat(4000) }));
+  const split = payload.indexOf(Buffer.from('🙂')) + 1;
+  const response = await new Promise((resolve, reject) => {
+    const request = http.request(`${base}/api/inquiries`, { method: 'POST', headers: { 'content-type': 'application/json', 'transfer-encoding': 'chunked' } }, result => {
+      let raw = '';
+      result.on('data', chunk => raw += chunk);
+      result.on('end', () => resolve({ status: result.statusCode, raw }));
+    });
+    request.on('error', reject);
+    request.write(payload.subarray(0, split));
+    request.end(payload.subarray(split));
+  });
+  assert.equal(response.status, 201, response.raw);
+  const [file] = await readdir(path.join(dir, 'private'));
+  const stored = JSON.parse(await readFile(path.join(dir, 'private', file), 'utf8'));
+  assert.equal(stored.brief, '🙂'.repeat(4000));
+});
+
+test('limits inquiries per client then accepts another after the window', async t => {
+  let time = 0;
+  const { base, dir } = await fixture(t, { inquiryLimit: 1, now: () => time });
+  const post = () => fetch(`${base}/api/inquiries`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Ada', email: 'ada@example.com', brief: 'A project' }) });
+  assert.equal((await post()).status, 201);
+  assert.equal((await post()).status, 429);
+  assert.equal((await readdir(path.join(dir, 'private'))).length, 1);
+  time = 600_001;
+  assert.equal((await post()).status, 201);
+  assert.equal((await readdir(path.join(dir, 'private'))).length, 2);
+});
+
+test('serves TrueType fonts with the correct MIME type', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'savtech-font-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'demo.ttf'), 'font');
+  const { base } = await fixture(t, { publicDir: dir });
+  const response = await fetch(`${base}/demo.ttf`);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'font/ttf');
+});
+
+test('planner instructions identify the example projects by their real purpose', async t => {
+  let instructions = '';
+  const fetchImpl = async (_url, init) => {
+    instructions = JSON.parse(init.body).instructions;
+    return new Response(JSON.stringify({ output: [{ content: [{ type: 'output_text', text: JSON.stringify({ services: ['Custom Software'], project: 'trivio', question: 'Who uses it?', summary: 'A workflow tool.' }) }] }] }), { status: 200 });
+  };
+  const { base } = await fixture(t, { apiKey: 'test-key', fetchImpl });
+  await fetch(`${base}/api/plan`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idea: 'A team board', answer: '' }) });
+  assert.match(instructions, /trivio[^\n]*project management/i);
+  assert.match(instructions, /sav-live[^\n]*live.chat/i);
+  assert.match(instructions, /erp[^\n]*inventory/i);
+  assert.match(instructions, /vision[^\n]*object detection/i);
+  assert.match(instructions, /codex[^\n]*developer/i);
 });
