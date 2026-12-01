@@ -1,17 +1,17 @@
 # Graph Report - Savtech  (2026-12-02)
 
 ## Corpus Check
-- 15 files · ~6,232 words
+- 17 files · ~6,924 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 98 nodes · 142 edges · 8 communities (7 shown, 1 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.85)
+- 107 nodes · 157 edges · 9 communities (8 shown, 1 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 10 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `70548235`
+- Built from commit: `8dbbc628`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,18 +23,19 @@
 - ParticleHero
 - web
 - HeaderNav
+- ProductOrbit.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `Planner()` - 8 edges
 2. `Layout()` - 7 edges
 3. `HeaderNav()` - 7 edges
 4. `ParticleHero()` - 7 edges
-5. `web` - 7 edges
-6. `healthcheck` - 6 edges
-7. `POST()` - 5 edges
-8. `ProductOrbit()` - 5 edges
-9. `ThemeSwitch()` - 5 edges
-10. `ScrollHandles()` - 4 edges
+5. `useGalleryDrag()` - 7 edges
+6. `web` - 7 edges
+7. `ProductOrbit()` - 6 edges
+8. `healthcheck` - 6 edges
+9. `POST()` - 5 edges
+10. `ThemeSwitch()` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Layout()` --calls--> `HeaderNav()`  [EXTRACTED]
@@ -51,7 +52,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (8 total, 1 thin omitted)
+## Communities (9 total, 1 thin omitted)
 
 ### Community 0 - "Planner.tsx"
 Cohesion: 0.23
@@ -62,16 +63,16 @@ Cohesion: 0.25
 Nodes (7): allow(), calls, field(), POST(), readBody(), response(), runtime
 
 ### Community 2 - "ProductOrbit.tsx"
-Cohesion: 0.19
-Nodes (6): Props, nearestIndex(), nearestRotation(), ProductOrbit(), products, services
+Cohesion: 0.25
+Nodes (3): Props, products, services
 
 ### Community 3 - "layout.tsx"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (9): Brand(), Layout(), metadata, sections, SavLive(), Drag, Region, ScrollHandles() (+1 more)
 
 ### Community 4 - "ParticleHero"
-Cohesion: 0.36
-Nodes (6): Home(), makeProgram(), ParticleHero(), draw(), sync(), sampleGrains()
+Cohesion: 0.31
+Nodes (7): Home(), makeProgram(), ParticleHero(), draw(), sync(), sampleGrains(), WorkList()
 
 ### Community 5 - "web"
 Cohesion: 0.10
@@ -81,6 +82,10 @@ Nodes (20): NEXT_PUBLIC_SAV_LIVE_ORIGIN, NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY, args, 
 Cohesion: 0.50
 Nodes (3): HeaderNav(), schedule(), update()
 
+### Community 8 - "ProductOrbit.tsx"
+Cohesion: 0.22
+Nodes (4): nearestIndex(), nearestRotation(), ProductOrbit(), useGalleryDrag()
+
 ## Knowledge Gaps
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -88,14 +93,12 @@ Nodes (3): HeaderNav(), schedule(), update()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Planner()` connect `Planner.tsx` to `layout.tsx`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `HeaderNav()` (e.g. with `closeOutside()` and `escape()`) actually correct?**
   _`HeaderNav()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `layout.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1341991341991342 - nodes in this community are weakly interconnected._
 - **Why does `HeaderNav()` connect `HeaderNav` to `layout.tsx`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `web` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
-- **Why does `ParticleHero()` connect `ParticleHero` to `ProductOrbit.tsx`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._

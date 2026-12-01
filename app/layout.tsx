@@ -7,6 +7,7 @@ import ScrollHandles from '../components/ScrollHandles';
 import ThemeSwitch from '../components/ThemeSwitch';
 import './globals.css';
 import './planner.css';
+import './motion.css';
 
 export const metadata: Metadata = {
   title: { default: 'Savtech — Digital product studio', template: '%s | Savtech' },

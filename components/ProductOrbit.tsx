@@ -4,11 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
+import { useGalleryDrag } from './useGalleryDrag';
 import { products as orbitProducts } from '../lib/catalog';
 import styles from './ProductOrbit.module.css';
 
 const quarter = Math.PI * 2 / orbitProducts.length;
 const storageKey = 'savtech:selected-product';
+gsap.registerPlugin(Flip);
 
 function nearestIndex(rotation: number) {
   return ((-Math.round(rotation / quarter) % orbitProducts.length) + orbitProducts.length) % orbitProducts.length;
@@ -23,6 +26,7 @@ export default function ProductOrbit() {
   const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
+  useGalleryDrag(carouselRef);
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const transitionRef = useRef<HTMLDivElement>(null);
   const transitionImageRef = useRef<HTMLImageElement>(null);
@@ -30,11 +34,12 @@ export default function ProductOrbit() {
   const activeTweenRef = useRef<gsap.core.Tween | gsap.core.Timeline | null>(null);
   const gestureRef = useRef({ startX: 0, lastX: 0, lastTime: 0, velocity: 0, dragging: false, moved: false });
   const navigatingRef = useRef(false);
-  const [selected, setSelected] = useState(0);
+  const [selection, setSelection] = useState({ selected: 0, previous: -1 });
+  const { selected, previous } = selection;
   const [paused, setPaused] = useState(false);
 
   const saveSelection = useCallback((index: number) => {
-    setSelected(index);
+    setSelection(current => current.selected === index ? current : { selected: index, previous: current.selected });
     try { sessionStorage.setItem(storageKey, orbitProducts[index].slug); } catch { /* Storage may be disabled. */ }
   }, []);
 
@@ -66,7 +71,7 @@ export default function ProductOrbit() {
       restored = Math.max(0, orbitProducts.findIndex((product) => product.slug === saved));
     } catch { /* Storage may be disabled. */ }
     rotationRef.current.value = -restored * quarter;
-    setSelected(restored);
+    setSelection({ selected: restored, previous: -1 });
     renderOrbit();
     const observer = new ResizeObserver(renderOrbit);
     if (stageRef.current) observer.observe(stageRef.current);
@@ -92,7 +97,7 @@ export default function ProductOrbit() {
     activeTweenRef.current = gsap.to(rotationRef.current, {
       value: target,
       duration: .65,
-      ease: 'power3.out',
+      ease: 'power2.inOut',
       onUpdate: renderOrbit,
       onComplete: () => { saveSelection(index); onComplete?.(); },
     });
@@ -123,19 +128,20 @@ export default function ProductOrbit() {
     if (!overlay || !image) { router.push(`/products/${product.slug}`); return; }
     image.src = product.image;
     image.alt = '';
-    const rect = (source.querySelector('img') ?? source).getBoundingClientRect();
+    const thumbnail = source.querySelector('img') ?? source;
+    const state = Flip.getState(thumbnail);
+    const rect = thumbnail.getBoundingClientRect();
     const width = Math.min(window.innerWidth * .72, window.innerHeight * 1.05, 1050);
     const height = width * rect.height / rect.width;
     const left = (window.innerWidth - width) / 2;
     const top = (window.innerHeight - height) / 2;
     const cover = Math.max(window.innerWidth / width, window.innerHeight / height) * 1.15;
-    gsap.set(overlay, { display: 'block', left, top, width, height, transformOrigin: '50% 50%',
-      x: rect.left + rect.width / 2 - window.innerWidth / 2,
-      y: rect.top + rect.height / 2 - window.innerHeight / 2, scale: rect.width / width });
+    gsap.set(overlay, { display: 'block', left, top, width, height });
+    overlay.dataset.flipId = thumbnail.getAttribute('data-flip-id') ?? product.slug;
     const timeline = gsap.timeline({ onComplete: () => router.push(`/products/${product.slug}`) });
     activeTweenRef.current = timeline;
-    timeline.to(overlay, { x: 0, y: 0, scale: 1, duration: .52, ease: 'power3.out' })
-      .to(overlay, { scale: cover, duration: .65, ease: 'power2.in' }, '+=.16');
+    timeline.add(Flip.from(state, { targets: overlay, scale: true, duration: .52, ease: 'power2.inOut' }))
+      .to(overlay, { scale: cover, duration: .416, ease: 'power2.inOut' }, '+=.12');
   }, [router, saveSelection]);
 
   const activate = (event: ReactMouseEvent<HTMLAnchorElement>, index: number, mobile = false) => {
@@ -150,7 +156,7 @@ export default function ProductOrbit() {
 
   const pointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch' && window.matchMedia('(max-width: 799px)').matches) return;
-    if (navigatingRef.current) return;
+    if (navigatingRef.current || event.button !== 0 || !event.isPrimary) return;
     activeTweenRef.current?.kill();
     gestureRef.current = { startX: event.clientX, lastX: event.clientX, lastTime: event.timeStamp, velocity: 0, dragging: true, moved: false };
   };
@@ -183,7 +189,7 @@ export default function ProductOrbit() {
     }
   };
   const keyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (navigatingRef.current) return;
+    if (navigatingRef.current || gestureRef.current.dragging) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     const next = (selected + (event.key === 'ArrowRight' ? 1 : orbitProducts.length - 1)) % orbitProducts.length;
@@ -227,17 +233,20 @@ export default function ProductOrbit() {
               ref={(element) => { cardRefs.current[index] = element; }}
               href={`/products/${product.slug}`}
               className={styles.orbitCard}
+              draggable={false}
               onClick={(event) => activate(event, index)}
               aria-current={selected === index ? 'true' : undefined}
             >
-              <img src={product.image} width="1586" height="992" alt="" draggable="false" />
+              <img data-flip-id={'screen-' + product.slug} src={product.image} width="1586" height="992" alt="" draggable="false" />
               <span className={styles.cardBottom}><strong>{product.name}</strong><small>{product.category}</small></span>
             </a>
           ))}
         </div>
         <div className={styles.selectedInfo}>
-          <h3>{orbitProducts[selected].name}</h3>
-          <p>{orbitProducts[selected].summary}</p>
+          <div className={styles.captions} key={selected}>
+            {previous >= 0 && <div className={styles.outgoing} aria-hidden="true"><h3>{orbitProducts[previous].name}</h3><p>{orbitProducts[previous].summary}</p></div>}
+            <div className={styles.incoming}><h3>{orbitProducts[selected].name}</h3><p>{orbitProducts[selected].summary}</p></div>
+          </div>
           <button type="button" className={styles.rotationControl} onClick={() => setPaused(!paused)}>{paused ? 'Resume rotation' : 'Pause rotation'}</button>
           <span className={styles.dragHint}>Drag to explore · Select to enter</span>
         </div>
@@ -245,8 +254,8 @@ export default function ProductOrbit() {
 
       <div ref={carouselRef} className={styles.mobile} onScroll={onMobileScroll} aria-label="Products, swipe to explore">
         {orbitProducts.map((product, index) => (
-          <a key={product.slug} className={styles.mobileCard} href={`/products/${product.slug}`} onClick={(event) => activate(event, index, true)}>
-            <img src={product.image} width="1586" height="992" alt="" draggable="false" />
+          <a key={product.slug} draggable={false} className={styles.mobileCard} href={`/products/${product.slug}`} onClick={(event) => activate(event, index, true)}>
+            <img data-flip-id={'screen-' + product.slug} src={product.image} width="1586" height="992" alt="" draggable="false" />
             <strong>{product.name}</strong>
             <small>{product.category}</small>
             <p>{product.summary}</p>

@@ -56,7 +56,7 @@ export default function HeaderNav() {
     };
   }, [open]);
   return <nav ref={nav} aria-label="Main" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-    <button className="nav-trigger" ref={trigger} aria-expanded={open} aria-controls="primary-links" onClick={()=>setOpen(!open)}>Menu <span aria-hidden="true">⌄</span></button>
+    <button className="nav-trigger" ref={trigger} aria-expanded={open} aria-controls="primary-links" onClick={()=>setOpen(!open)}>Menu <span className="menu-glyph" aria-hidden="true"><i>⌄</i><i>×</i></span></button>
     <div id="primary-links" data-open={open}>{['Home', ...sections].map(label =>
       <Link key={label} href={label === 'Home' ? '/#main' : '/#' + label.toLowerCase()}
         aria-current={active === label ? 'location' : undefined}

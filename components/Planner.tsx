@@ -9,6 +9,7 @@ type Mode = 'plan' | 'contact';
 export default function Planner() {
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef<AbortController | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const [step, setStep] = useState<Step>('idea');
   const [mode, setMode] = useState<Mode>('plan');
   const [idea, setIdea] = useState('');
@@ -22,13 +23,23 @@ export default function Planner() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const alignToTrigger = useCallback(() => {
+    const box = opener.current?.getBoundingClientRect();
+    if (!box || !dialog.current) return;
+    dialog.current.style.setProperty('--from-x', (box.left + box.width / 2 - innerWidth / 2) + 'px');
+    dialog.current.style.setProperty('--from-y', (box.top + box.height / 2 - innerHeight / 2) + 'px');
+  }, []);
+
   const close = useCallback(() => {
     pending.current?.abort();
     pending.current = null;
+    alignToTrigger();
     dialog.current?.close();
-  }, []);
+  }, [alignToTrigger]);
 
-  const open = useCallback((nextMode: Mode, initial = '') => {
+  const open = useCallback((nextMode: Mode, initial: string, trigger: HTMLElement) => {
+    opener.current = trigger;
+    alignToTrigger();
     pending.current?.abort();
     pending.current = null;
     setMode(nextMode);
@@ -44,7 +55,7 @@ export default function Planner() {
     setSent(false);
     setStep(nextMode === 'contact' ? 'contact' : initial.trim() ? 'question' : 'idea');
     if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
+  }, [alignToTrigger]);
 
   useEffect(() => {
     const onSubmit = (event: Event) => {
@@ -52,14 +63,16 @@ export default function Planner() {
       if (!(source instanceof HTMLFormElement) || source.id !== 'project-form') return;
       event.preventDefault();
       const input = source.elements.namedItem('idea');
-      open('plan', input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement ? input.value.trim() : '');
+      const submitter = (event as SubmitEvent).submitter;
+      open('plan', input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement ? input.value.trim() : '',
+        submitter instanceof HTMLElement ? submitter : source);
     };
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const trigger = event.target.closest<HTMLElement>('[data-plan], [data-contact]');
       if (!trigger || dialog.current?.contains(trigger)) return;
       event.preventDefault();
-      open(trigger.hasAttribute('data-plan') ? 'plan' : 'contact', trigger.dataset.plan || '');
+      open(trigger.hasAttribute('data-plan') ? 'plan' : 'contact', trigger.dataset.plan || '', trigger);
     };
     document.addEventListener('submit', onSubmit);
     document.addEventListener('click', onClick);
@@ -127,7 +140,7 @@ export default function Planner() {
       : step === 'plan' ? 'Edit this draft, save it, or send it to our team.'
         : 'We’ll use these details to respond to your inquiry.';
 
-  return <dialog ref={dialog} className="sv-planner" aria-labelledby="sv-planner-title" onClose={() => { pending.current?.abort(); pending.current = null; }}>
+  return <dialog ref={dialog} className="sv-planner" aria-labelledby="sv-planner-title" onCancel={alignToTrigger} onClose={() => { if (!dialog.current?.open) { pending.current?.abort(); pending.current = null; } }}>
     <div className="sv-planner__shell">
       <header className="sv-planner__header"><span className="sv-planner__eyebrow">SAVTECH / PROJECT PLANNER</span><button type="button" className="sv-planner__close" aria-label="Close planner" onClick={close}>×</button></header>
       <div className="sv-planner__body">
@@ -154,7 +167,7 @@ export default function Planner() {
           <label className="sv-planner__field"><span>Email address</span><input name="email" type="email" maxLength={254} required value={email} onChange={event => setEmail(event.target.value)} disabled={sent} /></label>
           {mode === 'contact' ? <label className="sv-planner__field"><span>What can we help with?</span><textarea name="brief" rows={4} maxLength={4000} required value={brief} onChange={event => setBrief(event.target.value)} disabled={sent} /></label> : <p className="sv-planner__contact-summary">{brief}</p>}
           <div className="sv-planner__actions">{mode === 'plan' && <button className="sv-planner__button" type="button" onClick={() => setStep('plan')} disabled={sending || sent}>← Edit plan</button>}<button className="sv-planner__button sv-planner__button--primary" type="submit" disabled={sending || sent}>Send inquiry →</button></div>
-          <p className="sv-planner__status" role="status">{status}</p>
+          <p className="sv-planner__status" data-success={sent} role="status">{status}</p>
         </form>}
       </div>
     </div>

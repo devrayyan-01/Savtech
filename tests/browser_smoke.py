@@ -85,6 +85,9 @@ def assert_no_horizontal_overflow(page, label):
 def check_particle_hero(page):
     canvas = page.locator("#sand")
     canvas.wait_for(state="visible")
+    hero = page.locator(".hero").bounding_box()
+    field = canvas.bounding_box()
+    assert all(abs(hero[k] - field[k]) < 2 for k in ("x", "y", "width", "height")), "Grains must cover the whole hero"
     page.wait_for_selector('#sand[data-ready=true]')
     # Sample the composited GPU frame in a separate canvas before it is presented.
     probe = """() => new Promise(resolve => requestAnimationFrame(() => {
@@ -100,6 +103,18 @@ def check_particle_hero(page):
     box=canvas.bounding_box()
     x,y=box['x']+box['width']*.48,box['y']+box['height']*.10
     page.wait_for_timeout(1450)
+    highlights = page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => {
+        const field = document.querySelector('#sand'), copy = document.createElement('canvas');
+        copy.width = field.width; copy.height = field.height;
+        const ctx = copy.getContext('2d'); ctx.drawImage(field, 0, 0);
+        const px = ctx.getImageData(0, 0, copy.width, copy.height).data;
+        let count = 0;
+        for (let i=0; i<px.length; i+=4) {
+            if (px[i+3]>192 && px[i]>220 && px[i+1]>242 && px[i+2]>152) count++;
+        }
+        resolve(count);
+    }))""")
+    assert highlights > 30, f"Expected pale specular cores within the lime grain field, got {highlights}"
     idle=[page.evaluate(probe) for _ in range(4)]
     peak=0
     for offset in (-30,12,-10,18):
@@ -125,7 +140,7 @@ def check_routes(browser, url, shots):
     try:
         page.goto(url, wait_until="load")
         assert page.locator("h1").count() == 1, "Home must have one primary heading"
-        assert "We ship software" in page.locator(".hero h1").inner_text()
+        assert "Software that earns its place." == " ".join(page.locator(".hero h1").inner_text().split())
         intake = page.get_by_role("region", name="What are you trying to build or improve?")
         assert intake.locator("#idea").count() == 1
         assert intake.bounding_box()["y"] >= page.locator(".hero").bounding_box()["height"]
@@ -258,6 +273,64 @@ def check_planner_and_contact(browser, url, inquiry_dir, shots):
         page.close()
 
 
+def check_motion_controls(browser, url):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
+    try:
+        page.goto(url, wait_until="load")
+        for theme in ("light", "dark"):
+            page.locator("html").evaluate("(e,t)=>e.dataset.theme=t", theme)
+            assert page.evaluate("""() => {
+                const h=document.querySelector('.hero').getBoundingClientRect();
+                const c=document.querySelector('#sand').getBoundingClientRect();
+                const title=document.querySelector('.hero h1').getBoundingClientRect();
+                return Math.abs(h.width-c.width)<1 && Math.abs(h.height-c.height)<1 &&
+                    c.top<=title.top && title.bottom<=c.bottom;
+            }""")
+        menu = page.get_by_role("button", name="Menu")
+        menu.click()
+        links = page.locator("#primary-links")
+        assert links.evaluate("e=>getComputedStyle(e).transitionDuration.split(',')[0]") == "0.2s"
+        page.keyboard.press("Escape")
+        assert links.evaluate("e=>getComputedStyle(e).transitionDuration.split(',')[0]") == "0.16s"
+        rail = page.get_by_label("Products, swipe to explore")
+        rail.scroll_into_view_if_needed()
+        box = rail.bounding_box()
+        y = box["y"] + box["height"]/2
+        page.mouse.move(70, y)
+        page.mouse.down()
+        page.mouse.move(190, y, steps=5)
+        assert rail.get_attribute("data-held") == "true"
+        pull = rail.evaluate("e => parseFloat(e.style.getPropertyValue('--pull'))")
+        assert 0 < pull < 36
+        page.mouse.up()
+        assert rail.get_attribute("data-held") is None
+        assert page.url.rstrip("/") == url
+        page.mouse.move(290, y)
+        page.mouse.down()
+        page.mouse.move(60, y, steps=6)
+        assert rail.evaluate("e => e.scrollLeft") > 50
+        page.mouse.up()
+        assert page.url.rstrip("/") == url
+        contact = page.locator(".top [data-contact]")
+        contact.click()
+        dialog = page.locator("dialog.sv-planner")
+        assert dialog.evaluate("e=>parseFloat(e.style.getPropertyValue('--from-x'))") > 0
+        page.route("**/api/inquiries", lambda route: route.fulfill(status=200, json={"ok": True}))
+        dialog.locator('[name=name]').fill("Motion test")
+        dialog.locator('[name=email]').fill("motion@example.test")
+        dialog.locator('[name=brief]').fill("Check the success feedback.")
+        dialog.get_by_role("button", name="Send inquiry").click()
+        status = dialog.locator('[data-success=true]')
+        status.wait_for()
+        assert status.evaluate("e=>getComputedStyle(e).animationName") == "success-pulse"
+        page.emulate_media(reduced_motion="reduce")
+        assert status.evaluate("e=>getComputedStyle(e).animationName") == "none"
+        page.keyboard.press("Escape")
+        assert not dialog.evaluate("e=>e.open")
+    finally:
+        page.close()
+
+
 def check_mobile(browser, url, shots):
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
                             has_touch=True, device_scale_factor=1, reduced_motion="reduce")
@@ -322,6 +395,7 @@ def main():
                     check_routes(browser, url, args.screenshot_dir)
                     check_planner_and_contact(browser, url, inquiry_dir, args.screenshot_dir)
                     check_mobile(browser, url, args.screenshot_dir)
+                    check_motion_controls(browser, url)
                 finally:
                     browser.close()
             print(f"Browser smoke passed: {url}; inquiry writes: {'isolated' if inquiry_dir else 'skipped'}")

@@ -8,26 +8,35 @@ const vertexSource = `
 attribute vec4 grain;
 attribute vec3 motion;
 uniform vec2 size;
+uniform float spread;
 uniform float time, density;
-varying float strength, heat;
+varying float strength, heat, glint;
 void main() {
   vec2 position = grain.xy + motion.xy / size;
+  position.x += (grain.x - .5) * (spread - 1.);
   gl_Position = vec4((position * 2. - 1.) * vec2(1., -1.), 0., 1.);
   heat = motion.z;
   float sparkle = pow(max(0., sin(time * 2.7 + grain.w * 91.)), 8.);
   strength = min(1., grain.z + sparkle * grain.w * grain.z * .55 + heat);
-  gl_PointSize = density * (1.65 + 5.2 * strength + heat * 4.) * clamp(size.x / 800., .7, 1.15);
+  float angle = atan(grain.y - .48, grain.x - .5);
+  float sweep = .5 + .5 * cos(2. * angle - time * 1.35 + grain.w * 2.);
+  glint = smoothstep(.84, .995, grain.w) * clamp(smoothstep(.15,.77,grain.z) * (.35 + .65 * sweep) + heat, 0., 1.);
+  gl_PointSize = density * (1.65 + 5.2 * strength + heat * 4. + glint * 18.) * clamp(size.x / 800., .7, 1.15);
 }`;
 const fragmentSource = `
 precision mediump float;
 uniform vec3 lime;
-varying float strength, heat;
+varying float strength, heat, glint;
 void main() {
-  float r = length(gl_PointCoord - .5) * 2.;
-  float core = 1. - smoothstep(.18, .48, r);
+  vec2 p = (gl_PointCoord - .5) * 2.;
+  float r = length(p);
+  float core = 1. - smoothstep(.12, mix(.48,.24,glint), r);
   float halo = exp(-4. * r * r) * (1. - smoothstep(.78, 1., r));
   vec3 color = mix(lime * .32, lime, smoothstep(.06, .55, strength + core * .30));
-  float alpha = min(1., core * (.24 + strength * 1.4) + halo * (.12 + strength * .45 + heat * .2));
+  float rays = exp(-24. * min(abs(p.x),abs(p.y))) * (1.-smoothstep(.07,.88,r)) * glint;
+  float highlight = clamp(core * glint * 1.7 + rays * .65, 0., 1.);
+  color = mix(color, mix(lime,vec3(1.),.78), highlight);
+  float alpha = min(1., core * (.24 + strength * 1.4) + halo * (.12 + strength * .45 + heat * .2 + glint * .45) + rays * .7);
   gl_FragColor = vec4(color, alpha);
 }`;
 
@@ -94,6 +103,7 @@ export default function ParticleHero() {
     const homes = bind('grain', 4), offsets = bind('motion', 3);
     const size = gl.getUniformLocation(program, 'size'), time = gl.getUniformLocation(program, 'time');
     const density = gl.getUniformLocation(program, 'density');
+    const spreadUniform = gl.getUniformLocation(program, 'spread');
     const hex = getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().slice(1);
     const color = parseInt(hex, 16);
     gl.uniform3f(gl.getUniformLocation(program, 'lime'), (color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255);
@@ -104,6 +114,7 @@ export default function ParticleHero() {
     const pointer = { x: 0, y: 0, radius: 72, active: false, last: 0 };
     let grains = new Float32Array(), motion = new Float32Array(), velocity = new Float32Array();
     let width = 0, height = 0, visible = false, frame = 0, last = 0, elapsed = 0;
+    let spread = 1;
     function draw(ms: number) {
       frame = 0;
       const dt = last ? Math.min((ms - last) / 1000, 1 / 30) : 1 / 60;
@@ -113,7 +124,7 @@ export default function ParticleHero() {
       const reach2 = pointer.radius * pointer.radius;
       if (!reduced.matches) {
         for (let g = 0, m = 0, v = 0; g < grains.length; g += 4, m += 3, v += 2) {
-          const dx = grains[g] * width + motion[m] - pointer.x;
+          const dx = ((grains[g] - .5) * spread + .5) * width + motion[m] - pointer.x;
           const dy = grains[g + 1] * height + motion[m + 1] - pointer.y;
           const distance2 = dx * dx + dy * dy;
           let heat = 0;
@@ -148,6 +159,8 @@ export default function ParticleHero() {
     const resize = new ResizeObserver(() => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
+      spread = Math.max(1, Math.min(1.9, height * 2 / width));
+      gl.uniform1f(spreadUniform, spread);
       const dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
