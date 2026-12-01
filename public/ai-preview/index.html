@@ -7,11 +7,11 @@
 <style>
 @font-face{font-family:Space;src:url(../assets/space-grotesk.ttf)}*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#101210;--fg:#f0f1e9;--muted:#a9afa4;--line:#393e35;--bar:#20251e;--accent:#c5f36a;--button-text:#1e280f}
-html[data-theme=light]{color-scheme:light;--bg:#fafbf5;--fg:#171c15;--muted:#535d4d;--line:#c8cec0;--bar:#edf0e7;--accent:#b9eb63}
+html[data-theme=light]{color-scheme:light;--bg:#fafbf5;--fg:#171c15;--muted:#535d4d;--line:#c8cec0;--bar:#edf0e7}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Space,Arial,sans-serif}
 main{width:min(1200px,94%);margin:0 auto 3rem}
 .bar{position:sticky;top:10px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 20px;margin:16px auto;width:min(940px,94%);border:1px solid var(--line);border-radius:100px;background:var(--bar);box-shadow:0 6px 20px #0001}
-.brand{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:-.07em;font-weight:650}.brand img{width:24px}html[data-theme=light] .brand img{filter:brightness(.45)}
+.brand{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:-.07em;font-weight:650}.brand img{width:24px}html[data-theme=light] .brand img{background:#182013;border-radius:4px}
 .bar small{font-size:13px;font-weight:400;letter-spacing:0;border-left:1px solid var(--line);padding-left:12px;margin-left:4px;color:var(--muted)}
 button{font:inherit;cursor:pointer;color:var(--fg);border:1px solid var(--line);background:var(--bar);padding:.56em 1.05em;border-radius:100px}
 button:hover,button:focus-visible{border-color:var(--fg)}button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
@@ -30,25 +30,38 @@ button[aria-pressed=true]:not(#theme){background:var(--accent);color:var(--butto
 @media(max-width:700px){.intro{display:block;margin:30px 0 16px}.intro p{margin-top:10px}.grid{gap:9px}.portrait{height:clamp(185px,42vw,295px);border-radius:16px}.letter{top:8px;left:8px;width:25px;height:25px;font-size:12px}figcaption{display:block;padding:12px 1px}figcaption p{min-height:2.9em}.choose{margin-top:10px}.bar small{font-size:11px}.bar{padding-left:12px}}
 
 .intro h1 em{font-style:normal;color:var(--accent)}
-html[data-theme=light] h1 em{color:#4d681a}
+html[data-theme=light] h1 em{background:#171c15;border-radius:.15em;padding:0 .06em}
 @media(min-width:950px){main{width:min(1450px,94%);display:grid;grid-template-columns:0.86fr 2fr;column-gap:4%;align-items:center;margin-top:8vh}.intro{display:block}.intro h1{font-size:clamp(48px,5.4vw,85px);line-height:1}.intro p{margin-top:24px}.portrait{height:clamp(340px,56vh,660px)}#status{grid-column:2}}
+#theme{display:flex;align-items:center;gap:8px;background:transparent;border:0}
+#theme i{position:relative;background:var(--accent);border:1px solid #26301e;width:44px;height:24px;border-radius:20px}
+#theme i::before{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#1a2115;border-radius:100%}
+#theme[aria-checked=true] i::before{transform:translateX(20px)}
+html[data-theme=light] .choose[aria-pressed=true]{border-color:#26301e}
+@media(prefers-reduced-motion:no-preference){#theme i::before{transition:transform .18s ease}}
 </style>
 </head>
 <body>
-<header class="bar"><span class="brand"><img src="../assets/mark.svg" alt="">Savtech <small>Hero preview</small></span><button id="theme" type="button" aria-pressed="false">Light mode</button></header>
-<main><div class="intro"><h1>What are you trying to build or <em>improve?</em></h1><p>Move your pointer or touch either image to scatter the grains. Lift away to watch them return.</p></div>
+<header class="bar"><span class="brand"><img src="../assets/mark.svg" alt="">Savtech <small>Hero preview</small></span><button id="theme" type="button" role="switch" aria-checked="false" aria-label="Light mode"><i aria-hidden="true"></i><span>Light mode</span></button></header>
+<main><div class="intro"><h1>What are you trying to build or <em>improve?</em></h1><p>Brush either image to light up the grains. Swipe faster for a brighter trail, then watch it settle.</p></div>
 <div class="grid">
-<figure class="view"><div class="portrait"><canvas role="img" aria-label="A human profile sculpted in illuminated ivory and lime grains"></canvas><span class="letter">A</span></div><figcaption><div><h2>Human profile</h2><p>Ivory grains trace a face in profile.</p></div><button class="choose" aria-pressed="false" data-option="A">Choose A</button></figcaption></figure>
-<figure class="view b"><div class="portrait"><canvas role="img" aria-label="Translucent folds of lime and ivory particles suspended in space"></canvas><span class="letter">B</span></div><figcaption><div><h2>Particle wave</h2><p>Lime particles fold around an open center.</p></div><button class="choose" aria-pressed="false" data-option="B">Choose B</button></figcaption></figure>
+<figure class="view"><div class="portrait"><canvas role="img" aria-label="A grain-built figure directing three glowing signals with its fingertips"></canvas><span class="letter">A</span></div><figcaption><div><h2>Signal guide</h2><p>A gaze and a hand direct three signals.</p></div><button class="choose" aria-pressed="false" data-option="A">Choose A</button></figcaption></figure>
+<figure class="view b"><div class="portrait"><canvas role="img" aria-label="Three orbiting agents receive streams of grains from a central agent"></canvas><span class="letter">B</span></div><figcaption><div><h2>Agent network</h2><p>One agent routes work to three others.</p></div><button class="choose" aria-pressed="false" data-option="B">Choose B</button></figcaption></figure>
 </div><p id="status" role="status"></p></main>
 <script>
 const html = document.documentElement;
 const theme = document.querySelector('#theme');
-theme.onclick = () => {
-  const light = html.dataset.theme !== 'light';
-  html.dataset.theme = light ? 'light' : 'dark';
-  theme.textContent = light ? 'Dark mode' : 'Light mode';
-  theme.setAttribute('aria-pressed', String(light));
+const preference = matchMedia('(prefers-color-scheme: light)');
+function storedTheme(){try{return localStorage.getItem('savtech-theme');}catch{return null;}}
+function applyTheme(mode){
+  html.dataset.theme=mode;
+  theme.setAttribute('aria-checked',String(mode==='light'));
+}
+applyTheme(storedTheme() || (preference.matches?'light':'dark'));
+preference.addEventListener('change',()=>{if(!storedTheme())applyTheme(preference.matches?'light':'dark');});
+theme.onclick=()=>{
+  const mode=html.dataset.theme==='light'?'dark':'light';
+  applyTheme(mode);
+  try{localStorage.setItem('savtech-theme',mode);}catch{}
 };
 const choices = [...document.querySelectorAll('.choose')];
 function select(option) {
@@ -68,13 +81,26 @@ window.addEventListener('hashchange', () => select(['#A','#B'].includes(location
 if (['#A','#B'].includes(location.hash)) select(location.hash.slice(1));
 const art = new Image();
 art.onload = () => document.querySelectorAll('canvas').forEach((canvas,index) => setup(canvas,index));
-art.src = 'grains.png';
+art.src = 'grains.png?v=agents';
 function setup(canvas,index) {
   const ctx = canvas.getContext('2d');
   const base = document.createElement('canvas');
   const source = base.getContext('2d');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let x=0, y=0, intensity=0, target=0, frame=0, last=0;
+  const grains = [];
+  const active = new Set();
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 24;
+  const brush = sprite.getContext('2d');
+  const halo = brush.createRadialGradient(12,12,0,12,12,12);
+  const lime = getComputedStyle(html).getPropertyValue('--accent').trim();
+  halo.addColorStop(0,lime);
+  halo.addColorStop(.14,lime);
+  halo.addColorStop(.35,lime+'62');
+  halo.addColorStop(1,lime+'00');
+  brush.fillStyle = halo;
+  brush.fillRect(0,0,24,24);
+  let frame=0, previous=null, cell=3, ratio=1;
   function resize() {
     const w=canvas.clientWidth, h=canvas.clientHeight;
     if (!w || !h) return;
@@ -89,33 +115,70 @@ function setup(canvas,index) {
     source.fillRect(0,0,base.width,base.height);
     source.drawImage(art,index*half,0,half,height,(base.width-dw)/2,(base.height-dh)/2,dw,dh);
     ctx.drawImage(base,0,0);
-  }
-  function paint(time) {
-    const dt=Math.min(48,time-(last || time-16));last=time;
-    intensity+=(target-intensity)*(1-Math.exp(-dt/85));
-    ctx.drawImage(base,0,0);
-    if (intensity>.012) {
-      const ratio=canvas.width/canvas.clientWidth;
-      const radius=Math.min(canvas.width*.18,64*ratio), cell=Math.max(2,Math.round(2.7*ratio));
-      ctx.save();ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.clip();
-      const shade=ctx.createRadialGradient(x,y,0,x,y,radius);
-      shade.addColorStop(0,'#030403');shade.addColorStop(1,'#03040300');
-      ctx.globalAlpha=intensity;ctx.fillStyle=shade;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);ctx.restore();
-      for(let j=Math.max(0,Math.floor((y-radius)/cell)*cell);j<Math.min(canvas.height,y+radius);j+=cell){
-        for(let i=Math.max(0,Math.floor((x-radius)/cell)*cell);i<Math.min(canvas.width,x+radius);i+=cell){
-          const dx=i-x,dy=j-y,d=Math.hypot(dx,dy);if(d>=radius)continue;
-          const noise=Math.sin(i*12.98+j*78.23)*43758.55,random=noise-Math.floor(noise);
-          const push=Math.pow(1-d/radius,1.3)*intensity*radius*(.4+random);
-          const angle=Math.atan2(dy,dx)+(random-.5)*1.6;
-          ctx.drawImage(base,i,j,cell,cell,i+Math.cos(angle)*push,j+Math.sin(angle)*push,cell*.76,cell*.76);
-        }
+    ratio = canvas.width/w;
+    cell = Math.max(2,Math.round(3*ratio));
+    active.clear();
+    grains.length = 0;
+    previous = null;
+    const pixels = source.getImageData(0,0,base.width,base.height).data;
+    for (let y=0; y<base.height-cell; y+=cell) {
+      for (let x=0; x<base.width-cell; x+=cell) {
+        const sample = 4*((y+(cell>>1))*base.width+x+(cell>>1));
+        if (pixels[sample+1]<30) continue;
+        grains.push({x,y,twist:Math.sin(x*.31+y*.89), energy:0, time:0, dx:0, dy:0});
       }
     }
-    if(Math.abs(target-intensity)>.006)frame=requestAnimationFrame(paint);else{frame=0;last=0;if(!target)ctx.drawImage(base,0,0);}
   }
-  function wake(){if(!frame)frame=requestAnimationFrame(paint);}
-  function move(event){if(motion.matches)return;const rect=canvas.getBoundingClientRect();x=(event.clientX-rect.left)*canvas.width/rect.width;y=(event.clientY-rect.top)*canvas.height/rect.height;target=1;wake();}
-  function release(){target=0;wake();}
+  function paint(time) {
+    ctx.drawImage(base,0,0);
+    ctx.save();
+    for (const g of active) {
+      const age = Math.max(0,(time-g.time)/1000);
+      if (age>1.55 || motion.matches) {active.delete(g); continue;}
+      const heat = g.energy*Math.exp(-3.3*age);
+      const travel = (1-Math.exp(-19*age))*Math.exp(-3.6*age);
+      const x = g.x+g.dx*travel, y = g.y+g.dy*travel;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = Math.min(1,travel*2.7*g.energy);
+      ctx.fillStyle = '#010201';
+      ctx.fillRect(g.x,g.y,cell,cell);
+      ctx.drawImage(base,g.x,g.y,cell,cell,x,y,cell,cell);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = heat*.8;
+      const size = cell*(2.5+2.2*heat);
+      ctx.drawImage(sprite,x-size/2,y-size/2,size,size);
+    }
+    ctx.restore();
+    frame = active.size ? requestAnimationFrame(paint) : 0;
+  }
+  function move(event) {
+    if (motion.matches) return;
+    const box=canvas.getBoundingClientRect();
+    const x=(event.clientX-box.left)*ratio, y=(event.clientY-box.top)*ratio;
+    const time=performance.now();
+    const from = previous || {x,y,time:time-16};
+    const dx=x-from.x, dy=y-from.y, distanceSquared=dx*dx+dy*dy;
+    const speed=Math.min(1,Math.sqrt(distanceSquared)/ratio/Math.max(8,time-from.time)/2);
+    previous={x,y,time};
+    if (!distanceSquared && event.type!=='pointerdown') return;
+    const radius=(24+speed*24)*ratio;
+    for (const g of grains) {
+      const t=distanceSquared ? Math.max(0,Math.min(1,((g.x-from.x)*dx+(g.y-from.y)*dy)/distanceSquared)) : 0;
+      const rx=g.x-from.x-t*dx, ry=g.y-from.y-t*dy;
+      const d=Math.hypot(rx,ry);
+      if(d>=radius) continue;
+      const energy=(1-d/radius)*(.52+.48*speed);
+      if(energy<.07) continue;
+      const angle=Math.atan2(ry,rx)+g.twist*.75;
+      const push=energy*ratio*(32+60*speed);
+      g.dx=Math.cos(angle)*push; g.dy=Math.sin(angle)*push;
+      g.energy=Math.max(energy,g.energy*Math.exp(-.004*Math.max(0,time-g.time)));
+      g.time=time;
+      active.add(g);
+    }
+    if(!frame && active.size) frame=requestAnimationFrame(paint);
+  }
+  function release(){previous=null;}
   canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerdown',move);
   canvas.addEventListener('pointerleave',release);canvas.addEventListener('pointercancel',release);
   canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release();});
