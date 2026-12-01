@@ -59,6 +59,18 @@
     "ast_hash": "02502025673450880da16f54d5f4f6a1",
     "semantic_hash": ""
   },
+  "compose.yaml": {
+    "mtime": 1796152018.778739,
+    "seen": 1796152064.362232,
+    "ast_hash": "3675c248d8484cac2ececedc75405e96",
+    "semantic_hash": ""
+  },
+  "next.config.mjs": {
+    "mtime": 1796152018.4465153,
+    "seen": 1796152064.3622375,
+    "ast_hash": "6c5fc94292b70616ca70f4768db565d3",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
     "mtime": 1796151365.939703,
     "seen": 1796151534.9274485,

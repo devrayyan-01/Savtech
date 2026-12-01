@@ -4,6 +4,10 @@ A Next.js and TypeScript agency site with a GSAP particle hero, an interactive o
 
 ## Run locally
 
+Run `docker compose up --build -d --wait` and open [the local studio](http://127.0.0.1:4390). Set `SAVTECH_PORT` to choose another local port. Run `docker compose logs -f web` to see server output and `docker compose down` to stop it. Compose stores inquiries in the `savtech_inquiries` named volume across container replacements. The `down -v` option deletes this volume and its records.
+
+## Develop on the host
+
 Use Node.js 24 and run `npm ci`, then `npm run dev`. For a production preview, run `npm run build` and `npm start`.
 
 ## Inquiries

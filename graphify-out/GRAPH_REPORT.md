@@ -1,57 +1,57 @@
 # Graph Report - Savtech  (2026-12-02)
 
 ## Corpus Check
-- 10 files · ~5,081 words
+- 12 files · ~5,143 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
+- Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 57 nodes · 91 edges · 7 communities (6 shown, 1 thin omitted)
+- 79 nodes · 111 edges · 8 communities (6 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0cf6b89`
+- Built from commit: `1b215ae5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Planner.tsx
 - route.ts
-- ParticleHero.tsx
+- ProductOrbit.tsx
 - layout.tsx
 - [slug]/page.tsx
-- app/page.tsx
-- ProductOrbit.tsx
+- web
+- args
 
 ## God Nodes (most connected - your core abstractions)
 1. `Planner()` - 8 edges
-2. `POST()` - 5 edges
-3. `ProductOrbit()` - 5 edges
-4. `Layout()` - 4 edges
-5. `ParticleHero()` - 4 edges
-6. `recommend()` - 4 edges
-7. `products` - 4 edges
-8. `Home()` - 3 edges
-9. `spine()` - 3 edges
-10. `draft()` - 3 edges
+2. `web` - 7 edges
+3. `healthcheck` - 6 edges
+4. `POST()` - 5 edges
+5. `ProductOrbit()` - 5 edges
+6. `Layout()` - 4 edges
+7. `ParticleHero()` - 4 edges
+8. `recommend()` - 4 edges
+9. `products` - 4 edges
+10. `Home()` - 3 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Layout()` --calls--> `Planner()`  [EXTRACTED]
   app/layout.tsx → components/Planner.tsx
+- `Layout()` --calls--> `SavLive()`  [EXTRACTED]
+  app/layout.tsx → components/SavLive.tsx
 - `Home()` --calls--> `ParticleHero()`  [EXTRACTED]
   app/page.tsx → components/ParticleHero.tsx
 - `Home()` --calls--> `ProductOrbit()`  [EXTRACTED]
   app/page.tsx → components/ProductOrbit.tsx
-- `Layout()` --calls--> `SavLive()`  [EXTRACTED]
-  app/layout.tsx → components/SavLive.tsx
 - `Planner()` --calls--> `recommend()`  [EXTRACTED]
   components/Planner.tsx → components/planner-recommend.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (7 total, 1 thin omitted)
+## Communities (8 total, 2 thin omitted)
 
 ### Community 0 - "Planner.tsx"
 Cohesion: 0.23
@@ -61,29 +61,31 @@ Nodes (12): Mode, Planner(), download(), draft(), send(), showPlan(), PROJECTS, 
 Cohesion: 0.25
 Nodes (7): allow(), calls, field(), POST(), readBody(), response(), runtime
 
-### Community 2 - "ParticleHero.tsx"
-Cohesion: 0.38
-Nodes (4): cubic(), Grain, ParticleHero(), spine()
+### Community 2 - "ProductOrbit.tsx"
+Cohesion: 0.22
+Nodes (10): Home(), cubic(), Grain, ParticleHero(), spine(), nearestIndex(), nearestRotation(), ProductOrbit() (+2 more)
 
 ### Community 3 - "layout.tsx"
 Cohesion: 0.33
 Nodes (4): Brand(), Layout(), metadata, SavLive()
 
-### Community 5 - "app/page.tsx"
-Cohesion: 0.60
-Nodes (3): Home(), products, services
+### Community 5 - "web"
+Cohesion: 0.12
+Nodes (15): interval, retries, start_period, test, timeout, name, services, web (+7 more)
 
-### Community 6 - "ProductOrbit.tsx"
-Cohesion: 0.60
-Nodes (3): nearestIndex(), nearestRotation(), ProductOrbit()
+### Community 6 - "args"
+Cohesion: 0.40
+Nodes (5): NEXT_PUBLIC_SAV_LIVE_ORIGIN, NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY, args, context, build
 
 ## Knowledge Gaps
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Planner()` connect `Planner.tsx` to `layout.tsx`?**
-  _High betweenness centrality (0.111) - this node is a cross-community bridge._
-- **Why does `products` connect `app/page.tsx` to `[slug]/page.tsx`, `ProductOrbit.tsx`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Should `web` be split into smaller, more focused modules?**
+  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+- **Why does `web` connect `web` to `args`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._

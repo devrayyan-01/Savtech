@@ -8,7 +8,7 @@ updated: 2026-12-02
 
 ## Purpose
 
-Help buyers explore Savtech?s portfolio or turn a project idea into an editable inquiry.
+Help buyers explore the Savtech portfolio or turn a project idea into an editable inquiry.
 
 ## Scope
 

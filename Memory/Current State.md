@@ -13,3 +13,7 @@ The Next.js production build and TypeScript check pass. Browser checks cover par
 ## Integration
 
 The rule-based planner runs locally. The owner will connect the Sav Live widget later.
+
+## Docker
+
+Docker Compose serves the site at http://127.0.0.1:4390. The image runs as a non-root user. A test inquiry persisted across container replacement in an isolated Compose volume. The browser suite also passed against the Docker preview.

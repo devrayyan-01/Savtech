@@ -1,0 +1,22 @@
+name: savtech
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SAV_LIVE_ORIGIN: ${NEXT_PUBLIC_SAV_LIVE_ORIGIN:-}
+        NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY: ${NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY:-}
+    ports:
+      - "127.0.0.1:${SAVTECH_PORT:-4390}:3000"
+    volumes:
+      - inquiries:/var/lib/savtech/inquiries
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+volumes:
+  inquiries:
