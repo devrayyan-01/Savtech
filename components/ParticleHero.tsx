@@ -71,7 +71,7 @@ function sampleGrains(image: HTMLImageElement) {
   const ctx = sample.getContext('2d')!;
   ctx.drawImage(image, 0, 0, sample.width, sample.height);
   const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
-  type Sample = { x: number; y: number; intensity: number; seed: number; angle: number };
+  type Sample = { x: number; y: number; intensity: number; seed: number; angle: number; radius: number };
   const bands = new Map<number, Sample[]>();
   let state = 41;
   function random() {
@@ -97,25 +97,37 @@ function sampleGrains(image: HTMLImageElement) {
       const key = (disk ? 1 : -1) * (1 + Math.floor(radius / .018));
       let band = bands.get(key);
       if (!band) { band = []; bands.set(key, band); }
-      band.push({x:nx, y:ny, intensity, seed, angle:Math.atan2(disk ? diskY : rimY,u)});
+      band.push({x:nx, y:ny, intensity, seed, radius, angle:Math.atan2(disk ? diskY : rimY,u)});
     }
   }
   const points: number[] = [];
   const lanes = [];
-  const hiddenGaps: number[] = [];
+  const phases: number[] = [], radii: number[] = [], angleOffsets: number[] = [];
+  const turn = 2 * Math.PI;
   for (const [key, samples] of bands) {
-    if (samples.length < 3) continue;
+    const count = samples.length;
+    if (count < 3) continue;
     samples.sort((a,b) => a.angle - b.angle);
-    const radius = Math.abs(key) * .018;
-    lanes.push({first:points.length / 4, count:samples.length, period:key < 0 ? 44 : 48 + 12 * radius});
-    for (let i = 0; i < samples.length; i++) {
-      const p = samples[i], next = samples[(i+1) % samples.length];
+    const disk = key > 0;
+    lanes.push({first:points.length / 4, count, disk, period:disk ? 48 + 12 * key * .018 : 44});
+    // Keep the density of the photographed streams, but smooth their angular
+    // spacing. Unwrap the angle across the seam before taking the average.
+    const window = Math.min(count - 1, Math.max(3, Math.round(count * .018)));
+    const angleAt = (i: number) => samples[(i + count) % count].angle + Math.floor(i / count) * turn;
+    let sum = 0;
+    for (let j = -window; j <= window; j++) sum += angleAt(j);
+    for (let i = 0; i < count; i++) {
+      const p = samples[i];
+      const phase = sum / (2 * window + 1);
       points.push(p.x,p.y,p.intensity,p.seed);
-      // Fade across occluded gaps instead of drawing a chord through the dark center.
-      hiddenGaps.push(Number(Math.hypot((next.x-p.x)*2,next.y-p.y) > .085));
+      phases.push(phase);
+      radii.push(p.radius);
+      angleOffsets.push(p.angle - phase);
+      sum += angleAt(i + window + 1) - angleAt(i - window);
     }
   }
-  return {grains:new Float32Array(points), lanes, hiddenGaps:new Uint8Array(hiddenGaps)};
+  return {grains:new Float32Array(points), lanes, phases:new Float64Array(phases),
+    radii:new Float32Array(radii), angleOffsets:new Float32Array(angleOffsets)};
 }
 
 export default function ParticleHero() {
@@ -157,25 +169,26 @@ export default function ParticleHero() {
     function draw(ms: number) {
       frame = 0;
       if (!field) return;
-      const {grains, lanes, hiddenGaps} = field;
-      const dt = last ? Math.min((ms - last) / 1000, 1 / 30) : 1 / 60;
+      const {grains, lanes, phases, radii, angleOffsets} = field;
+      const dt = last ? (ms - last) / 1000 : 0;
       last = ms;
       elapsed += dt;
-      const step = dt * 60, damping = Math.pow(.88, step);
+      const step = Math.min(dt * 60, 2), damping = Math.exp(-.25 * step);
       const activity = pointer.active ? Math.max(0, 1 - (ms - pointer.last) / 260) : 0;
       const reach2 = pointer.radius * pointer.radius;
       if (!reduced.matches) {
-        for (const {first,count,period} of lanes) {
+        for (const {first,count,period,disk} of lanes) {
           const phase = (elapsed % period) / period * count;
           const offset = Math.floor(phase), fraction = phase - offset;
           for (let i = 0; i < count; i++) {
-            const g = (first + i) * 4, v = (first + i) * 2;
+            const index = first + i, g = index * 4, v = index * 2;
             const slot = (i + offset) % count;
-            const a = (first + slot) * 4, b = (first + (slot + 1) % count) * 4;
-            const gap = hiddenGaps[first + slot];
-            const t = gap ? Math.round(fraction) : fraction;
-            const nx = grains[a] + (grains[b] - grains[a]) * t;
-            const ny = grains[a + 1] + (grains[b + 1] - grains[a + 1]) * t;
+            const from = phases[first + slot];
+            const to = slot + 1 < count ? phases[first + slot + 1] : phases[first] + 2 * Math.PI;
+            const angle = from + (to - from) * fraction + angleOffsets[index];
+            const x = radii[index] * Math.cos(angle) * .5;
+            const y = radii[index] * Math.sin(angle);
+            const nx = .5 + x, ny = disk ? .64 - .31 * x + .14 * y : .51 + y;
             const dx = ((nx - .5) * spread + .5) * width + drift[v] - pointer.x;
             const dy = ny * height + drift[v + 1] - pointer.y;
             const distance2 = dx * dx + dy * dy;
@@ -194,7 +207,7 @@ export default function ParticleHero() {
             motion[g] = (nx - grains[g]) * spread * width + drift[v];
             motion[g + 1] = (ny - grains[g + 1]) * height + drift[v + 1];
             motion[g + 2] = Math.max(heat, motion[g + 2] * damping);
-            motion[g + 3] = gap ? Math.abs(1 - 2 * fraction) : 1;
+            motion[g + 3] = 1;
           }
         }
       }
