@@ -376,6 +376,24 @@ def check_showcase(browser, url):
             fixed = transform()
             page.wait_for_timeout(150)
             assert fixed == transform()
+            # Scroll moves the centered project around the arc in both directions.
+            # Reversing is distinguishable from the gallery's forward-only autoplay.
+            if width == 1440:
+                page.mouse.move(0,0)
+                page.evaluate("window.scrollTo({top:scrollY,behavior:'instant'})")
+                rail_x = """() => {
+                  const cards = [...document.querySelectorAll('#work a')];
+                  const item = cards.reduce((a,b) => Math.abs(a.getBoundingClientRect().x + a.offsetWidth/2 - innerWidth/2)
+                    < Math.abs(b.getBoundingClientRect().x + b.offsetWidth/2 - innerWidth/2) ? a : b);
+                  window.trackedProject = item;
+                  return item.getBoundingClientRect().x;
+                }"""
+                start = page.evaluate(rail_x)
+                page.evaluate("window.scrollBy({top:100,behavior:'instant'})")
+                page.wait_for_function("x=>trackedProject.getBoundingClientRect().x < x-40", arg=start)
+                forward = page.evaluate("trackedProject.getBoundingClientRect().x")
+                page.evaluate("window.scrollBy({top:-100,behavior:'instant'})")
+                page.wait_for_function("x=>trackedProject.getBoundingClientRect().x > x+20", arg=forward)
             page.mouse.move(0,0)
             page.wait_for_function("(old)=>document.querySelector('#work a').style.transform!==old", arg=fixed)
             metrics = card.evaluate("""e => {

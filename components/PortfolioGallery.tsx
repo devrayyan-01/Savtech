@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { products } from '../lib/catalog';
 import styles from './PortfolioGallery.module.css';
 
@@ -27,6 +28,8 @@ export default function PortfolioGallery() {
     let origin = 0;
     let visible = false;
     let hover = false;
+    let remaining = 0;
+    let previousProgress = 0;
     function draw() {
       links.forEach((card, i) => {
         const u = gsap.utils.wrap(-cards.length / 2, cards.length / 2, i - position.current);
@@ -45,10 +48,13 @@ export default function PortfolioGallery() {
     }
     function tick(_: number, elapsed: number) {
       if (!visible || document.hidden || dragging) return;
-      if (preference.matches || hover || node!.querySelector(':focus-visible')) { speed = 0; return; }
+      if (preference.matches || node!.querySelector(':focus-visible')) { speed = remaining = 0; return; }
       const dt = Math.min(elapsed, 100) / 1000;
-      speed += (34 - speed) * (1 - Math.exp(-6 * dt));
-      position.current += speed * dt / pitch;
+      speed = hover ? 0 : speed + (34 - speed) * (1 - Math.exp(-6 * dt));
+      const advance = remaining * (1 - Math.exp(-15 * dt));
+      remaining -= advance;
+      if (!speed && Math.abs(advance) < .00001) return;
+      position.current += speed * dt / pitch + advance;
       draw();
     }
     const onFocus = (event: FocusEvent) => {
@@ -58,11 +64,12 @@ export default function PortfolioGallery() {
         draw();
       }
     };
-    const enter = (event: PointerEvent) => { hover = event.pointerType === 'mouse'; };
+    const enter = (event: PointerEvent) => { hover = event.pointerType === 'mouse'; remaining = 0; };
     const leave = () => { hover = false; };
     const down = (event: PointerEvent) => {
       if (!event.isPrimary || event.button !== 0) return;
       dragging = true;
+      remaining = 0;
       dragged = false;
       origin = position.current;
       startX = event.clientX;
@@ -88,6 +95,17 @@ export default function PortfolioGallery() {
     size.observe(node);
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
     observer.observe(node);
+    gsap.registerPlugin(ScrollTrigger);
+    const passage = ScrollTrigger.create({
+      trigger: node.parentElement, start: 'top bottom', end: 'bottom top',
+      onRefresh: self => { previousProgress = self.progress; remaining = 0; },
+      onUpdate: self => {
+        const delta = self.progress - previousProgress;
+        previousProgress = self.progress;
+        if (dragging || hover || preference.matches || node.querySelector(':focus-visible')) return;
+        remaining += delta * (products.length - 1);
+      },
+    });
     node.addEventListener('focusin', onFocus);
     node.addEventListener('pointerenter', enter);
     node.addEventListener('pointerleave', leave);
@@ -99,6 +117,7 @@ export default function PortfolioGallery() {
     gsap.ticker.add(tick);
     return () => {
       gsap.ticker.remove(tick);
+      passage.kill();
       size.disconnect();
       observer.disconnect();
       node.removeEventListener('focusin', onFocus);
