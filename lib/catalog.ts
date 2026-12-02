@@ -74,12 +74,12 @@ export const products = [
 ] as const;
 
 export const services = [
-  { name: 'Web Development', description: 'Give visitors a clear path from their first question to a booking, purchase or inquiry.', deliverables: 'Responsive websites, content management and forms that connect to your team.' },
-  { name: 'Mobile Apps', description: 'Let customers book a service or field teams record a job while they’re on the move.', deliverables: 'Mobile prototypes, app development and release preparation.' },
-  { name: 'E-commerce', description: 'Help shoppers find the right product, pay for it and follow their order.', deliverables: 'Product catalogs, checkout integrations and order management.' },
-  { name: 'Branding & Growth Marketing', description: 'Give your brand a recognizable voice and carry it from the first ad to the landing page.', deliverables: 'Visual identity, campaign creative and conversion tracking.' },
-  { name: 'Custom Software', description: 'Bring the work scattered across spreadsheets and inboxes into one place.', deliverables: 'Internal tools, ERP integrations and dashboards built around your workflow.' },
-  { name: 'UI/UX Design', description: 'Find where people get stuck and test a clearer way through before development begins.', deliverables: 'User flows, clickable prototypes and reusable interface components.' },
-  { name: 'AI & Automation', description: 'Route incoming requests, extract information or flag an exception for someone to review.', deliverables: 'Workflow automation, AI integrations and human review steps.' },
-  { name: 'Cloud & DevOps', description: 'Release updates with a repeatable process and see when a running service needs attention.', deliverables: 'Deployment pipelines, monitoring and backup workflows.' },
+  { name: 'Web Development', image: '/assets/services/web.webp', description: 'Give visitors a clear path from their first question to a booking, purchase or inquiry.', deliverables: 'Responsive websites, content management and forms that connect to your team.' },
+  { name: 'Mobile Apps', image: '/assets/services/mobile.webp', description: 'Let customers book a service or field teams record a job while they’re on the move.', deliverables: 'Mobile prototypes, app development and release preparation.' },
+  { name: 'E-commerce', image: '/assets/services/commerce.webp', description: 'Help shoppers find the right product, pay for it and follow their order.', deliverables: 'Product catalogs, checkout integrations and order management.' },
+  { name: 'Branding & Growth Marketing', image: '/assets/services/brand.webp', description: 'Give your brand a recognizable voice and carry it from the first ad to the landing page.', deliverables: 'Visual identity, campaign creative and conversion tracking.' },
+  { name: 'Custom Software', image: '/assets/trivio.webp', description: 'Bring the work scattered across spreadsheets and inboxes into one place.', deliverables: 'Internal tools, ERP integrations and dashboards built around your workflow.' },
+  { name: 'UI/UX Design', image: '/assets/services/ux.webp', description: 'Find where people get stuck and test a clearer way through before development begins.', deliverables: 'User flows, clickable prototypes and reusable interface components.' },
+  { name: 'AI & Automation', image: '/assets/services/ai.webp', description: 'Route incoming requests, extract information or flag an exception for someone to review.', deliverables: 'Workflow automation, AI integrations and human review steps.' },
+  { name: 'Cloud & DevOps', image: '/assets/services/cloud.webp', description: 'Release updates with a repeatable process and see when a running service needs attention.', deliverables: 'Deployment pipelines, monitoring and backup workflows.' },
 ] as const;

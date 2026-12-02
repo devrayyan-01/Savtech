@@ -1,4 +1,4 @@
-﻿"""Verify playback of the reference loop, including offscreen and reduced-motion behavior."""
+﻿"""Verify the grain silhouette, animated wave, scroll response and reduced motion."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -16,10 +16,10 @@ def check_grain_coverage(page):
         const i = (y * w + x) * 4 + 3;
         if (pixels[i] < 55) continue;
         lit++;
-        if (x < w * .05) left++;
-        if (x > w * .95) right++;
-        if (y < h * .12) upper++;
-        if (y > h * .88) lower++;
+        if (x < w * .22) left++;
+        if (x > w * .78) right++;
+        if (y < h * .32) upper++;
+        if (y > h * .68) lower++;
         if (pixels[i-4] < 12 || pixels[i+4] < 12) edges++;
       }
       return {left, right, upper, lower, grainEdges:edges/lit};
@@ -31,10 +31,6 @@ def check_grain_coverage(page):
 
 def check_playback(page):
     page.wait_for_selector('#sand[data-ready=true]')
-    film = page.locator('.hero-art video')
-    duration = film.evaluate('v => v.duration')
-    assert abs(duration - 4.65) < .02, duration
-    assert film.evaluate('v => v.loop && v.muted && v.playbackRate === 1')
     progress = """() => {
       const gl = document.querySelector('#sand').getContext('webgl');
       return gl.getUniform(gl.getParameter(gl.CURRENT_PROGRAM),
@@ -44,17 +40,26 @@ def check_playback(page):
     page.wait_for_function(f"({progress})() > .1")
     page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
     page.wait_for_function(f"({progress})() < .01")
-    page.wait_for_function("document.querySelector('.hero-art video').currentTime > .15")
-    # Cross the real loop seam and verify that playback continues.
-    film.evaluate('v => { v.currentTime = v.duration - .18 }')
-    page.wait_for_function("document.querySelector('.hero-art video').currentTime < .6")
+    canvas = page.locator('#sand')
+    clock = progress.replace("'journey'", "'time'")
+    def now():
+        return page.evaluate(clock)
+    first = canvas.evaluate('c=>c.toDataURL()')
+    page.wait_for_timeout(200)
+    assert canvas.evaluate('c=>c.toDataURL()') != first, "Rendered grains should travel"
     page.locator('#studio').scroll_into_view_if_needed()
-    page.wait_for_function("document.querySelector('.hero-art video').paused")
+    page.wait_for_timeout(200)
+    stopped = now()
+    page.wait_for_timeout(180)
+    assert stopped == now(), "Offscreen frames should stop"
     page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
-    page.wait_for_function("!document.querySelector('.hero-art video').paused")
+    page.wait_for_function(f"({clock})() > {stopped}")
     page.emulate_media(reduced_motion="reduce")
-    page.wait_for_function("document.querySelector('.hero-art video').paused && !document.querySelector('#sand').dataset.ready")
-    assert page.locator('.hero-art').evaluate("e => getComputedStyle(e,'::before').backgroundImage.includes('black-hole-poster')")
+    page.wait_for_function(f"({clock})() === 0")
+    first = canvas.evaluate('c=>c.toDataURL()')
+    page.mouse.move(350,240)
+    page.wait_for_timeout(160)
+    assert first == canvas.evaluate('c=>c.toDataURL()'), "Reduced-motion frame should remain static"
 
 
 if __name__ == '__main__':
@@ -67,5 +72,5 @@ if __name__ == '__main__':
             page.wait_for_function("document.querySelector('#sand').width === innerWidth")
             check_grain_coverage(page)
         check_playback(page)
-        print('Reference duration, native looping, offscreen pause, resume and reduced motion passed.')
+        print('Full hero grain coverage, continuous motion, scroll response, offscreen pause and reduced motion passed.')
         browser.close()

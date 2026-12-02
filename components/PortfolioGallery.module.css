@@ -11,6 +11,13 @@
 .frame img {display:block;width:100%;height:100%;object-fit:contain}
 .caption {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.7rem 1rem;font-size:clamp(.9rem,1.3vw,1.1rem);letter-spacing:-.03em;font-weight:600}
 .caption span {font-weight:400}
+.heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.controls {display:none;gap:.4rem}
+.heading:has(+ [data-ready]) .controls {display:flex}
+.controls button {border:0;border-radius:50%;width:2.75rem;height:2.75rem;background:var(--surface);color:var(--ink);font:inherit;font-size:1.35rem;cursor:pointer}
+.controls button:is(:hover,:focus-visible) {background:var(--lime);color:#152005}
+.stage[data-ready],.stage[data-ready] .card {cursor:grab}
+.stage[data-dragging],.stage[data-dragging] .card {cursor:grabbing}
 .card:is(:hover,:focus-visible) .caption {background:var(--lime);color:#182005}
 .stage[data-ready] {display:block;overflow:clip;touch-action:pan-y pinch-zoom;padding:0;height:calc(var(--card-width) / 1.598 + clamp(6.5rem,10vw,11rem))}
 .stage[data-ready] .card {position:absolute;left:50%;top:48%}

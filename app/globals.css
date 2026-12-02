@@ -96,7 +96,17 @@ footer { display:flex; align-items:center; justify-content:space-between; border
   background:color-mix(in srgb,var(--ground) 76%,transparent);backdrop-filter:blur(16px) }
 .top .brand {justify-self:start;font-size:1.0625rem;gap:8px}.top .brand img{width:21px;height:21px}
 .top nav {position:relative;display:block;margin:0;justify-self:center}
-#primary-links {display:flex;align-items:center;gap:clamp(2px,.55vw,12px)}
+#primary-links {position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(2px,.55vw,12px)}
+.nav-pill {display:none;pointer-events:none;position:absolute;top:0;left:0;z-index:-1;background:var(--ink);border-radius:999px;width:var(--pill-width);height:var(--pill-height);transform:translate(var(--pill-x),var(--pill-y))}
+#primary-links[data-pill] .nav-pill {display:block}
+#primary-links[data-pill=preview] .nav-pill {background:var(--lime)}
+#primary-links[data-pill] a {color:var(--ink);background:transparent}
+#primary-links[data-pill=active] a[data-lit] {color:var(--ground)}
+#primary-links[data-pill=preview] a[data-lit] {color:#182005}
+@media(prefers-reduced-motion:no-preference){
+  .nav-pill {transition:transform 220ms ease-in-out,width 220ms ease-in-out,height 220ms ease-in-out,background-color 160ms ease-out}
+  #primary-links[data-pill] a {transition:color 160ms ease-out}
+}
 .top nav a {display:block;padding:5px 13px;border-radius:100px;font-size:.82rem;font-weight:550}
 .top nav a[aria-current] {background:var(--ink);color:var(--ground)}
 .top nav a:is(:hover,:focus-visible) {background:var(--lime);color:#182005;text-decoration:none}
@@ -137,15 +147,10 @@ body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
 #sand,.hero-art::before{position:absolute;inset:0;width:100%;height:100%}
 .hero-art::before{content:'';background:url('/assets/black-hole-poster.webp') center / max(100%,150cqh) 100% no-repeat}
 #sand:not([data-ready=true]){opacity:0}
-.hero-art video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .hero-art:has(canvas[data-ready=true])::before{display:none}
-@media(prefers-reduced-motion:reduce){
-  .hero-art:has(canvas[data-ready=true])::before{display:block}
-  #sand{opacity:0}
-}
 :root[data-theme=light] .hero-art::before{background-image:url('/assets/black-hole-poster-light.webp')}
 .hero-inner {position:relative;isolation:isolate;width:min(calc(100% - 2rem),60rem);padding:0;text-shadow:0 1px 5px var(--ground)}
-.hero-inner::before {content:'';position:absolute;inset:-25% -4%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,var(--ground) 5%,color-mix(in srgb,var(--ground) 84%,transparent) 36%,transparent 71%)}
+.hero-inner::before {content:'';position:absolute;inset:-16% 2%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--ground) 68%,transparent),transparent 72%)}
 .hero-inner {align-self:center;translate:0 -1.3svh}
 .hero h1 {font:560 clamp(2.375rem,5.45vw,5rem)/1.1 Orbitron,Space,sans-serif;letter-spacing:-.049em}
 .hero h1 em {color:var(--lime);font-style:normal;font-weight:690}

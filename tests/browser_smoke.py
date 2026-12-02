@@ -90,27 +90,33 @@ def check_particle_hero(page):
     field = canvas.bounding_box()
     assert all(abs(hero[k] - field[k]) < 2 for k in ("x", "y", "width", "height")), "Grains must cover the whole hero"
     page.wait_for_selector('#sand[data-ready=true]')
-    # Hold a single source frame to isolate the pointer response from the moving disk.
-    film = page.locator('.hero-art video')
-    film.evaluate("v => v.pause()")
-    page.wait_for_timeout(150)
+    # Probe the bright left shoulder. Compare total light before, during and after a brush stroke.
     probe = """() => {
       const field=document.querySelector('#sand'), copy=document.createElement('canvas');
       copy.width=field.width; copy.height=field.height;
       const ctx=copy.getContext('2d'); ctx.drawImage(field,0,0);
-      const x=Math.floor(copy.width*.31), y=Math.floor(copy.height*.52);
-      const px=ctx.getImageData(x-42,y-34,84,68).data;
+      const x=Math.floor(copy.width*.33), y=Math.floor(copy.height*.42);
+      const px=ctx.getImageData(x-65,y-65,130,130).data;
       let sum=0; for(let i=0;i<px.length;i+=4) sum+=px[i+1]*px[i+3]/65025;
       return sum;
     }"""
     idle = page.evaluate(probe)
     assert idle > 10, "Disk should be visible before interacting"
-    x = field['x'] + field['width'] * .31
-    y = field['y'] + field['height'] * .52
+    x = field['x'] + field['width'] * .33
+    y = field['y'] + field['height'] * .42
     page.mouse.move(x, y)
-    page.wait_for_function(probe.replace('return sum;', f'return sum > {idle + 20};'))
-    page.wait_for_timeout(650)
-    assert abs(page.evaluate(probe) - idle) < 3, "Displaced grains should return to the reference frame"
+    page.wait_for_function(probe.replace('return sum;', f'return sum > {idle * 1.10 + 20};'))
+    peak = page.evaluate(probe)
+    page.wait_for_timeout(600)
+    gl_hover = """() => {
+      const gl=document.querySelector('#sand').getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
+      return gl.getUniform(p,gl.getUniformLocation(p,'hoverPoint'))[2];
+    }"""
+    assert page.evaluate(gl_hover) > .9, "A stationary pointer should keep neighbouring grains displaced"
+    page.mouse.move(0,0)
+    page.wait_for_timeout(900)
+    assert page.evaluate(gl_hover) < .02
+    assert page.evaluate(probe) < peak, "Pointer glow should subside as grains return to their wave"
     page.mouse.move(1,1)
     page.locator("html").evaluate("e => e.dataset.theme='light'")
     page.wait_for_timeout(120)
@@ -212,13 +218,40 @@ def check_routes(browser, url, shots):
     try:
         motion_page.goto(url, wait_until="load")
         check_particle_hero(motion_page)
-        row = motion_page.locator('#services details').last
-        assert row.evaluate("e => Number(getComputedStyle(e).opacity) < .9")
-        row.scroll_into_view_if_needed()
-        motion_page.wait_for_function("getComputedStyle(document.querySelector('#services details:last-child')).opacity === '1'")
+        nav = motion_page.locator('#primary-links')
+        work = nav.get_by_role('link', name='Work')
+        work.hover()
+        motion_page.wait_for_function("""() => {
+            const nav=document.querySelector('#primary-links'), pill=nav.querySelector('.nav-pill');
+            const work=nav.querySelector('a[href="/#work"]');
+            return nav.dataset.pill==='preview' && Math.abs(pill.getBoundingClientRect().left-work.getBoundingClientRect().left)<1;
+        }""")
+        motion_page.mouse.move(0,0)
+        motion_page.wait_for_function("document.querySelector('#primary-links').dataset.pill==='active'")
+        chapters = motion_page.locator('#services [data-chapter]')
+        assert chapters.count() == 8
+        images = chapters.locator('img').evaluate_all("imgs => imgs.map(i=>i.getAttribute('src'))")
+        assert len(set(images)) == 8
+        for image in images:
+            assert motion_page.request.get(url + image).status == 200
+        target = chapters.nth(1)
+        panel = chapters.first.locator('[data-panel]')
+        def seek(fraction):
+            target.evaluate("(e,f)=>window.scrollTo({top:e.offsetTop-innerHeight*f,behavior:'instant'})",fraction)
+            motion_page.wait_for_timeout(120)
+        seek(.85)
+        before = panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a")
+        seek(.35)
+        after = panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a")
+        assert after < before - .008, (before, after)
+        seek(.85)
+        assert panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a") > after
+        motion_page.emulate_media(reduced_motion="reduce")
+        assert target.evaluate("e=>getComputedStyle(e).position") == "relative"
+        motion_page.emulate_media(reduced_motion="no-preference")
         motion_page.goto(url + "/#products")
         gallery = motion_page.locator("#work")
-        assert gallery.count() == 1 and gallery.get_by_role("button").count() == 0
+        assert gallery.count() == 1 and gallery.get_by_role("button").count() == 2
         assert gallery.locator("img").first.evaluate("e=>getComputedStyle(e).objectFit") == "contain"
         screenshot(motion_page, shots, "work-gallery")
         motion_page.goto(url + "/products/sav-live")
@@ -369,7 +402,7 @@ def check_showcase(browser, url):
             links = gallery.get_by_role("link")
             assert links.count() == len(PRODUCTS)
             card = links.first
-            assert gallery.get_by_role("button").count() == 0
+            assert gallery.get_by_role("button").count() == 2
             stage = gallery.locator("[data-ready]")
             stage.hover()
             transform = lambda: card.evaluate("e=>e.style.transform")
@@ -405,6 +438,21 @@ def check_showcase(browser, url):
             assert links.evaluate_all("nodes=>nodes.some(e=>Math.abs(new DOMMatrix(getComputedStyle(e).transform).m13)>.15)")
             assert abs(metrics["ratio"] - metrics["native"]) < .01
             page.emulate_media(reduced_motion="reduce")
+            card.focus()
+            gallery.get_by_role("button", name="Next project").click()
+            def centered_product():
+                return stage.evaluate("""el => [...el.querySelectorAll('a')].reduce((best, item) => {
+                    const offset = e => Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width/2 - innerWidth/2);
+                    return offset(item) < offset(best) ? item : best;
+                }).dataset.product""")
+            assert centered_product() == links.nth(1).get_attribute("data-product")
+            gallery.get_by_role("button", name="Previous project").click()
+            assert centered_product() == card.get_attribute("data-product")
+            card.focus()
+            page.keyboard.press("ArrowLeft")
+            assert links.last.evaluate("e=>e===document.activeElement")
+            page.keyboard.press("ArrowRight")
+            assert card.evaluate("e=>e===document.activeElement")
             for link in links.all():
                 link.focus()
                 assert 0 < link.bounding_box()["x"] + link.bounding_box()["width"]/2 < width

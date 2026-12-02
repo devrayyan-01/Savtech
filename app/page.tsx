@@ -2,7 +2,7 @@ import ParticleHero from '../components/ParticleHero';
 import PortfolioGallery from '../components/PortfolioGallery';
 import StackStrip from '../components/StackStrip';
 import ScrollMain from '../components/ScrollMain';
-import { services } from '../lib/catalog';
+import ServiceChapters from '../components/ServiceChapters';
 
 export default function Home() {
   return <ScrollMain>
@@ -27,7 +27,7 @@ export default function Home() {
     <div className="wrap bridge"><span>AI systems <b>/</b> Apps <b>/</b> Business solutions</span><a href="#products">Explore products ↓</a></div>
     <div id="products"><PortfolioGallery /></div>
     <section id="services" className="light"><div className="wrap block"><div className="section-title"><h2>Services<span>.</span></h2></div>
-      <div className="service-list" data-reveal="rows">{services.map(service => <details key={service.name}><summary><svg className="service-icon" aria-hidden="true" viewBox="0 0 24 24"><use href={'/assets/service-icons.svg#' + service.name.split(' ')[0].toLowerCase()} /></svg>{service.name}<span className="plus" aria-hidden="true" /></summary><p>{service.description}</p><p className="service-delivery">{service.deliverables}</p></details>)}</div>
+      <ServiceChapters />
     </div></section>
     <section className="wrap block studio" id="studio" data-reveal="group"><div><p className="meta">The studio</p><h2>Meet Savtech<span>.</span></h2></div>
       <div><p>We design and build digital products, AI systems and software for everyday business operations.</p><p>Tell us what your team is trying to change. Our project planner will help you outline a brief you can edit and share.</p><div className="studio-actions"><button className="action action-primary" data-plan>Plan a project <span aria-hidden="true">↗</span></button><button className="action action-secondary" data-contact>Contact the studio</button></div></div>
