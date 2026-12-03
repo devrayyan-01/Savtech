@@ -35,11 +35,11 @@ void main(){
   home += drift * (1.-still);
   vec2 offset = home - hoverPoint.xy;
   vec2 grainBias = vec2(cos(seed*39.),sin(seed*39.));
-  float radius = clamp(size.x * .075, 49., 78.);
-  float sigma = radius * .32;
-  float influence = hoverPoint.z * exp(-dot(offset,offset) / (2.*sigma*sigma));
+  float radius = clamp(size.x * .085, 56., 89.);
+  float sigma = radius * .39;
+  float influence = smoothstep(0.,1.,hoverPoint.z) * exp(-dot(offset,offset) / (2.*sigma*sigma));
   float heat = influence * .32;
-  vec2 spread = offset * influence * (.24 + .12*seed);
+  vec2 spread = offset * influence * (.38 + .12*seed);
   vec2 impulse = vec2(0.);
   float weight = 0., trail = 0.;
   for(int i=0;i<${trailSamples};i++){
@@ -50,7 +50,7 @@ void main(){
     vec2 delta = home - starts[i] - along*stroke;
     float speed = brush[i].w;
     // Overlap the rise of each stroke with the release of its predecessor.
-    float envelope = smoothstep(0., .105, age) * (1.-smoothstep(.105, .50, age));
+    float envelope = smoothstep(0., .12, age) * (1.-smoothstep(.12, .50, age));
     float reach = (1.-smoothstep(0.,radius*(.86+.14*speed),length(delta))) * envelope;
     if(reach>.001){
       heat=max(heat,reach*.48);
@@ -75,7 +75,8 @@ void main(){
   tint = mix(shadow,lime,smoothstep(.17+.53*lightMode,.94,level+.08));
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
   edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
-  opacity=min(.98,.18+.78*sqrt(brightness)+heat*.65)*edge;
+  float fringe = smoothstep(.035,.33,brightness);
+  opacity=min(.98,.18+.78*sqrt(brightness)+heat*.65)*edge*fringe;
 }`;
 const fragmentSource = `
 precision mediump float;
@@ -122,7 +123,9 @@ function sampleGrains(image:HTMLImageElement) {
     const px=x*sample.width, py=y*sample.height;
     const pixel=Math.floor(py)*sample.width+Math.floor(px);
     const intensity=pixels[pixel*4+1]/255;
-    if(intensity<=.048) continue;
+    // Thin dim regions continuously so the ring dissolves into space.
+    const coverage=Math.min(1,intensity/.27);
+    if(random()>=coverage*coverage*(3-2*coverage)) continue;
     const col=Math.floor(px/spacing), row=Math.floor(py/spacing);
     if(cells[row*columns+col]>=0) continue;
     let clear=true;
@@ -168,7 +171,7 @@ export default function ParticleHero() {
     let pointerX=-1000, pointerY=-1000, hoverStrength=0, hovering=false, lastFrame=0;
     let count=0, frame=0, visible=false, cursor=0;
     let targetX=pointerX, targetY=pointerY, waveTime=0, lastStroke=0;
-    let strokeX=pointerX, strokeY=pointerY, lastPointerMotion=-1;
+    let strokeX=pointerX, strokeY=pointerY;
     const draw=(ms:number)=>{
       frame=0;
       if(!count || !visible || document.hidden) return;
@@ -187,8 +190,8 @@ export default function ParticleHero() {
         brush.set([pointerX,pointerY,waveTime,speed],cursor*4);
         cursor=(cursor+1)%trailSamples;lastStroke=waveTime;strokeX=pointerX;strokeY=pointerY;
       }
-      const target=hovering && !reduced.matches && waveTime-lastPointerMotion<.16 ? 1 : 0;
-      hoverStrength+=(target-hoverStrength)*(1.-Math.exp(-dt*(target?18:7)));
+      const target=hovering && !reduced.matches ? 1 : 0;
+      hoverStrength+=(target-hoverStrength)*(1.-Math.exp(-dt*(target?13:7)));
       gl.uniform3f(hoverPoint,pointerX,pointerY,hoverStrength);
       gl.uniform1f(journey,reduced.matches?0:passage.progress);
       gl.uniform4fv(brushUniform,brush);gl.uniform2fv(startsUniform,starts);
@@ -214,9 +217,7 @@ export default function ParticleHero() {
     function move(event:PointerEvent){
       if(!canvas || reduced.matches || !visible) return;
       const rect=canvas.getBoundingClientRect();
-      const x=event.clientX-rect.left, y=event.clientY-rect.top;
-      if(!hovering || x!==targetX || y!==targetY) lastPointerMotion=waveTime;
-      targetX=x;targetY=y;
+      targetX=event.clientX-rect.left;targetY=event.clientY-rect.top;
       if(!hovering){pointerX=strokeX=targetX;pointerY=strokeY=targetY;lastStroke=waveTime;}
       hovering=true;
     }
@@ -232,6 +233,7 @@ export default function ParticleHero() {
     hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move);
     hero.addEventListener('pointerleave',release);hero.addEventListener('pointercancel',release);
     hero.addEventListener('pointerup',touchEnd);
+    window.addEventListener('blur',release);
     reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
     const lost=()=>{delete canvas.dataset.ready;cancelAnimationFrame(frame);count=0;};
     canvas.addEventListener('webglcontextlost',lost);
@@ -240,6 +242,7 @@ export default function ParticleHero() {
       hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerdown',move);
       hero.removeEventListener('pointerleave',release);hero.removeEventListener('pointercancel',release);
       hero.removeEventListener('pointerup',touchEnd);
+      window.removeEventListener('blur',release);
       reduced.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);
       canvas.removeEventListener('webglcontextlost',lost);gl.deleteBuffer(buffer);gl.deleteProgram(program);
     };

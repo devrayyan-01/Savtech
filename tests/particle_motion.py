@@ -90,7 +90,7 @@ def check_brush_displacement(page):
     assert 5 < shifts['25'][0] < 20 and 10 < shifts['25'][1] < 16, shifts
     assert -16 < shifts['-25'][1] < -9 and shifts['settled'] < 1, shifts
     assert all(max(map(abs, shifts[str(distance)])) < 2 for distance in (75, -75, 235)), shifts
-    assert abs(shifts['hold']) < 3, shifts
+    assert 3 < shifts['hold'] < 8, shifts
 
 
 def check_playback(page):

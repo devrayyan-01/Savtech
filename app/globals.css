@@ -99,17 +99,15 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 #primary-links {position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(2px,.55vw,12px)}
 .nav-pill {display:none;pointer-events:none;position:absolute;top:0;left:0;z-index:-1;background:var(--lime);border-radius:999px;width:var(--pill-width);height:var(--pill-height);transform:translate(var(--pill-x),var(--pill-y))}
 #primary-links[data-pill] .nav-pill {display:block}
-#primary-links[data-pill=preview] .nav-pill {background:var(--lime)}
 #primary-links[data-pill] a {color:var(--ink);background:transparent}
-#primary-links[data-pill=active] a[data-lit] {color:#182005}
-#primary-links[data-pill=preview] a[data-lit] {color:#182005}
+#primary-links[data-pill] a[aria-current] {color:#182005}
 @media(prefers-reduced-motion:no-preference){
   .nav-pill {transition:transform 220ms ease-in-out,width 220ms ease-in-out,height 220ms ease-in-out,background-color 160ms ease-out}
   #primary-links[data-pill] a {transition:color 160ms ease-out}
 }
 .top nav a {display:block;padding:5px 13px;border-radius:100px;font-size:.82rem;font-weight:550}
 .top nav a[aria-current] {background:var(--lime);color:#182005}
-.top nav a:is(:hover,:focus-visible) {background:var(--lime);color:#182005;text-decoration:none}
+.top nav a:hover {text-decoration:none}
 .header-actions{justify-self:end;display:flex;align-items:center;gap:clamp(4px,.9vw,16px)}
 .top .contact{font-size:.84rem;padding:6px 13px;gap:8px;min-height:32px}
 .nav-trigger{display:none}

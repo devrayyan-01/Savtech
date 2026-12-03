@@ -116,9 +116,11 @@ def check_particle_hero(page):
       const gl=document.querySelector('#sand').getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
       return gl.getUniform(p,gl.getUniformLocation(p,'hoverPoint'))[2];
     }"""
-    # Let the wave reform even when the mouse rests inside the hero.
+    # Keep the pointer still longer than the entire stroke trail.
+    page.wait_for_timeout(900)
+    assert page.evaluate(gl_hover) > .9, "Local repulsion should persist while hovering"
+    page.locator("#primary-links a").first.hover()
     page.wait_for_function(f"({gl_hover})() < .02")
-    page.mouse.move(0,0)
     page.mouse.move(1,1)
     page.locator("html").evaluate("e => e.dataset.theme='light'")
     page.wait_for_timeout(120)
@@ -230,14 +232,24 @@ def check_routes(browser, url, shots):
         check_particle_hero(motion_page)
         nav = motion_page.locator('#primary-links')
         work = nav.get_by_role('link', name='Work')
+        home = nav.get_by_role('link', name='Home')
+        def pill_left():
+            return nav.locator('.nav-pill').bounding_box()['x']
         work.hover()
+        motion_page.wait_for_timeout(300)
+        assert abs(pill_left()-home.bounding_box()['x']) < 1, 'Hover moved the selected tab'
+        left, right = home.bounding_box(), work.bounding_box()
+        motion_page.mouse.move((left['x']+left['width']+right['x'])/2, right['y']+right['height']/2)
+        work.focus()
+        motion_page.wait_for_timeout(300)
+        assert abs(pill_left()-left['x']) < 1, 'Gap or focus moved the selected tab'
+        work.click()
+        nav.locator('a[href="/#work"][aria-current]').wait_for()
         motion_page.wait_for_function("""() => {
-            const nav=document.querySelector('#primary-links'), pill=nav.querySelector('.nav-pill');
-            const work=nav.querySelector('a[href="/#work"]');
-            return nav.dataset.pill==='preview' && Math.abs(pill.getBoundingClientRect().left-work.getBoundingClientRect().left)<1;
+            const nav=document.querySelector('#primary-links');
+            return Math.abs(nav.querySelector('.nav-pill').getBoundingClientRect().left-
+                nav.querySelector('a[aria-current]').getBoundingClientRect().left)<1;
         }""")
-        motion_page.mouse.move(0,0)
-        motion_page.wait_for_function("document.querySelector('#primary-links').dataset.pill==='active'")
         chapters = motion_page.locator('#services [data-chapter]')
         assert chapters.count() == 8
         studies = chapters.locator('[data-study]').evaluate_all("items => items.map(e=>e.dataset.study)")
@@ -250,6 +262,7 @@ def check_routes(browser, url, shots):
         seek(.85)
         before = panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a")
         seek(.35)
+        nav.locator('a[href="/#services"][aria-current]').wait_for()
         after = panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a")
         assert after < before - .008, (before, after)
         seek(.14)

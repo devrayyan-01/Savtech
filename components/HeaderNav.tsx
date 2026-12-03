@@ -20,10 +20,8 @@ export default function HeaderNav() {
   useLayoutEffect(() => {
     const list = links.current;
     if (!list) return;
-    let hovered: HTMLAnchorElement | null = null;
     const place = () => {
-      const focused = list.querySelector<HTMLAnchorElement>('a:focus-visible');
-      const target = hovered ?? focused ?? list.querySelector<HTMLAnchorElement>('a[aria-current]');
+      const target = list.querySelector<HTMLAnchorElement>('a[aria-current]');
       if (!target || !target.offsetWidth) {
         delete list.dataset.pill;
         return;
@@ -32,30 +30,13 @@ export default function HeaderNav() {
       list.style.setProperty('--pill-y', target.offsetTop + 'px');
       list.style.setProperty('--pill-width', target.offsetWidth + 'px');
       list.style.setProperty('--pill-height', target.offsetHeight + 'px');
-      list.dataset.pill = hovered || focused ? 'preview' : 'active';
-      for (const link of list.querySelectorAll('a')) link.toggleAttribute('data-lit', link === target);
+      list.dataset.pill = 'active';
     };
-    const over = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      hovered = (e.target as Element).closest('a');
-      place();
-    };
-    const leave = () => { hovered = null; place(); };
-    const focusOut = () => queueMicrotask(place);
     const observer = new ResizeObserver(place);
+    observer.observe(list);
     for (const link of list.querySelectorAll('a')) observer.observe(link);
     place();
-    list.addEventListener('pointerover',over);
-    list.addEventListener('pointerleave',leave);
-    list.addEventListener('focusin',place);
-    list.addEventListener('focusout',focusOut);
-    return () => {
-      observer.disconnect();
-      list.removeEventListener('pointerover',over);
-      list.removeEventListener('pointerleave',leave);
-      list.removeEventListener('focusin',place);
-      list.removeEventListener('focusout',focusOut);
-    };
+    return () => observer.disconnect();
   }, [active, open]);
 
   useEffect(() => {
@@ -104,6 +85,6 @@ export default function HeaderNav() {
     <div id="primary-links" ref={links} data-open={open}><span className="nav-pill" aria-hidden="true" />{['Home', ...sections].map(label =>
       <Link key={label} href={label === 'Home' ? '/#main' : '/#' + sectionId(label)}
         aria-current={active === label ? 'location' : undefined}
-        onClick={() => setOpen(false)}>{label}</Link>)}</div>
+        onNavigate={() => { setOpen(false); setSection(label); }}>{label}</Link>)}</div>
   </nav>;
 }
