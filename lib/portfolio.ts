@@ -91,7 +91,7 @@ export const portfolioEntries: PortfolioEntry[] = [
     title: products[2].name,
     service: services[4].name,
     image: products[2].image,
-    alt: 'Sav Tech ERP trial balance report showing debit, credit and closing balances',
+    alt: 'Sav Tech ERP dashboard with the gold Savtech wolf logo in the sidebar and charts for income, expenses and net profit',
     description: 'A customized ERPNext workflow connecting purchasing, stock, sales, and accounts for distributors.',
     href: `/products/${products[2].slug}`,
     kind: 'Product',

@@ -205,7 +205,7 @@ def check_routes(browser, url, shots):
             preview = page.locator("main figure picture img")
             page.wait_for_function("document.querySelector('main figure picture img')?.naturalWidth > 0")
             first_image = preview.evaluate("img=>img.currentSrc")
-            expected_asset = {"vision": "object-detection-showcase.webp", "erp": "erp-capture-trial-balance.webp"}.get(slug, f"{slug}-native-dark.webp")
+            expected_asset = {"vision": "object-detection-showcase.webp", "erp": "savtech-erp-dashboard.webp"}.get(slug, f"{slug}-native-dark.webp")
             assert "/assets/" + expected_asset in first_image, first_image
             assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
                 && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
