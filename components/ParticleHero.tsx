@@ -39,7 +39,7 @@ void main(){
   float sigma = radius * .39;
   float influence = smoothstep(0.,1.,hoverPoint.z) * exp(-dot(offset,offset) / (2.*sigma*sigma));
   float heat = influence * .32;
-  vec2 spread = offset * influence * (.38 + .12*seed);
+  vec2 spread = offset * influence * (.46 + .12*seed);
   vec2 impulse = vec2(0.);
   float weight = 0., trail = 0.;
   for(int i=0;i<${trailSamples};i++){
@@ -60,7 +60,7 @@ void main(){
       vec2 outward = away / sqrt(dot(away,away) + 225.);
       vec2 sweep=stroke/max(1.,length(stroke));
       float mobility=.80+.40*seed;
-      impulse += (sweep*(9.+14.*speed) + outward*(10.+14.*speed) + grainBias)
+      impulse += (sweep*(9.+14.*speed) + outward*(11.+15.*speed) + grainBias)
                  * mobility * reach;
       weight+=reach;
       trail=max(trail,reach);
@@ -69,10 +69,13 @@ void main(){
   heat *= 1.-still;
   vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
-  gl_PointSize=density*clamp((.67+1.25*brightness+.62*seed)*(width/990.)+heat*.28,.8,5.);
+  gl_PointSize=density*clamp((.67+1.25*brightness+.62*seed)*(width/990.)*(1.+.13*lightMode)+heat*.28,.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
-  vec3 shadow = mix(lime*.49,vec3(.16,.24,.08),lightMode);
-  tint = mix(shadow,lime,smoothstep(.17+.53*lightMode,.94,level+.08));
+  vec3 night = mix(lime*.49,lime,smoothstep(.17,.94,level+.08));
+  // On ivory, shaded grains describe the disk and isolated flecks catch the lime light.
+  float glint = smoothstep(.72,.96,seed)*smoothstep(.48,.92,level);
+  vec3 daylight = mix(lime*(.18+.16*level),lime,max(glint,.6*heat));
+  tint = mix(night,daylight,lightMode);
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
   edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
   float fringe = smoothstep(.035,.33,brightness);
@@ -107,6 +110,15 @@ function sampleGrains(image:HTMLImageElement) {
   const ctx=sample.getContext('2d')!;
   ctx.drawImage(image,0,0,sample.width,sample.height);
   const pixels=ctx.getImageData(0,0,sample.width,sample.height).data;
+  // Measure broad bands separately from individual bright flecks. Enlarge
+  // the grain spacing only where a sustained highlight fills the upper arc.
+  const bands=document.createElement('canvas');
+  bands.width=48; bands.height=Math.round(48*sample.height/sample.width);
+  const bandContext=bands.getContext('2d')!;
+  bandContext.imageSmoothingQuality='high';
+  bandContext.drawImage(sample,0,0,bands.width,bands.height);
+  ctx.drawImage(bands,0,0,sample.width,sample.height);
+  const localTone=ctx.getImageData(0,0,sample.width,sample.height).data;
   const points:number[]=[];
   let state=7;
   const random=()=>{
@@ -117,6 +129,7 @@ function sampleGrains(image:HTMLImageElement) {
   // The spatial grid is only a neighbour lookup; particle positions are continuous.
   const spacing=1.36, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
   const cells=new Int32Array(columns*rows).fill(-1);
+  const exclusion=new Float32Array(columns*rows);
   const candidates=Math.ceil(sample.width*sample.height/.92);
   for(let i=0;i<candidates;i++){
     const x=random(), y=random(), seed=random();
@@ -128,16 +141,24 @@ function sampleGrains(image:HTMLImageElement) {
     if(random()>=coverage*coverage*(3-2*coverage)) continue;
     const col=Math.floor(px/spacing), row=Math.floor(py/spacing);
     if(cells[row*columns+col]>=0) continue;
+    const upperArc=Math.min(1,Math.max(0,(.58-y)/.16));
+    const highlight=Math.min(1,Math.max(0,(localTone[pixel*4+1]-85)/160));
+    const separation=spacing*(1+upperArc*highlight);
     let clear=true;
-    for(let r=Math.max(0,row-1);clear&&r<=Math.min(rows-1,row+1);r++){
-      for(let c=Math.max(0,col-1);c<=Math.min(columns-1,col+1);c++){
-        const n=cells[r*columns+c];
+    for(let r=Math.max(0,row-2);clear&&r<=Math.min(rows-1,row+2);r++){
+      for(let c=Math.max(0,col-2);c<=Math.min(columns-1,col+2);c++){
+        const cell=r*columns+c, n=cells[cell];
         if(n<0) continue;
         const dx=px-points[n]*sample.width, dy=py-points[n+1]*sample.height;
-        if(dx*dx+dy*dy<spacing*spacing){clear=false;break;}
+        const gap=Math.max(separation,exclusion[cell]);
+        if(dx*dx+dy*dy<gap*gap){clear=false;break;}
       }
     }
-    if(clear){cells[row*columns+col]=points.length;points.push(x,y,intensity,seed);}
+    if(clear){
+      cells[row*columns+col]=points.length;
+      exclusion[row*columns+col]=separation;
+      points.push(x,y,intensity,seed);
+    }
   }
   return new Float32Array(points);
 }

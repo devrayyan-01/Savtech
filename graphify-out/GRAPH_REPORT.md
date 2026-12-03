@@ -1,7 +1,7 @@
 # Graph Report - Savtech  (2026-12-03)
 
 ## Corpus Check
-- 25 files · ~7,877 words
+- 25 files · ~7,950 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4148c57a`
+- Built from commit: `a929ad65`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

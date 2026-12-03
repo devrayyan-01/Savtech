@@ -80,6 +80,8 @@ def check_brush_displacement(page):
       const settled = readPoint();
       shifts.settled = Math.hypot(settled[0] - x, settled[1] - y);
       gl.uniform4f(u('brush[0]'), 0, 0, -100, 0);
+      gl.uniform3f(u('hoverPoint'), x, y - 25, 1);
+      shifts.nearHold = readPoint()[1] - y;
       gl.uniform3f(u('hoverPoint'), x, y - 65, 1);
       shifts.hold = readPoint()[1] - y;
       gl.enableVertexAttribArray(index);
@@ -91,6 +93,7 @@ def check_brush_displacement(page):
     assert -16 < shifts['-25'][1] < -9 and shifts['settled'] < 1, shifts
     assert all(max(map(abs, shifts[str(distance)])) < 2 for distance in (75, -75, 235)), shifts
     assert 3 < shifts['hold'] < 8, shifts
+    assert 9.4 < shifts['nearHold'] < 12, shifts
 
 
 def check_playback(page):
