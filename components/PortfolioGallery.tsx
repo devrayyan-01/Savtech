@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
@@ -51,7 +51,7 @@ export default function PortfolioGallery() {
     const links = chapters.map(chapter => chapter.querySelector('a')!);
     const path = stage.querySelector<SVGPathElement>('[data-morph-path]')!;
     const morphLabel = stage.querySelector<HTMLElement>('[data-morph-label]')!;
-    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const preference = matchMedia('(prefers-reduced-motion: reduce), (max-height: 34rem), (max-width: 50rem) and (max-height: 40rem)');
     const positions = [0, .25, .5, .75];
     const palette = getComputedStyle(section);
     const colors = ['--lime', '--paper', '--forest', '--lime'].map(token => palette.getPropertyValue(token).trim());
@@ -265,9 +265,12 @@ export default function PortfolioGallery() {
             <p className={styles.detail}>{beats[index].detail}</p>
             <Link href={'/products/' + product.slug} className={styles.open}>Explore {product.name} <HoverIcon name="upRight" /></Link>
           </div>
-          <Link className={styles.screen} href={'/products/' + product.slug} aria-hidden="true" tabIndex={-1} draggable={false}>
-            <ProductScreen product={product} alt="" draggable={false} loading="lazy" />
-          </Link>
+          <div className={styles.previewSlot} style={{ '--screen-ratio': product.imageWidth / product.imageHeight } as CSSProperties}>
+            <Link className={styles.screen} data-summary={'dashboardData' in product || undefined}
+              href={'/products/' + product.slug} aria-hidden="true" tabIndex={-1} draggable={false}>
+              <ProductScreen product={product} alt="" draggable={false} loading="lazy" />
+            </Link>
+          </div>
         </article>)}
       </div>
       <div className={'wrap ' + styles.progress} aria-hidden="true"><span /></div>

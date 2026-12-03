@@ -66,6 +66,30 @@ with sync_playwright() as playwright:
       '#work [data-product][aria-hidden="false"]').length === 4""")
     assert gallery.locator("[data-product][aria-hidden='false']").count() == 4
     assert gallery.locator("[data-product] img:visible").count() == 4
+    page.emulate_media(reduced_motion="no-preference")
+    for width, viewport_height in ((1869,796),(1280,600),(390,667)):
+        page.set_viewport_size({"width":width,"height":viewport_height})
+        page.wait_for_timeout(250)
+        for i,slug in enumerate(("trivio","sav-live","erp","vision")):
+            gallery.evaluate("""(s,i)=>scrollTo({top:scrollY+s.getBoundingClientRect().top+
+                (s.offsetHeight-innerHeight)*(i/4+.015),behavior:'instant'})""",i)
+            wait_for_dashboard(slug)
+            gaps=gallery.evaluate("""s=>{
+                const chapter=s.querySelector('[data-active="true"]');
+                const boxes=[...chapter.querySelectorAll('h3,a,dd')].map(e=>e.getBoundingClientRect());
+                const frame=s.querySelector('[data-story-frame]');
+                return [Math.min(...boxes.map(b=>b.top))-frame.firstElementChild.getBoundingClientRect().bottom,
+                  frame.lastElementChild.getBoundingClientRect().top-Math.max(...boxes.map(b=>b.bottom))];
+            }""")
+            assert min(gaps)>=7, (width,viewport_height,slug,gaps)
+    page.set_viewport_size({"width":320,"height":568})
+    page.wait_for_function("document.querySelectorAll('#work [aria-hidden=false][data-product]').length===4")
+    assert gallery.locator('[data-story-frame]').evaluate("e=>getComputedStyle(e).position") != 'sticky'
+    for chapter in gallery.locator('[data-product]').all():
+        assert chapter.evaluate("""c=>[...c.querySelectorAll('h3,a,dd')].every(e=>{
+          const b=e.getBoundingClientRect(), container=c.getBoundingClientRect();
+          return b.top>=container.top && b.bottom<=container.bottom+1 && b.right<=innerWidth;
+        })""")
     fallback = browser.new_page(java_script_enabled=False)
     fallback.goto(url + "/#work")
     assert fallback.locator("#work").get_by_role("link").count() == 4

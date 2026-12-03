@@ -181,11 +181,13 @@ def check_shoulders(page):
       return measurements;
     }""")
     print('Shoulder balance, independent grain texture and field luminance:',results,flush=True)
-    assert all(.75 < r['balance'] < 1.35 and r['unique'] > .32 for r in results), results
+    # The reference concentrates light in the upper-left arc, leaving the
+    # opposite side as separated strands and the central opening dark.
+    assert all(3 < r['balance'] < 6 and r['unique'] > .32 for r in results), results
     assert all(r['wingRatio'] < .1 for r in results), results
     assert 15 < results[0]['light'] < 23, results
-    assert .018 < results[0]['crest'] < .058, "Keep distinct bright strands across the dark upper shoulder"
-    assert 30 < results[0]['greenLead'] < 50 and results[1]['greenLead'] > 25, results
+    assert .045 < results[0]['crest'] < .12, "Keep dark gaps between the luminous strands"
+    assert 50 < results[0]['greenLead'] < 70 and results[1]['greenLead'] > 25, results
 
 
 def check_playback(page):

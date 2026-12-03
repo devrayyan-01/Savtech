@@ -94,7 +94,7 @@ void main(){
   heat *= 1.-still;
   vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
-  float diameter = (.67+1.25*brightness+.62*seed)*1.12;
+  float diameter = .67+1.25*brightness+.62*seed;
   gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode),.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
   vec3 night = mix(lime*.68,lime,smoothstep(.09,.65,level));
@@ -110,9 +110,8 @@ void main(){
   float fringe = smoothstep(.025,.25,brightness);
   float opening = smoothstep(3.,13.,length(pos-hoverPoint.xy));
   float cleared = (1.-opening)*hoverPoint.z;
-  opacity=min(1.,mix(.45,.23,lightMode)+.90*sqrt(brightness)+heat*.60)*edge*fringe
+  opacity=min(.99,mix(.26,.23,lightMode)+.82*sqrt(brightness)+heat*.60)*edge*fringe
         * (1.-cleared*(1.-still));
-  opacity *= 1.-(1.-smoothstep(.20,.42,grain.y))*(.08+.10*(1.-seed));
 }`;
 const fragmentSource = `
 precision mediump float;
@@ -120,7 +119,7 @@ varying vec3 tint;
 varying float opacity;
 void main(){
   float r=length(gl_PointCoord-.5)*2.;
-  gl_FragColor=vec4(tint,opacity*(1.-smoothstep(.36,1.,r)));
+  gl_FragColor=vec4(tint,opacity*(1.-smoothstep(.42,1.,r)));
 }`;
 
 function makeProgram(gl:WebGLRenderingContext) {
@@ -151,27 +150,16 @@ function sampleGrains(image:HTMLImageElement) {
   };
   // Random, minimum-distance samples keep the crest granular at high density.
   // The spatial grid is only a neighbour lookup; particle positions are continuous.
-  const spacing=1.63, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
+  const spacing=1.42, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
   const cells=new Int32Array(columns*rows).fill(-1);
   const candidates=Math.ceil(sample.width*sample.height/.92);
   for(let i=0;i<candidates;i++){
     const x=random(), y=random(), seed=random();
     const px=x*sample.width, py=y*sample.height;
     const pixel=Math.floor(py)*sample.width+Math.floor(px);
-    // Balance exposure across the upper arc while sampling every strand at its
-    // original location. The diagonal disk and crown share one continuous field.
-    const upperArc=Math.min(1,Math.max(0,(.58-y)/.16));
-    const side=Math.tanh((x-.5)*8);
-    const gain=1+upperArc*(.78*side+.22*side*side);
-    const nativeTone=pixels[pixel*4+1]/255*gain;
-    // Sample the fine striations of the right shoulder on the upper left.
-    // Fade back into the original exposure before the diagonal disk crosses.
-    const shoulder=Math.max(0,Math.min(1,(.39-y)/.13))
-      *Math.max(0,Math.min(1,(.50-x)/.065))*Math.max(0,Math.min(1,(x-.19)/.075));
-    const blend=shoulder*shoulder*(3-2*shoulder);
-    const opposite=pixel+sample.width-1-2*Math.floor(px);
-    const strandTone=pixels[opposite*4+1]/255*(1+upperArc*(-.78*side+.22*side*side));
-    const intensity=Math.min(1,nativeTone+(strandTone-nativeTone)*blend);
+    // The source is lit from the left. Its local intensity sets each grain's
+    // exposure and leaves the space between the curved bands transparent.
+    const intensity=pixels[pixel*4+1]/255;
     // Thin dim regions continuously so the ring dissolves into space.
     const coverage=Math.min(1,intensity/.27);
     if(random()>=coverage*coverage*(3-2*coverage)) continue;
