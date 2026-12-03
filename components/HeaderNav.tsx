@@ -43,26 +43,57 @@ export default function HeaderNav() {
   useEffect(() => {
     if (pathname !== '/') return;
     const anchors = sections.map(label => ({ label, element: document.getElementById(sectionId(label)) }));
+    let starts: number[] = [];
+    let bottom = Infinity;
     let frame = 0;
+    let landingFrame = 0;
+    const gallery = document.getElementById('work');
+    let pendingHash = location.hash;
+    function land() {
+      if (!pendingHash || location.hash !== pendingHash || (gallery && !gallery.dataset.ready)) return;
+      const target = document.getElementById(pendingHash.slice(1));
+      pendingHash = '';
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    const ready = new MutationObserver(() => {
+      if (gallery?.dataset.ready) {
+        ready.disconnect();
+        landingFrame = requestAnimationFrame(land);
+      }
+    });
+    if (gallery && !gallery.dataset.ready) ready.observe(gallery, {attributes:true, attributeFilter:['data-ready']});
+    else landingFrame = requestAnimationFrame(land);
+    function measure() {
+      starts = anchors.map(({element}) => element ? element.getBoundingClientRect().top + scrollY : Infinity);
+      bottom = document.documentElement.scrollHeight - innerHeight;
+      schedule();
+    }
     function update() {
       frame = 0;
-      const marker = Math.max(130, window.innerHeight * 0.28);
+      const marker = scrollY + Math.max(130, innerHeight * 0.28);
       let current = 'Home';
-      for (const { label, element } of anchors) {
-        if (element && element.getBoundingClientRect().top <= marker) current = label;
-      }
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) current = 'Contact Us';
+      starts.forEach((start, index) => { if (start <= marker) current = anchors[index].label; });
+      if (scrollY >= bottom - 2) current = 'Contact Us';
       setSection(current);
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
     }
-    update();
+    const sizes = new ResizeObserver(measure);
+    const main = document.querySelector('main');
+    if (main) {
+      sizes.observe(main);
+      for (const child of main.children) sizes.observe(child);
+    }
+    measure();
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', measure);
     return () => {
+      ready.disconnect();
+      sizes.disconnect();
+      cancelAnimationFrame(landingFrame);
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', measure);
       cancelAnimationFrame(frame);
     };
   }, [pathname]);
@@ -83,9 +114,14 @@ export default function HeaderNav() {
   }, [open]);
   return <nav ref={nav} aria-label="Main" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
     <button className="nav-trigger" ref={trigger} aria-expanded={open} aria-controls="primary-links" onClick={()=>setOpen(!open)}>Menu <span className="menu-glyph" aria-hidden="true"><HoverIcon name="chevronDown" /><HoverIcon name="close" /></span></button>
-    <div id="primary-links" ref={links} data-open={open}><span className="nav-pill" aria-hidden="true" />{['Home', ...sections].map(label =>
-      <Link key={label} href={label === 'Portfolio' ? '/portfolio' : label === 'Home' ? '/#main' : '/#' + sectionId(label)}
-        aria-current={active === label ? 'location' : undefined}
-        onNavigate={() => { setOpen(false); setSection(label); }}>{label}</Link>)}</div>
+    <div id="primary-links" ref={links} data-open={open}><span className="nav-pill" aria-hidden="true" />{['Home', ...sections].map(label => {
+      const href = label === 'Portfolio' ? '/portfolio' : label === 'Home' ? '/#main' : '/#' + sectionId(label);
+      const current = active === label ? 'location' : undefined;
+      const select = () => { setOpen(false); setSection(label); };
+      if (pathname === '/' && label !== 'Portfolio') {
+        return <a key={label} href={href} aria-current={current} onClick={select}>{label}</a>;
+      }
+      return <Link key={label} href={href} aria-current={current} onNavigate={select}>{label}</Link>;
+    })}</div>
   </nav>;
 }

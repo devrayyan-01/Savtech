@@ -31,7 +31,7 @@ PRODUCTS = {
     "trivio": "Trivio",
     "sav-live": "Sav Live",
     "erp": "Sav Tech ERP",
-    "vision": "Object Detection",
+    "vision": "Object Detection System",
 }
 
 
@@ -205,16 +205,12 @@ def check_routes(browser, url, shots):
             preview = page.locator("main figure picture img")
             page.wait_for_function("document.querySelector('main figure picture img')?.naturalWidth > 0")
             first_image = preview.evaluate("img=>img.currentSrc")
-            expected_asset = "vision-renderer-preview.png" if slug == "vision" else f"{slug}-capture"
+            expected_asset = {"vision": "object-detection-showcase.webp", "erp": "erp-capture-trial-balance.webp"}.get(slug, f"{slug}-native-dark.webp")
             assert "/assets/" + expected_asset in first_image, first_image
             assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
                 && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
             assert preview.evaluate("img => img.parentElement.querySelector('source') === null && img.complete")
-            if slug in ('erp','vision'):
-                assert page.locator('figure [data-dashboard] dd').count() == 4
-            records = page.locator('figure table')
-            assert records.locator('thead th').count() == 3
-            assert records.locator('tbody tr').count() == (2 if slug == 'vision' else 4)
+            assert page.locator('figure table, figure dl').count() == 0
             logos = page.locator("main header ul li img")
             assert logos.count() == 5
             for src in logos.evaluate_all("items => items.map(e=>e.src)"):
@@ -260,11 +256,19 @@ def check_routes(browser, url, shots):
         }""")
         filters = motion_page.get_by_role("navigation", name="Filter portfolio by service")
         catalog = motion_page.locator("main article")
+        trigger = filters.locator("summary")
+        assert trigger.inner_text() == "Filter" and filters.get_by_role("link").count() == 0
+        trigger.click()
+        motion_page.keyboard.press("Escape")
+        assert trigger.evaluate("e => e === document.activeElement && !e.parentElement.open")
+        trigger.click()
         assert filters.get_by_role("link").count() == 9
         total = catalog.count()
-        for choice in filters.get_by_role("link").all()[1:]:
-            label = choice.inner_text()
-            choice.click()
+        labels = filters.get_by_role("link").all_inner_texts()[1:]
+        for label in labels:
+            if not filters.locator("details").evaluate("e => e.open"):
+                trigger.click()
+            filters.get_by_role("link", name=label, exact=True).click()
             motion_page.wait_for_function("s=>document.querySelector('nav[aria-label*=Filter] [aria-current]').textContent===s",arg=label)
             assert 0 < catalog.count() < total
             assert all(label in card.inner_text() for card in catalog.all())
@@ -274,6 +278,17 @@ def check_routes(browser, url, shots):
         assert motion_page.get_by_role("heading", level=1, name="Morrow Identity.").count() == 1
         assert nav.locator('a[href="/portfolio"][aria-current]').count() == 1
         assert motion_page.get_by_role("link", name="All work").get_attribute("href") == "/portfolio"
+        # A long section can intersect the viewport while its heading is several
+        # screens away. Check the actual landing, including after a route change.
+        for label in ('Services', 'Agency', 'Services'):
+            nav.get_by_role('link', name=label, exact=True).click()
+            motion_page.wait_for_function("""label => {
+                const target=document.getElementById(label.toLowerCase());
+                if (!target || !document.querySelector('#work[data-ready]')) return false;
+                const top=target.getBoundingClientRect().top;
+                return Math.abs(top-parseFloat(getComputedStyle(target).scrollMarginTop))<2
+                    && document.querySelector('#primary-links [aria-current]')?.textContent===label;
+            }""",arg=label)
         motion_page.goto(url)
         chapters = motion_page.locator('#services [data-chapter]')
         assert chapters.count() == 8
@@ -435,14 +450,14 @@ def check_showcase(browser, url):
                 assert link.bounding_box()["height"] >= 44
                 assert link.evaluate("e=>getComputedStyle(e).textShadow") == "none"
                 link.hover()
-                # The glass edge can use inner reflections. Avoid a floating outer shadow.
-                shadow = link.evaluate("e=>getComputedStyle(e).boxShadow")
-                assert shadow == "none" or all("inset" in part for part in re.split(r", (?![^()]*\))", shadow)), shadow
-            assert secondary.evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
+                assert link.evaluate("e=>getComputedStyle(e).boxShadow === 'none'")
+                assert link.evaluate("e=>getComputedStyle(e).backdropFilter === 'none' && getComputedStyle(e).backgroundImage === 'none'")
             assert page.locator('#project-form').evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
             assert primary.evaluate("e=>getComputedStyle(e).color") == "rgb(24, 32, 5)"
             primary.click()
             assert page.locator("#idea").evaluate("e=>e===document.activeElement")
+            assert page.locator("#idea").evaluate("e => getComputedStyle(e).outlineStyle === 'none'")
+            assert page.locator("#project-form").evaluate("e => getComputedStyle(e).outlineStyle === 'solid'")
             secondary.click()
             assert page.url.endswith("#work")
             gallery = page.get_by_role("region", name="Our Portfolio.")

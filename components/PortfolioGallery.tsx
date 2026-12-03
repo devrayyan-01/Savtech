@@ -37,6 +37,7 @@ export default function PortfolioGallery() {
     let startX = 0;
     let startY = 0;
     let startIndex = 0;
+    const visibleChapters = chapters.map(() => true);
 
     function select(index: number) {
       if (active === index) return;
@@ -62,8 +63,16 @@ export default function PortfolioGallery() {
       select(nearest);
       chapters.forEach((chapter, index) => {
         const distance = index - position;
-        const angle = distance * 1.08;
         const magnitude = Math.abs(distance);
+        if (magnitude >= 1 / .68) {
+          if (visibleChapters[index]) {
+            chapter.style.setProperty('--orbit-opacity', '0');
+            visibleChapters[index] = false;
+          }
+          return;
+        }
+        visibleChapters[index] = true;
+        const angle = distance * 1.08;
         const x = Math.sin(angle) * 32;
         const y = distance * -10;
         const z = (Math.cos(angle) - 1) * 340 - magnitude * 38;
@@ -106,7 +115,7 @@ export default function PortfolioGallery() {
       const now = performance.now();
       const tail = now - lastWheel < 180;
       const next = active + Math.sign(event.deltaY);
-      if (!tail && !transition?.isActive() && (next < 0 || next >= count)) return;
+      if (!transition?.isActive() && (next < 0 || next >= count)) return;
       event.preventDefault();
       lastWheel = now;
       if (!tail && !transition?.isActive()) scrollToIndex(next);
@@ -158,6 +167,7 @@ export default function PortfolioGallery() {
       select(0);
       if (preference.matches) {
         chapters.forEach(chapter => chapter.removeAttribute('style'));
+        visibleChapters.fill(true);
         return;
       }
       gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -213,7 +223,12 @@ export default function PortfolioGallery() {
         </div>
       </div>
       <div id="project-track" className={styles.scene} ref={scene}>
-        <div className={styles.orbitCore} aria-hidden="true"><img src="/assets/mark.svg" alt="" width="240" height="240" /></div>
+        <div className={styles.orbitCore} aria-hidden="true">
+          <span className={styles.orbitTrack}><i /></span>
+          <span className={styles.orbitTrack}><i /></span>
+          <span className={styles.orbitTrack}><i /></span>
+          <img src="/assets/mark.svg" alt="" width="240" height="240" />
+        </div>
         {portfolioEntries.map((entry, index) => <article key={entry.id} className={styles.chapter} data-product={entry.id} data-service={entry.service} data-active={index === 0}
           style={{ '--orbit-order': 100 - index * 10 } as CSSProperties}>
           <div className={styles.copy}>
@@ -223,7 +238,7 @@ export default function PortfolioGallery() {
             <Link href={entry.href} className={styles.open}>{entry.kind === 'Product' ? 'Explore product' : 'View work'} <HoverIcon name="upRight" /></Link>
           </div>
           <div className={styles.previewSlot}>
-            <div className={styles.glassFrame}>
+            <div className={styles.glassFrame} data-design={entry.kind === 'Product' ? undefined : ''}>
               <div className={styles.frameTop}><span className={styles.frameDots}><i /><i /><i /></span><span>{entry.kind}</span><span>{entry.service}</span></div>
               <ThemedPicture image={entry.image} alt={entry.alt} loading="lazy" draggable={false} />
             </div>

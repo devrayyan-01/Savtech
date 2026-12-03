@@ -133,63 +133,6 @@ function makeProgram(gl:WebGLRenderingContext) {
   gl.deleteProgram(program); return null;
 }
 
-function sampleGrains(image:HTMLImageElement) {
-  const sample=document.createElement('canvas');
-  sample.width=1200; sample.height=Math.round(sample.width*image.height/image.width);
-  const ctx=sample.getContext('2d')!;
-  ctx.drawImage(image,0,0,sample.width,sample.height);
-  const pixels=ctx.getImageData(0,0,sample.width,sample.height).data;
-  const soft=document.createElement('canvas');
-  soft.width=sample.width;soft.height=sample.height;
-  const softContext=soft.getContext('2d')!;
-  softContext.filter='blur(4px)';
-  softContext.drawImage(sample,0,0);
-  const localLight=softContext.getImageData(0,0,soft.width,soft.height).data;
-  const points:number[]=[];
-  let state=7;
-  const random=()=>{
-    state=(Math.imul(state,1664525)+1013904223)>>>0;
-    return state/4294967296;
-  };
-  // Random, minimum-distance samples keep the crest granular at high density.
-  // The spatial grid is only a neighbour lookup; particle positions are continuous.
-  const spacing=1.42, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
-  const cells=new Int32Array(columns*rows).fill(-1);
-  const candidates=Math.ceil(sample.width*sample.height/.92);
-  for(let i=0;i<candidates;i++){
-    const x=random(), y=random(), seed=random();
-    const px=x*sample.width, py=y*sample.height;
-    const pixel=Math.floor(py)*sample.width+Math.floor(px);
-    // The source is lit from the left. Its local intensity sets each grain's
-    // exposure and leaves the space between the curved bands transparent.
-    // The source is nearly white on the upper-left shoulder. Ease its
-    // sampling there so the strands stay individually visible at hero size.
-    const shoulder=Math.max(0,1-Math.abs(x-.30)/.32)*Math.max(0,1-Math.abs(y-.20)/.30);
-    const sourceLight=pixels[pixel*4+1]/255;
-    const intensity=sourceLight*(1-.18*shoulder);
-    const strand=Math.min(1,Math.max(0,sourceLight-localLight[pixel*4+1]/255)/.15);
-    // Thin dim regions continuously so the ring dissolves into space.
-    const coverage=Math.min(1,intensity/.27)*(1-shoulder*(.12+.45*(1-strand)));
-    if(random()>=coverage*coverage*(3-2*coverage)) continue;
-    const col=Math.floor(px/spacing), row=Math.floor(py/spacing);
-    if(cells[row*columns+col]>=0) continue;
-    let clear=true;
-    for(let r=Math.max(0,row-2);clear&&r<=Math.min(rows-1,row+2);r++){
-      for(let c=Math.max(0,col-2);c<=Math.min(columns-1,col+2);c++){
-        const cell=r*columns+c, n=cells[cell];
-        if(n<0) continue;
-        const dx=px-points[n]*sample.width, dy=py-points[n+1]*sample.height;
-        if(dx*dx+dy*dy<spacing*spacing){clear=false;break;}
-      }
-    }
-    if(clear){
-      cells[row*columns+col]=points.length;
-      points.push(x,y,intensity,seed);
-    }
-  }
-  return new Float32Array(points);
-}
-
 export default function ParticleHero() {
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
@@ -202,7 +145,7 @@ export default function ParticleHero() {
     const buffer=gl.createBuffer();
     gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     const grain=gl.getAttribLocation(program,'grain');
-    gl.enableVertexAttribArray(grain);gl.vertexAttribPointer(grain,4,gl.FLOAT,false,0,0);
+    gl.enableVertexAttribArray(grain);gl.vertexAttribPointer(grain,4,gl.UNSIGNED_SHORT,true,0,0);
     const uniform=(name:string)=>gl.getUniformLocation(program,name);
     const clock=uniform('time'), brushUniform=uniform('brush[0]'), startsUniform=uniform('starts[0]');
     const size=uniform('size'), density=uniform('density'), still=uniform('still');
@@ -304,12 +247,17 @@ export default function ParticleHero() {
     const release=()=>{hovering=false;resetPath();};
     const scroll=()=>{resetPath();locatePointer();};
     const touchEnd=(event:PointerEvent)=>{if(event.pointerType!=='mouse') release();};
-    const image=new Image();
-    image.onload=()=>{
-      const points=sampleGrains(image);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
-      count=points.length/4;sync();
-    };
-    image.src='/assets/black-hole.webp';
+    const request=new AbortController();
+    // The source image's deterministic grain samples are baked into four
+    // normalized 16-bit values per point, avoiding main-thread image sampling.
+    fetch('/assets/black-hole-grains.bin',{signal:request.signal})
+      .then(response=>{if(!response.ok) throw new Error('Hero grains unavailable');return response.arrayBuffer();})
+      .then(data=>{
+        if(data.byteLength%8) throw new Error('Invalid hero grain data');
+        gl.bufferData(gl.ARRAY_BUFFER,new Uint16Array(data),gl.STATIC_DRAW);
+        count=data.byteLength/8;sync();
+      })
+      .catch(()=>{/* The CSS poster remains visible if loading fails. */});
     resize.observe(canvas);visibility.observe(hero);
     hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move);
     hero.addEventListener('pointerleave',release);hero.addEventListener('pointercancel',release);
@@ -320,7 +268,7 @@ export default function ParticleHero() {
     const lost=()=>{delete canvas.dataset.ready;cancelAnimationFrame(frame);count=0;};
     canvas.addEventListener('webglcontextlost',lost);
     return ()=>{
-      passage.kill();image.onload=null;resize.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
+      passage.kill();request.abort();resize.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
       hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerdown',move);
       hero.removeEventListener('pointerleave',release);hero.removeEventListener('pointercancel',release);
       hero.removeEventListener('pointerup',touchEnd);

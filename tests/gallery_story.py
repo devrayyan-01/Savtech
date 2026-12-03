@@ -15,7 +15,17 @@ with sync_playwright() as playwright:
     assert gallery.get_by_role("heading", name="Our Portfolio").count() == 1
     assert gallery.locator("[data-product]").count() == 10
     assert gallery.locator("[data-product] img[src]").count() >= 10
-    assert gallery.locator("img[src='/assets/mark.svg']").count() == 1
+    mark = gallery.locator("img[src='/assets/mark.svg']")
+    assert mark.count() == 1
+    assert "drop-shadow" in mark.evaluate("el => getComputedStyle(el).filter")
+    core = mark.locator("..")
+    dots = core.locator("i")
+    assert dots.count() == 3
+    core.scroll_into_view_if_needed()
+    before = dots.evaluate_all("els => els.map(el => getComputedStyle(el).transform)")
+    page.wait_for_function("""before => [...document.querySelector('#work img[src$="mark.svg"]').parentElement.querySelectorAll('i')]
+        .every((dot, i) => getComputedStyle(dot).transform !== before[i])""", arg=before)
+    assert mark.evaluate("el => el.getAnimations().length") == 0
     assert gallery.get_by_role("link", name="Explore all work").get_attribute("href") == "/portfolio"
     assert gallery.evaluate("el => getComputedStyle(el.querySelector('[data-story-frame]')).position") == "sticky"
 
@@ -54,6 +64,7 @@ with sync_playwright() as playwright:
         assert gallery.locator("[data-product][data-active='true'] a").is_visible()
 
     page.emulate_media(reduced_motion="reduce")
+    assert dots.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'none')")
     page.wait_for_function("document.querySelectorAll('#work [data-product][aria-hidden=false]').length === 10")
     assert gallery.locator("[data-story-frame]").evaluate("el => getComputedStyle(el).position") != "sticky"
     assert gallery.locator("[data-product] a:visible").count() == 10

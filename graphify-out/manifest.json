@@ -18,21 +18,21 @@
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
-    "mtime": 1796332343.6925223,
-    "seen": 1796332456.5308528,
-    "ast_hash": "165859d1e4b3a3bdcf59cd66b12b9909",
+    "mtime": 1796335744.3097062,
+    "seen": 1796335777.9246256,
+    "ast_hash": "5608d9cd3a86e4f742ddd2f899353e83",
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
-    "mtime": 1796332160.1926112,
-    "seen": 1796332456.5309243,
-    "ast_hash": "31af285bc459b212277b32d1fcc0ef52",
+    "mtime": 1796334068.80645,
+    "seen": 1796334513.557557,
+    "ast_hash": "337bc9388501aaa6c8c2d795e0c8531f",
     "semantic_hash": ""
   },
   "components/Planner.tsx": {
-    "mtime": 1796333323.0194578,
-    "seen": 1796333380.8134584,
-    "ast_hash": "fec9908b46d91a974805ef17ab661440",
+    "mtime": 1796333912.1569417,
+    "seen": 1796334513.5575612,
+    "ast_hash": "e402e364f8a627dee82ba58eaca35bfe",
     "semantic_hash": ""
   },
   "components/SavLive.tsx": {
@@ -42,15 +42,15 @@
     "semantic_hash": ""
   },
   "components/planner-recommend.ts": {
-    "mtime": 1796172661.0368092,
-    "seen": 1796172934.483294,
-    "ast_hash": "a9a843bc7a787dc4e4c10cc7668f4c05",
+    "mtime": 1796333840.6909094,
+    "seen": 1796334513.5576117,
+    "ast_hash": "cdd59cba42e07c8dd752e2a87b70fbda",
     "semantic_hash": ""
   },
   "lib/catalog.ts": {
-    "mtime": 1796332227.8124566,
-    "seen": 1796332456.5310657,
-    "ast_hash": "e9d6b3c0211d1ac40d6a4291af55423e",
+    "mtime": 1796335744.313519,
+    "seen": 1796335777.9246953,
+    "ast_hash": "a9709ef305b8a98ab2f045fadbd53589",
     "semantic_hash": ""
   },
   "compose.yaml": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "components/HeaderNav.tsx": {
-    "mtime": 1796332174.5431392,
-    "seen": 1796332456.5309048,
-    "ast_hash": "ae5cad379c6b362937c3328601fa73bc",
+    "mtime": 1796334913.656258,
+    "seen": 1796334949.8554318,
+    "ast_hash": "cc1bfae6bec2b61f42d5cbd58c91473e",
     "semantic_hash": ""
   },
   "components/ScrollHandles.tsx": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796332087.5370297,
-    "seen": 1796332456.5309432,
-    "ast_hash": "165405d2374212ef2008b9eba4166368",
+    "mtime": 1796335167.670905,
+    "seen": 1796335200.7603266,
+    "ast_hash": "932520b08e43e5a947412e377ade9e9d",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "components/ProductScreen.tsx": {
-    "mtime": 1796332087.2420738,
-    "seen": 1796332456.5309517,
-    "ast_hash": "dad62f25e02c220619fee7d52d8bff22",
+    "mtime": 1796335744.3124626,
+    "seen": 1796335777.9246593,
+    "ast_hash": "de7e68e83344bd0567525093e9ba0823",
     "semantic_hash": ""
   },
   "app/project-previews/page.tsx": {
@@ -174,27 +174,39 @@
     "semantic_hash": ""
   },
   "app/portfolio/page.tsx": {
-    "mtime": 1796332087.807883,
-    "seen": 1796332456.530832,
-    "ast_hash": "2f6eb3d376ef402bb4242e898e3a1f86",
+    "mtime": 1796335167.5098774,
+    "seen": 1796335200.7603078,
+    "ast_hash": "fd8f31e552ecf0297c17646b8b9897e4",
     "semantic_hash": ""
   },
   "lib/portfolio.ts": {
-    "mtime": 1796332387.8654673,
-    "seen": 1796332456.5310853,
-    "ast_hash": "e26995a9ef18f056dfd104b852dd97fc",
+    "mtime": 1796333840.6898172,
+    "seen": 1796334513.557635,
+    "ast_hash": "6b6b02990456c9dc4923c122324511f8",
     "semantic_hash": ""
   },
   "app/portfolio/[slug]/page.tsx": {
-    "mtime": 1796332227.2483637,
-    "seen": 1796332456.5308206,
-    "ast_hash": "8f40a219a8b8a4611245c3cf6e0d9a7a",
+    "mtime": 1796335188.6137438,
+    "seen": 1796335200.7603056,
+    "ast_hash": "be0a226bcbdba76ee229dd1897e999dc",
     "semantic_hash": ""
   },
-  "lib/product-records.ts": {
-    "mtime": 1796332343.3930702,
-    "seen": 1796332456.5310946,
-    "ast_hash": "2ecefb4e1895219c3ba3c7294b853bfd",
+  "app/portfolio/PortfolioFilter.tsx": {
+    "mtime": 1796334125.1874378,
+    "seen": 1796334513.5575087,
+    "ast_hash": "909e5b7ff79a1ed4cd723ddd05c488e2",
+    "semantic_hash": ""
+  },
+  "scripts/generate-hero-grains.py": {
+    "mtime": 1796334397.9367623,
+    "seen": 1796334513.5576477,
+    "ast_hash": "88bb2301d35b36984ee421d8a103db71",
+    "semantic_hash": ""
+  },
+  "scripts/hero-grain-sampler.js": {
+    "mtime": 1796334376.2950957,
+    "seen": 1796334513.5576518,
+    "ast_hash": "c18b4e85ddb2b1381b8e787f55156149",
     "semantic_hash": ""
   },
   "package-lock.json": {

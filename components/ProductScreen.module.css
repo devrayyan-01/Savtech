@@ -1,38 +1,8 @@
-.frame {
-  container-type:inline-size;
-  overflow:hidden;
-  border-radius:.72rem;
-  border:1px solid #ffffff36;
-  background:color-mix(in srgb,#17151e 88%,transparent);
-  color:#f2eff6;
-  --metric:#f1ce85;
-}
-.frame[data-dashboard=vision] {background:color-mix(in srgb,#121d29 88%,transparent);color:#f2f7fb;--metric:#72ddad}
-.frame picture img {display:block;border-radius:0;border:0;filter:none}
-.summary {padding:.6rem 1rem .85rem;border-top:1px solid #ffffff35;background:#ffffff0b;backdrop-filter:blur(8px)}
-.summary p {margin:0 0 .45rem;font-size:.78rem;color:inherit}
-.summary dl {display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:0}
-.summary dt {font-size:.72rem;line-height:1.3;color:#d0ced3}
-.summary dd {margin:.2em 0 0;font-size:1rem;font-variant-numeric:tabular-nums;color:var(--metric)}
-@container (max-width:28rem) {
-  .summary dl {grid-template-columns:repeat(2,1fr)}
-}
-@media (prefers-reduced-transparency:reduce) {
-  .frame {background:#17151e}
-  .frame[data-dashboard=vision] {background:#121d29}
-  .summary {background:#22202a;backdrop-filter:none}
-  .frame[data-dashboard=vision] .summary {background:#172737}
-}
-@media (forced-colors:active) {
-  .frame,.frame[data-dashboard=vision],.summary {background:Canvas;color:CanvasText;border-color:CanvasText;backdrop-filter:none}
-  .summary :is(dt,dd) {color:CanvasText}
-}
-.frame {padding:clamp(.4rem,1.05vw,.95rem)}
 .capture {
   padding:clamp(.4rem,1.05vw,.95rem);
   border:1px solid color-mix(in srgb,var(--ink) 24%,transparent);
   border-radius:1rem;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 16%,transparent),transparent 62%),color-mix(in srgb,var(--surface) 72%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 12%,transparent),transparent 62%),color-mix(in srgb,var(--surface) 72%,transparent);
 }
 .capture picture {display:block}
 .capture picture img {border:0;border-radius:.45rem}

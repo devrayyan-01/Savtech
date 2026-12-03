@@ -4,13 +4,13 @@
 .heading h1{font-size:clamp(3.2rem,7vw,7.4rem);line-height:.95;letter-spacing:-.07em}
 .heading h1 span{color:var(--lime)}
 .switcher{background:var(--surface);padding:.25rem;border-radius:3rem;gap:.2rem}
-.switcher button,.menu button{font:inherit;border:0;cursor:pointer;color:var(--ink);background:transparent}
+.switcher button,.menu button{font:inherit;border:0;cursor:pointer;color:var(--ink);background:var(--surface)}
 .switcher button{padding:.75rem 1rem;border-radius:3rem}
 .switcher button[aria-pressed=true]{background:var(--lime);color:#182005}
 .index{display:grid;grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);align-items:start;gap:clamp(1.5rem,5vw,6rem)}
 .menu button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:1rem;padding:clamp(.85rem,1.5vw,1.55rem) .5rem;border-bottom:1px solid var(--line);font-size:clamp(1.05rem,2vw,2.1rem);letter-spacing:-.04em}
 .menu button :global(.hover-icon){font-size:1.2rem;opacity:.38;transition:transform .18s ease-out}
-.menu button[aria-pressed=true]{box-shadow:inset .22rem 0 var(--lime);padding-left:1rem;background:color-mix(in srgb,var(--lime) 8%,transparent)}
+.menu button[aria-pressed=true]{box-shadow:inset .22rem 0 var(--lime);padding-left:1rem;background:color-mix(in srgb,var(--lime) 8%,var(--surface))}
 .menu button[aria-pressed=true] :global(.hover-icon){opacity:1;transform:rotate(45deg)}
 .detail{position:sticky;top:6rem}
 .reveal{animation:unfold .32s ease-out both}

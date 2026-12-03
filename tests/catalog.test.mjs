@@ -17,9 +17,8 @@ test('four verified systems have unique shareable routes and local images', () =
     assert.ok(existsSync(path.join(process.cwd(), 'public', product.image.slice(1))), product.image);
     if (product.lightImage) {
       assert.ok(existsSync(path.join(process.cwd(), 'public', product.lightImage.slice(1))), product.lightImage);
-    } else {
-      assert.equal(product.dashboardData.entries.length, 4);
     }
+    assert.ok(product.imageWidth > 0 && product.imageHeight > 0);
   }
 });
 

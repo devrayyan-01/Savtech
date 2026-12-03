@@ -60,13 +60,30 @@ def check_brush_displacement(page):
       gl.uniform3f(u('hoverPoint'), 0, 0, 0);
       const [x, y] = readPoint();
       const shifts = {};
-      const idleCoverage = readPoint(true);
       gl.uniform2f(u('starts[0]'), x-100, y);
       shifts.cut = [.08,.22,.38].map(age => {
         gl.uniform4f(u('brush[0]'), x+65, y, 2-age, .7);
         const [px,py]=readPoint();
-        return {distance:Math.hypot(px-x,py-y), coverage:readPoint(true)/idleCoverage};
+        return {distance:Math.hypot(px-x,py-y)};
       });
+      // A ~2px grain can land on different fragment centers while moving.
+      // Average matched idle/brush samples over subpixel phases so the
+      // opacity check measures lost light instead of one raster phase.
+      const fieldWidth=Math.max(.90*width,Math.min(1.65*height,1.65*width))*1.07;
+      const fieldHeight=Math.min(height*.96,fieldWidth/1.07*.62)*1.07;
+      const phaseSums=[0,0,0];
+      let idleSum=0;
+      for(const dx of [-.35,.35]) for(const dy of [-.35,.35]){
+        gl.vertexAttrib4f(index,.5+dx/fieldWidth,.5+dy/fieldHeight,1,.5);
+        gl.uniform4f(u('brush[0]'),0,0,-100,0);
+        idleSum+=readPoint(true);
+        for(const [i,age] of [.08,.22,.38].entries()){
+          gl.uniform4f(u('brush[0]'),x+65,y,2-age,.7);
+          phaseSums[i]+=readPoint(true);
+        }
+      }
+      shifts.cut.forEach((point,i)=>point.coverage=phaseSums[i]/idleSum);
+      gl.vertexAttrib4f(index,.5,.5,1,.5);
       // Follow one grain at 60 Hz as a stroke arrives and leaves, with the
       // background fixed so only the interaction contributes to each step.
       gl.uniform2f(u('starts[0]'), x - 100, y - 25);

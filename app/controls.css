@@ -1,4 +1,4 @@
-.action, .sv-planner__button, .top .nav-trigger, #project-form {
+#project-form {
   --glass-fill:color-mix(in srgb,var(--surface) 56%,transparent);
   --glass-edge:color-mix(in srgb,var(--ink) 38%,transparent);
   --glass-reflection:inset 0 1px color-mix(in srgb,var(--ink) 30%,transparent),inset 0 -1px color-mix(in srgb,var(--ground) 40%,transparent);
@@ -9,24 +9,24 @@
   font:600 .94rem/1.2 Space,Arial,sans-serif; text-decoration:none; text-shadow:none;
 }
 .action-primary, .sv-planner__button--primary, .top .contact, .send {
-  background:linear-gradient(158deg,#faffd899,transparent 35%,#ffffff0d 62%,#dfff9b45),color-mix(in srgb,var(--lime) 83%,transparent);
-  backdrop-filter:blur(16px) saturate(130%);
-  -webkit-backdrop-filter:blur(16px) saturate(130%);
-  box-shadow:inset 0 1px #ffffff80,inset 0 -1px #36531530;
-  color:#182005; border-color:color-mix(in srgb,var(--lime) 76%,#182005);
+  background:var(--lime); color:#182005; border-color:var(--lime);
 }
 .action-secondary, .sv-planner__button:not(.sv-planner__button--primary) {
-  color:var(--ink); background:linear-gradient(135deg,#e9ffdb40,transparent 38%,#ffffff04 70%,#ffffff19),var(--glass-fill); border:1px solid var(--glass-edge);
-  backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);
-  box-shadow:var(--glass-reflection);
+  color:var(--ink); background:var(--surface); border:1px solid var(--line);
 }
-#project-form {background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 13%,transparent),transparent 60%),var(--glass-fill);border-color:var(--glass-edge);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);box-shadow:var(--glass-reflection)}
+#project-form {background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 10%,transparent),transparent 60%),var(--glass-fill);border-color:var(--glass-edge);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);box-shadow:var(--glass-reflection)}
 #idea {color:var(--ink)}
+#idea:focus {outline:none}
+#project-form:has(#idea:focus-visible) {outline:2px solid var(--lime);outline-offset:3px}
 #idea::placeholder {color:var(--quiet);opacity:1}
-.top .nav-trigger {background:var(--glass-fill);border:1px solid var(--glass-edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--glass-reflection)}
-.top {background:linear-gradient(125deg,color-mix(in srgb,var(--ink) 16%,transparent),transparent 50%),color-mix(in srgb,var(--ground) 62%,transparent);border-color:color-mix(in srgb,var(--ink) 36%,transparent);backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);box-shadow:inset 0 1px color-mix(in srgb,var(--ink) 36%,transparent),0 6px 24px #0002}
-.hero-links,.agency-actions {position:relative;isolation:isolate}
-.hero-links::before,.agency-actions::before {content:'';position:absolute;z-index:-1;inset:-1.4rem -.75rem;background:radial-gradient(ellipse at 30% 50%,color-mix(in srgb,var(--lime) 20%,transparent),transparent 67%);pointer-events:none}
+.top .nav-trigger {background:var(--surface);border:1px solid var(--line)}
+.top {
+  background:linear-gradient(120deg,#b2cc9c0e,transparent 58%),color-mix(in srgb,var(--ground) 82%,transparent);
+  border-color:color-mix(in srgb,var(--ink) 21%,transparent);
+  backdrop-filter:blur(22px) saturate(115%);
+  -webkit-backdrop-filter:blur(22px) saturate(115%);
+  box-shadow:inset 0 1px #e8f4dc16,0 6px 24px #0002;
+}
 .hero-links, .agency-actions {display:flex;flex-wrap:wrap;gap:.65rem}
 .hero-links {margin-top:1.55rem}
 .hero-links .action {min-width:9.75rem;justify-content:space-between}
@@ -44,7 +44,7 @@
     border-color:currentColor;background:var(--lime);color:#182005;
   }
   :is(.action-secondary,.sv-planner__button:not(.sv-planner__button--primary)):hover:not(:disabled) {
-    background:color-mix(in srgb,var(--surface) 85%,transparent);border-color:var(--ink);
+    background:var(--forest);border-color:var(--ink);
   }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -59,13 +59,12 @@
     background:var(--surface);backdrop-filter:none;
   }
   .top {background:var(--ground);backdrop-filter:none}
-  .hero-links::before,.agency-actions::before {display:none}
 }
 @media (forced-colors:active) {
+  #project-form:has(#idea:focus-visible) {outline-color:Highlight}
   :is(.action-secondary,.sv-planner__button:not(.sv-planner__button--primary),#project-form,.top .nav-trigger) {
     background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none;
   }
   :is(.action-primary,.sv-planner__button--primary,.top .contact,.send) {background:Highlight;color:HighlightText;border:1px solid Highlight}
   .top {background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none}
-  .hero-links::before,.agency-actions::before {display:none}
 }

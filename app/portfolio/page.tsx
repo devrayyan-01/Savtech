@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import PortfolioFilter from './PortfolioFilter';
 import { portfolioEntries } from '../../lib/portfolio';
 import { services } from '../../lib/catalog';
 import { ThemedPicture } from '../../components/ProductScreen';
@@ -22,17 +22,12 @@ export default async function PortfolioPage({ searchParams }: {
       <h1>Our Portfolio<span>.</span></h1>
       <p>Explore the interfaces, identities, and systems we design. Choose a service to see the work behind it.</p>
     </header>
-    <nav className={styles.filters} aria-label="Filter portfolio by service">
-      <Link href="/portfolio" scroll={false} aria-current={service ? undefined : 'true'}>All work</Link>
-      {services.map(({ name }) => <Link key={name} scroll={false}
-        href={{ pathname: '/portfolio', query: { service: name } }}
-        aria-current={service === name ? 'true' : undefined}>{name}</Link>)}
-    </nav>
+    <PortfolioFilter active={service} services={services.map(item => item.name)} />
     <div className={styles.grid}>
       {entries.map((entry, index) => {
         const product = entry.kind === 'Product';
         return <article id={entry.id} key={entry.id} className={styles.project}>
-          <a className={styles.mount} href={entry.href}
+          <a className={styles.mount} href={entry.href} data-design={product ? undefined : ''}
             aria-label={`Explore ${entry.title}`}>
             <ThemedPicture image={entry.image} alt={entry.alt}
               loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
