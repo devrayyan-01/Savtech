@@ -20,7 +20,7 @@ uniform vec3 lime;
 varying vec3 tint;
 varying float opacity;
 float strokeEnvelope(float age){
-  return smoothstep(0.,.065,age)*(1.-smoothstep(.065,.35,age));
+  return smoothstep(0.,.085,age)*(1.-smoothstep(.085,.35,age));
 }
 vec2 offsetFromStroke(vec2 position, vec2 start, vec2 stroke){
   float along=clamp(dot(position-start,stroke)/max(dot(stroke,stroke),.01),0.,1.);
@@ -50,7 +50,7 @@ void main(){
   float influence = smoothstep(0.,1.,hoverPoint.z) * exp(-dot(offset,offset) / (2.*sigma*sigma));
   float heat = influence * .32;
   vec2 normal = offset * inversesqrt(dot(offset,offset)+25.);
-  vec2 spread = (offset*(.60+.12*seed) + 8.*normal) * influence;
+  vec2 spread = (offset*(.68+.13*seed) + 10.2*normal) * influence;
   spread += vec2(-normal.y,normal.x)*sin(phase + time*2.)*1.6*influence;
   // Carry grains into a short, luminous wake immediately behind the moving tip.
   float velocity=length(pointerVelocity);
@@ -59,7 +59,7 @@ void main(){
   vec2 crosswind=offset-heading*along;
   float plume=smoothstep(35.,680.,velocity)*hoverPoint.z
     *exp(-(along+16.)*(along+16.)/729.-dot(crosswind,crosswind)/260.);
-  spread+=(heading*(12.+8.*seed)-crosswind*.27)*plume;
+  spread+=heading*(23.+12.*seed)*plume;
   heat+=plume*.76;
   vec2 impulse = vec2(0.);
   float weight = 0., trail = 0.;
@@ -83,9 +83,9 @@ void main(){
       vec2 sweep=stroke/max(1.,length(stroke));
       vec2 bank=vec2(-sweep.y,sweep.x);
       float side=dot(delta,bank)+dot(grainBias,bank)*1.7;
-      vec2 parting=bank*(side*inversesqrt(side*side+.36))*8.*exp(-dot(delta,delta)/260.);
+      vec2 parting=bank*(side*inversesqrt(side*side+.36))*9.5*exp(-dot(delta,delta)/260.);
       float mobility=.80+.40*seed;
-      impulse += (sweep*(6.+8.*speed) + outward*(11.+15.*speed) + parting + grainBias)
+      impulse += (sweep*(8.+11.*speed) + outward*(13.+18.*speed) + parting + grainBias)
                  * mobility * reach;
       weight+=reach;
       trail=max(trail,reach);
@@ -94,21 +94,21 @@ void main(){
   heat *= 1.-still;
   vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
-  float diameter = (.67+1.25*brightness+.62*seed)*mix(1.34,1.12,lightMode);
-  gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode)+heat*.28,.8,5.);
+  float diameter = (.67+1.25*brightness+.62*seed)*1.12;
+  gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode),.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
-  vec3 night = mix(lime*.84,lime,smoothstep(.10,.62,level));
-  night = mix(night,vec3(1.,1.,.83),.56*smoothstep(.48,.98,level));
+  vec3 night = mix(lime*.64,lime,smoothstep(.08,.50,level));
+  night = mix(night,vec3(.84,1.,.30),smoothstep(.46,.93,level));
   // On ivory, shaded grains describe the disk and isolated flecks catch the lime light.
   float glint = smoothstep(.72,.96,seed)*smoothstep(.48,.92,level);
   vec3 daylight = mix(lime*(.13+.14*level),lime,max(glint,.6*heat));
-  tint = mix(mix(night,vec3(.94,1.,.72),plume*.62),daylight,lightMode);
+  tint = mix(mix(night,vec3(.93,1.,.59),plume*.6),daylight,lightMode);
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
   edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
   float fringe = smoothstep(.025,.25,brightness);
-  float opening = smoothstep(2.,11.,length(pos-hoverPoint.xy));
+  float opening = smoothstep(3.,13.,length(pos-hoverPoint.xy));
   float cleared = (1.-opening)*hoverPoint.z;
-  opacity=min(.99,mix(.37,.23,lightMode)+.90*sqrt(brightness)+heat*.60)*edge*fringe
+  opacity=min(1.,mix(.45,.23,lightMode)+.90*sqrt(brightness)+heat*.60)*edge*fringe
         * (1.-cleared*(1.-still));
 }`;
 const fragmentSource = `
@@ -228,6 +228,7 @@ export default function ParticleHero() {
     let targetX=-1000, targetY=-1000, waveTime=0;
     let clientX=0, clientY=0;
     let velocityX=0, velocityY=0, lastInput=0;
+    let flowX=0, flowY=0;
     const path:PointerSample[]=[];
     let cutSlot=-1, slotStart=0;
     const draw=(ms:number)=>{
@@ -243,7 +244,10 @@ export default function ParticleHero() {
       // The held opening stays on the cursor; only the passing stroke trails it.
       gl.uniform3f(hoverPoint,targetX,targetY,hoverStrength);
       const velocityFade=hovering?Math.exp(-Math.max(0,ms-lastInput-18)/54):0;
-      gl.uniform2f(velocityUniform,velocityX*velocityFade,velocityY*velocityFade);
+      const follow=1-Math.exp(-dt/(hovering ? .028 : .06));
+      flowX+=(velocityX*velocityFade-flowX)*follow;
+      flowY+=(velocityY*velocityFade-flowY)*follow;
+      gl.uniform2f(velocityUniform,flowX,flowY);
       gl.uniform1f(journey,reduced.matches?0:passage.progress);
       gl.uniform4fv(brushUniform,brush);gl.uniform2fv(startsUniform,starts);
       gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);

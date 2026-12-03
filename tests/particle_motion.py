@@ -92,6 +92,12 @@ def check_brush_displacement(page):
       shifts.nearHold = readPoint()[1] - y;
       gl.uniform3f(u('hoverPoint'), x, y - 65, 1);
       shifts.hold = readPoint()[1] - y;
+      gl.uniform3f(u('hoverPoint'), x+16, y-8, 1);
+      shifts.carry = [0,250,950].map(speed => {
+        gl.uniform2f(u('pointerVelocity'), speed, 0);
+        return readPoint()[0] - x;
+      });
+      gl.uniform2f(u('pointerVelocity'), 0, 0);
       gl.enableVertexAttribArray(index);
       return shifts;
     }""")
@@ -101,7 +107,9 @@ def check_brush_displacement(page):
     assert -16 < shifts['-25'][1] < -9 and shifts['settled'] < 1, shifts
     assert all(max(map(abs, shifts[str(distance)])) < 2 for distance in (75, -75, 235)), shifts
     assert 5 < shifts['hold'] < 11, shifts
-    assert 16 < shifts['nearHold'] < 22, shifts
+    assert 21 < shifts['nearHold'] < 26, shifts
+    still, slow, fast = shifts['carry']
+    assert still < slow < fast and 18 < fast-still < 35, shifts
     parted, filling, restored = shifts['cut']
     assert parted['distance'] > filling['distance'] > restored['distance'], shifts
     assert parted['distance'] > 5 and restored['distance'] < 1, shifts

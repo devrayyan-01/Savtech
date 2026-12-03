@@ -1,17 +1,17 @@
 # Graph Report - Savtech  (2026-12-03)
 
 ## Corpus Check
-- 28 files · ~10,465 words
+- 28 files · ~10,603 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 177 nodes · 302 edges · 10 communities (9 shown, 1 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.85)
+- 178 nodes · 304 edges · 11 communities (10 shown, 1 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c7ffdad4`
+- Built from commit: `5d98bc60`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,10 +25,11 @@
 - web
 - ParticleHero.tsx
 - PortfolioGallery.tsx
+- HoverIcon
 
 ## God Nodes (most connected - your core abstractions)
-1. `HoverIcon()` - 15 edges
-2. `PortfolioGallery()` - 15 edges
+1. `PortfolioGallery()` - 16 edges
+2. `HoverIcon()` - 15 edges
 3. `ProductScreen()` - 10 edges
 4. `HeaderNav()` - 9 edges
 5. `Planner()` - 9 edges
@@ -39,6 +40,8 @@
 10. `web` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Layout()` --calls--> `HeaderNav()`  [EXTRACTED]
+  app/layout.tsx → components/HeaderNav.tsx
 - `Layout()` --calls--> `HoverIcon()`  [EXTRACTED]
   app/layout.tsx → components/HoverIcon.tsx
 - `Layout()` --calls--> `Planner()`  [EXTRACTED]
@@ -47,13 +50,11 @@
   app/page.tsx → components/ParticleHero.tsx
 - `Home()` --calls--> `PortfolioGallery()`  [EXTRACTED]
   app/page.tsx → components/PortfolioGallery.tsx
-- `Home()` --calls--> `ServiceChapters()`  [EXTRACTED]
-  app/page.tsx → components/ServiceChapters.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (10 total, 1 thin omitted)
+## Communities (11 total, 1 thin omitted)
 
 ### Community 0 - "Planner.tsx"
 Cohesion: 0.23
@@ -64,12 +65,12 @@ Cohesion: 0.25
 Nodes (7): allow(), calls, field(), POST(), readBody(), response(), runtime
 
 ### Community 2 - "[slug]/page.tsx"
-Cohesion: 0.16
-Nodes (11): Home(), ProductPage(), Props, ProductWorkflow(), Props, HoverIcon(), HoverIconName, ScrollMain() (+3 more)
+Cohesion: 0.17
+Nodes (11): ProductPage(), Props, ProductWorkflow(), Props, currentTheme(), initialTheme(), ProductScreen(), Props (+3 more)
 
 ### Community 3 - "layout.tsx"
-Cohesion: 0.10
-Nodes (13): Brand(), Layout(), metadata, HeaderNav(), schedule(), update(), sectionId(), sections (+5 more)
+Cohesion: 0.13
+Nodes (8): Brand(), Layout(), metadata, SavLive(), Drag, Region, ScrollHandles(), ThemeSwitch()
 
 ### Community 4 - "ServiceStudies.tsx"
 Cohesion: 0.18
@@ -88,8 +89,12 @@ Cohesion: 0.36
 Nodes (7): makeProgram(), ParticleHero(), move(), sampleGrains(), clamp(), cutStrength(), PointerSample
 
 ### Community 9 - "PortfolioGallery.tsx"
-Cohesion: 0.15
-Nodes (14): beats, outline(), PortfolioGallery(), onKey(), render(), scrollToIndex(), select(), setup() (+6 more)
+Cohesion: 0.21
+Nodes (10): beats, outline(), PortfolioGallery(), onKey(), onWheel(), render(), scrollToIndex(), select() (+2 more)
+
+### Community 10 - "HoverIcon"
+Cohesion: 0.18
+Nodes (10): Home(), HeaderNav(), schedule(), update(), sectionId(), sections, HoverIcon(), HoverIconName (+2 more)
 
 ## Knowledge Gaps
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -97,17 +102,17 @@ Nodes (14): beats, outline(), PortfolioGallery(), onKey(), render(), scrollToInd
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `HoverIcon()` connect `[slug]/page.tsx` to `Planner.tsx`, `PortfolioGallery.tsx`, `layout.tsx`, `ServiceStudies.tsx`?**
-  _High betweenness centrality (0.128) - this node is a cross-community bridge._
-- **Are the 5 inferred relationships involving `PortfolioGallery()` (e.g. with `onClick()` and `onDown()`) actually correct?**
-  _`PortfolioGallery()` has 5 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `HoverIcon()` connect `HoverIcon` to `Planner.tsx`, `[slug]/page.tsx`, `layout.tsx`, `ServiceStudies.tsx`, `PortfolioGallery.tsx`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Are the 6 inferred relationships involving `PortfolioGallery()` (e.g. with `onClick()` and `onDown()`) actually correct?**
+  _`PortfolioGallery()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `layout.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0989247311827957 - nodes in this community are weakly interconnected._
-- **Why does `PortfolioGallery()` connect `PortfolioGallery.tsx` to `[slug]/page.tsx`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _Cohesion score 0.12987012987012986 - nodes in this community are weakly interconnected._
+- **Why does `PortfolioGallery()` connect `PortfolioGallery.tsx` to `HoverIcon`, `[slug]/page.tsx`?**
+  _High betweenness centrality (0.076) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `ProductScreen()` (e.g. with `currentTheme()` and `initialTheme()`) actually correct?**
   _`ProductScreen()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `web` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
-- **Why does `HeaderNav()` connect `layout.tsx` to `[slug]/page.tsx`?**
+- **Why does `HeaderNav()` connect `HoverIcon` to `layout.tsx`?**
   _High betweenness centrality (0.032) - this node is a cross-community bridge._

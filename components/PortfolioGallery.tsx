@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { products } from '../lib/catalog';
 import HoverIcon from './HoverIcon';
 import ProductScreen from './ProductScreen';
@@ -52,6 +53,10 @@ export default function PortfolioGallery() {
     const morphLabel = stage.querySelector<HTMLElement>('[data-morph-label]')!;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const positions = [0, .25, .5, .75];
+    const palette = getComputedStyle(section);
+    const colors = ['--lime', '--paper', '--forest', '--lime'].map(token => palette.getPropertyValue(token).trim());
+    let transition: gsap.core.Tween | undefined;
+    let lastWheel = -Infinity;
     let active = -1;
     let passage: ScrollTrigger | undefined;
     let dragging = false;
@@ -96,7 +101,7 @@ export default function PortfolioGallery() {
       stage!.style.setProperty('--chapter-opacity', String(visibility));
       stage!.style.setProperty('--shape-focus', String(1 - visibility));
       path.setAttribute('d', outline(from, to, morph));
-      path.style.fill = gsap.utils.interpolate(['#bff45e', '#e8eadf', '#242a1e', '#bff45e'][from], ['#bff45e', '#e8eadf', '#242a1e', '#bff45e'][to], morph);
+      path.style.fill = gsap.utils.interpolate(colors[from], colors[to], morph);
       stage!.style.setProperty('--morph-rotation', `${-9 + position * 42}deg`);
       stage!.style.setProperty('--morph-scale', String(1 + .15 * Math.sin(phase * Math.PI)));
     }
@@ -110,7 +115,24 @@ export default function PortfolioGallery() {
       const target = gsap.utils.wrap(0, products.length, index);
       const top = section!.getBoundingClientRect().top + scrollY;
       const travel = section!.offsetHeight - innerHeight;
-      window.scrollTo({ top: top + travel * positions[target], behavior: 'smooth' });
+      transition?.kill();
+      transition = gsap.to(window, {
+        scrollTo: { y: top + travel * positions[target], autoKill: true },
+        duration: .84, ease: 'power1.inOut',
+      });
+    }
+    function onWheel(event: WheelEvent) {
+      if (preference.matches || dragging || event.ctrlKey || !event.cancelable ||
+          !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const bounds = section!.getBoundingClientRect();
+      if (bounds.top > 1 || bounds.bottom < innerHeight - 1) return;
+      const now = performance.now();
+      const tail = now - lastWheel < 160;
+      const next = active + Math.sign(event.deltaY);
+      if (!tail && !transition?.isActive() && (next < 0 || next >= products.length)) return;
+      event.preventDefault();
+      lastWheel = now;
+      if (!tail && !transition?.isActive()) scrollToIndex(next);
     }
     step.current = direction => {
       const focused = chapters.findIndex(chapter => chapter.contains(document.activeElement));
@@ -131,6 +153,7 @@ export default function PortfolioGallery() {
     }
     function onDown(event: PointerEvent) {
       if (!event.isPrimary || event.button !== 0 || preference.matches) return;
+      transition?.kill();
       dragging = true;
       moved = false;
       startX = event.clientX;
@@ -151,6 +174,8 @@ export default function PortfolioGallery() {
       moved = false;
     }
     function setup() {
+      transition?.kill();
+      lastWheel = -Infinity;
       passage?.kill();
       active = -1;
       select(0);
@@ -160,7 +185,7 @@ export default function PortfolioGallery() {
         delete stage!.dataset.shapeOnly;
         return;
       }
-      gsap.registerPlugin(ScrollTrigger);
+      gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
       passage = ScrollTrigger.create({
         trigger: section, start: 'top top', end: 'bottom bottom',
         onUpdate: self => render(self.progress),
@@ -171,6 +196,7 @@ export default function PortfolioGallery() {
     section.dataset.ready = 'true';
     setup();
     preference.addEventListener('change', setup);
+    section.addEventListener('wheel', onWheel, { passive: false });
     stage.addEventListener('keydown', onKey);
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointermove', onMove);
@@ -178,6 +204,8 @@ export default function PortfolioGallery() {
     window.addEventListener('pointercancel', onUp);
     stage.addEventListener('click', onClick, true);
     return () => {
+      transition?.kill();
+      section.removeEventListener('wheel', onWheel);
       passage?.kill();
       step.current = () => {};
       preference.removeEventListener('change', setup);

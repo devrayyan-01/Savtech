@@ -17,6 +17,26 @@ with sync_playwright() as playwright:
     assert gallery.evaluate("el => getComputedStyle(el.querySelector('[data-story-frame]')).position") == "sticky"
     top = gallery.evaluate("el => el.getBoundingClientRect().top + scrollY")
     height = gallery.evaluate("el => el.offsetHeight - innerHeight")
+    page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + 2)
+    page.mouse.move(800, 450)
+    def wait_for_dashboard(slug):
+        page.wait_for_function("""slug => {
+          const chapter = document.querySelector('#work [data-active="true"]');
+          return chapter.dataset.product === slug && Number(getComputedStyle(chapter).opacity) > .99;
+        }""", arg=slug, timeout=4000)
+    wait_for_dashboard("trivio")
+    page.mouse.wheel(0, 45)
+    for _ in range(10):
+        page.wait_for_timeout(55)
+        page.mouse.wheel(0, 3)
+    wait_for_dashboard("sav-live")
+    page.wait_for_timeout(350)
+    page.mouse.wheel(0, 45)
+    wait_for_dashboard("erp")
+    page.wait_for_timeout(350)
+    page.mouse.wheel(0, -45)
+    wait_for_dashboard("sav-live")
+    page.wait_for_timeout(350)
     paths = []
     for fraction, product in ((.02, "trivio"), (.27, "sav-live"), (.52, "erp"), (.77, "vision"), (.27, "sav-live")):
         page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + height * fraction)
