@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-const sections = ['Work', 'Services', 'Studio'];
+const sections = ['Work', 'Services', 'Agency', 'Pricing', 'Contact Us'];
+
+const sectionId = (label: string) => label === 'Contact Us' ? 'contact' : label.toLowerCase();
 
 export default function HeaderNav() {
   const [open, setOpen] = useState(false);
@@ -58,7 +60,7 @@ export default function HeaderNav() {
 
   useEffect(() => {
     if (pathname !== '/') return;
-    const anchors = sections.map(label => ({ label, element: document.getElementById(label.toLowerCase()) }));
+    const anchors = sections.map(label => ({ label, element: document.getElementById(sectionId(label)) }));
     let frame = 0;
     function update() {
       frame = 0;
@@ -67,7 +69,7 @@ export default function HeaderNav() {
       for (const { label, element } of anchors) {
         if (element && element.getBoundingClientRect().top <= marker) current = label;
       }
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) current = 'Studio';
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) current = 'Contact Us';
       setSection(current);
     }
     function schedule() {
@@ -100,7 +102,7 @@ export default function HeaderNav() {
   return <nav ref={nav} aria-label="Main" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
     <button className="nav-trigger" ref={trigger} aria-expanded={open} aria-controls="primary-links" onClick={()=>setOpen(!open)}>Menu <span className="menu-glyph" aria-hidden="true"><i>⌄</i><i>×</i></span></button>
     <div id="primary-links" ref={links} data-open={open}><span className="nav-pill" aria-hidden="true" />{['Home', ...sections].map(label =>
-      <Link key={label} href={label === 'Home' ? '/#main' : '/#' + label.toLowerCase()}
+      <Link key={label} href={label === 'Home' ? '/#main' : '/#' + sectionId(label)}
         aria-current={active === label ? 'location' : undefined}
         onClick={() => setOpen(false)}>{label}</Link>)}</div>
   </nav>;

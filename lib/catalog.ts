@@ -8,6 +8,7 @@ export const products = [
     stack: ['React', 'Express', 'PostgreSQL', 'Prisma', 'TypeScript'],
     figures: [['4', 'Views of the same project'], ['2', 'Review decisions']],
     figureNote: 'Track work in Tasks, Board, Status or Timeline. Reviewers can approve a submission or request changes.',
+    benefit: { title: 'Keep reviews moving', detail: 'Reviewers open the submitted version alongside its feedback. Assignees can pick up requested changes from the same task.', task: 'handoff of a submission for review', savingLabel: 'saved per review handoff', unit: 'handoffs', beforeSeconds: 750, afterSeconds: 615, weeklyVolume: 46 },
     workflow: [
       ['Assign the work', 'Put a task on the project board and give a teammate responsibility for the deliverable.'],
       ['Submit a version', 'The assignee works on a draft, chooses the supporting files and submits a snapshot for review.'],
@@ -24,8 +25,9 @@ export const products = [
     summary: 'One inbox for the conversation.',
     overview: 'An embeddable chat widget and shared inbox for support teams. Visitors can ask for help on your website, and agents can pick up the conversation with its history intact.',
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Redis', 'TypeScript'],
-    figures: [['1,000', 'Visitor sessions'], ['3,000', 'Messages sent'], ['100%', 'Messages delivered']],
-    figureNote: 'Five-minute local load test with simulated visitors. All 3,000 messages arrived once.',
+    figures: [['514.8 ms', '95th-percentile delivery'], ['0', 'Duplicate deliveries'], ['100%', 'Messages delivered']],
+    figureNote: 'In a 300.7-second local load test with 1,000 simulated visitors, all 3,000 messages arrived once. The delivery figure is the time within which 95% of messages arrived.',
+    benefit: { title: 'Pick up a chat mid-conversation', detail: 'The next agent sees the visitor’s messages and the team’s private notes together, so the visitor can continue where they left off.', task: 'support handoff', savingLabel: 'saved per support handoff', unit: 'handoffs', beforeSeconds: 510, afterSeconds: 435, weeklyVolume: 68 },
     workflow: [
       ['Start on the website', 'A visitor sends a message from the embedded widget while browsing a page.'],
       ['Find the right agent', 'Department, skills and availability guide the conversation into the appropriate queue.'],
@@ -37,20 +39,21 @@ export const products = [
   },
   {
     slug: 'erp',
-    name: 'ERP System',
+    name: 'Sav Tech ERP',
     category: 'Business Solutions',
     summary: 'Follow the stock and the money.',
     overview: 'Inventory and accounts for pharmaceutical and surgical distributors. Purchasing, warehouse and finance teams can follow a transaction through the stock ledger and the books of the right company.',
     stack: ['ERPNext', 'Frappe', 'MariaDB', 'Redis', 'Docker'],
     figures: [['6', 'Business sections'], ['2', 'Separate company sites']],
     figureNote: 'The distributor setup groups daily work into six sections. Each company has its own records and sign-in.',
+    benefit: { title: 'Trace a receipt into the ledger', detail: 'Warehouse and finance staff can follow the same receipt into the stock ledger and check the matching transaction in the right company’s books.', task: 'receipt reconciliation', savingLabel: 'saved per receipt reconciled', unit: 'receipts', beforeSeconds: 690, afterSeconds: 555, weeklyVolume: 37 },
     workflow: [
       ['Choose the company', 'Staff work within a company site with its own records, files and accounts.'],
       ['Receive a purchase', 'The purchasing team records the receipt and warehouse staff can trace the resulting stock movement.'],
       ['Reconcile the books', 'Finance can look up the transaction in the ledger and compare inventory and accounting reports for that company.'],
     ],
-    image: '/assets/erp.webp',
-    caption: 'Illustrative business records',
+    image: '/assets/savtech-erp-dashboard.webp',
+    caption: 'Sav Tech ERP · Demo Distribution dashboard, 30 November 2026',
     detail: 'A customized ERPNext system for pharmaceutical and surgical distributors. A distributor can record a purchase, track its effect on stock, and review sales and accounts for the right company in one interface.',
   },
   {
@@ -62,6 +65,7 @@ export const products = [
     stack: ['Python', 'OpenCV', 'OpenVINO', 'Ultralytics', 'NumPy'],
     figures: [['4', 'Target object classes'], ['100%', 'On-device inference']],
     figureNote: 'The webcam prototype processes each frame on the Windows machine, including when it is offline.',
+    benefit: { title: 'Start with the event frame', detail: 'An operator can inspect the frame associated with a detection. Local processing also lets the webcam prototype run offline.', task: 'flagged-event review', savingLabel: 'saved per flagged event reviewed', unit: 'events', beforeSeconds: 420, afterSeconds: 345, weeklyVolume: 53 },
     workflow: [
       ['Read the camera', 'The runtime takes frames from a connected webcam on the Windows machine.'],
       ['Identify objects locally', 'Frames are processed on the device so detections can be associated with the source image.'],
@@ -74,12 +78,12 @@ export const products = [
 ] as const;
 
 export const services = [
-  { name: 'Web Development', image: '/assets/services/web.webp', description: 'Give visitors a clear path from their first question to a booking, purchase or inquiry.', deliverables: 'Responsive websites, content management and forms that connect to your team.' },
-  { name: 'Mobile Apps', image: '/assets/services/mobile.webp', description: 'Let customers book a service or field teams record a job while they’re on the move.', deliverables: 'Mobile prototypes, app development and release preparation.' },
-  { name: 'E-commerce', image: '/assets/services/commerce.webp', description: 'Help shoppers find the right product, pay for it and follow their order.', deliverables: 'Product catalogs, checkout integrations and order management.' },
-  { name: 'Branding & Growth Marketing', image: '/assets/services/brand.webp', description: 'Give your brand a recognizable voice and carry it from the first ad to the landing page.', deliverables: 'Visual identity, campaign creative and conversion tracking.' },
-  { name: 'Custom Software', image: '/assets/trivio.webp', description: 'Bring the work scattered across spreadsheets and inboxes into one place.', deliverables: 'Internal tools, ERP integrations and dashboards built around your workflow.' },
-  { name: 'UI/UX Design', image: '/assets/services/ux.webp', description: 'Find where people get stuck and test a clearer way through before development begins.', deliverables: 'User flows, clickable prototypes and reusable interface components.' },
-  { name: 'AI & Automation', image: '/assets/services/ai.webp', description: 'Route incoming requests, extract information or flag an exception for someone to review.', deliverables: 'Workflow automation, AI integrations and human review steps.' },
-  { name: 'Cloud & DevOps', image: '/assets/services/cloud.webp', description: 'Release updates with a repeatable process and see when a running service needs attention.', deliverables: 'Deployment pipelines, monitoring and backup workflows.' },
+  { name: 'Web Development', description: 'Give visitors a clear path from their first question to a booking, purchase or inquiry.', deliverables: 'Responsive websites, content management and forms that connect to your team.' },
+  { name: 'Mobile Apps', description: 'Let customers book a service or field teams record a job while they’re on the move.', deliverables: 'Mobile prototypes, app development and release preparation.' },
+  { name: 'E-commerce', description: 'Help shoppers find the right product, pay for it and follow their order.', deliverables: 'Product catalogs, checkout integrations and order management.' },
+  { name: 'Branding & Growth Marketing', description: 'Give your brand a recognizable voice and carry it from the first ad to the landing page.', deliverables: 'Visual identity, campaign creative and conversion tracking.' },
+  { name: 'Custom Software', description: 'Bring the work scattered across spreadsheets and inboxes into one place.', deliverables: 'Internal tools, ERP integrations and dashboards built around your workflow.' },
+  { name: 'UI/UX Design', description: 'Find where people get stuck and test a clearer way through before development begins.', deliverables: 'User flows, clickable prototypes and reusable interface components.' },
+  { name: 'AI & Automation', description: 'Route incoming requests, extract information or flag an exception for someone to review.', deliverables: 'Workflow automation, AI integrations and human review steps.' },
+  { name: 'Cloud & DevOps', description: 'Release updates with a repeatable process and see when a running service needs attention.', deliverables: 'Deployment pipelines, monitoring and backup workflows.' },
 ] as const;

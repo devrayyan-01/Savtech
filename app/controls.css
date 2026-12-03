@@ -9,7 +9,7 @@
 .action-secondary, .sv-planner__button:not(.sv-planner__button--primary) {
   color:var(--ink); background:var(--ground); border:1px solid color-mix(in srgb,var(--quiet) 60%,var(--ground));
 }
-.hero-links, .studio-actions {display:flex;flex-wrap:wrap;gap:.65rem}
+.hero-links, .agency-actions {display:flex;flex-wrap:wrap;gap:.65rem}
 .hero-links {margin-top:1.55rem}
 .hero-links .action {min-width:9.75rem;justify-content:space-between}
 .action span[aria-hidden] {display:inline-flex;font:1.1rem/1 Arial,sans-serif}

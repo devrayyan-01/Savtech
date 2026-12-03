@@ -6,12 +6,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Each particle keeps its original place in the accretion disk. The vertex shader
 // evaluates drift and the short pointer trail without moving buffers each frame.
+const trailSamples = 10;
 const vertexSource = `
 attribute vec4 grain;
 uniform vec2 size;
 uniform float time, density, lightMode, still, journey;
-uniform vec4 brush[6];
-uniform vec2 starts[6];
+uniform vec4 brush[${trailSamples}];
+uniform vec2 starts[${trailSamples}];
 uniform vec3 hoverPoint;
 uniform vec3 lime;
 varying vec3 tint;
@@ -33,30 +34,41 @@ void main(){
   drift += tangent * (4. * sin(phase * .7 + grain.y * 3.));
   home += drift * (1.-still);
   vec2 offset = home - hoverPoint.xy;
-  float radius = length(offset);
   vec2 grainBias = vec2(cos(seed*39.),sin(seed*39.));
-  float heat = hoverPoint.z * (1.-smoothstep(0.,83.,radius));
-  vec2 impulse = heat * (offset / max(radius,1.) * (18.+32.*seed) + grainBias*5.);
-  float weight = heat;
-  for(int i=0;i<6;i++){
+  float radius = clamp(size.x * .135, 105., 184.);
+  float sigma = radius * .44;
+  float influence = hoverPoint.z * exp(-dot(offset,offset) / (2.*sigma*sigma));
+  float heat = influence * .32;
+  vec2 spread = offset * influence * (.74 + .28*seed);
+  vec2 impulse = vec2(0.);
+  float weight = 0., trail = 0.;
+  for(int i=0;i<${trailSamples};i++){
     float age = max(0., time - brush[i].z);
+    if(age >= .58) continue;
     vec2 stroke = brush[i].xy - starts[i];
     float along = clamp(dot(home-starts[i],stroke)/max(dot(stroke,stroke),.01),0.,1.);
     vec2 delta = home - starts[i] - along*stroke;
     float speed = brush[i].w;
-    float reach = (1.-smoothstep(4.,64.+speed*36.,length(delta))) * exp(-4.4*age);
+    float reach = (1.-smoothstep(0.,radius*(.86+.14*speed),length(delta)))
+                * (1.-smoothstep(.06,.58,age));
     if(reach>.001){
       heat=max(heat,reach);
-      vec2 outward=normalize(delta + grainBias + .001);
+      // Separate both banks of the stroke. Vary the trajectories continuously
+      // through the centre so grains do not collect on a sharp circular rim.
+      vec2 away = delta + grainBias * 7.;
+      vec2 outward = away / sqrt(dot(away,away) + 225.);
       vec2 sweep=stroke/max(1.,length(stroke));
-      impulse+=(outward*(18.+32.*seed)+sweep*(7.+14.*speed)+grainBias*5.)*reach;
+      float mobility=.80+.40*seed;
+      impulse += (sweep*(22.+39.*speed) + outward*(32.+30.*speed) + grainBias*4.)
+                 * mobility * reach;
       weight+=reach;
+      trail=max(trail,reach);
     }
   }
   heat *= 1.-still;
-  vec2 pos=home+impulse/max(weight,.001)*heat*(1.-still);
+  vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
-  gl_PointSize=density*clamp((.67+1.25*brightness+.62*seed)*(width/990.)+heat*1.35,.8,5.);
+  gl_PointSize=density*clamp((.67+1.25*brightness+.62*seed)*(width/990.)+heat*.28,.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
   vec3 shadow = mix(lime*.49,vec3(.16,.24,.08),lightMode);
   tint = mix(shadow,lime,smoothstep(.17+.53*lightMode,.94,level+.08));
@@ -99,14 +111,29 @@ function sampleGrains(image:HTMLImageElement) {
     state=(Math.imul(state,1664525)+1013904223)>>>0;
     return state/4294967296;
   };
-  // Sample continuous positions independently. Integer offsets left rows of dots
-  // in the bright crest, particularly on high-density screens.
-  const candidates=Math.ceil(sample.width*sample.height/3.5);
+  // Random, minimum-distance samples keep the crest granular at high density.
+  // The spatial grid is only a neighbour lookup; particle positions are continuous.
+  const spacing=1.28, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
+  const cells=new Int32Array(columns*rows).fill(-1);
+  const candidates=Math.ceil(sample.width*sample.height/.92);
   for(let i=0;i<candidates;i++){
     const x=random(), y=random(), seed=random();
-    const pixel=Math.floor(y*sample.height)*sample.width+Math.floor(x*sample.width);
+    const px=x*sample.width, py=y*sample.height;
+    const pixel=Math.floor(py)*sample.width+Math.floor(px);
     const intensity=pixels[pixel*4+1]/255;
-    if(intensity>.048) points.push(x,y,intensity,seed);
+    if(intensity<=.048) continue;
+    const col=Math.floor(px/spacing), row=Math.floor(py/spacing);
+    if(cells[row*columns+col]>=0) continue;
+    let clear=true;
+    for(let r=Math.max(0,row-1);clear&&r<=Math.min(rows-1,row+1);r++){
+      for(let c=Math.max(0,col-1);c<=Math.min(columns-1,col+1);c++){
+        const n=cells[r*columns+c];
+        if(n<0) continue;
+        const dx=px-points[n]*sample.width, dy=py-points[n+1]*sample.height;
+        if(dx*dx+dy*dy<spacing*spacing){clear=false;break;}
+      }
+    }
+    if(clear){cells[row*columns+col]=points.length;points.push(x,y,intensity,seed);}
   }
   return new Float32Array(points);
 }
@@ -130,8 +157,8 @@ export default function ParticleHero() {
     const rgb=getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().slice(1);
     gl.uniform3f(uniform('lime'),parseInt(rgb.slice(0,2),16)/255,parseInt(rgb.slice(2,4),16)/255,parseInt(rgb.slice(4,6),16)/255);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    const brush=new Float32Array(24), starts=new Float32Array(12);
-    for(let i=0;i<6;i++) brush[i*4+2]=-100;
+    const brush=new Float32Array(trailSamples*4), starts=new Float32Array(trailSamples*2);
+    for(let i=0;i<trailSamples;i++) brush[i*4+2]=-100;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     gsap.registerPlugin(ScrollTrigger);
     const passage=ScrollTrigger.create({trigger:hero,start:'top top',end:'bottom top'});
@@ -139,13 +166,26 @@ export default function ParticleHero() {
     const hoverPoint=uniform('hoverPoint');
     let pointerX=-1000, pointerY=-1000, hoverStrength=0, hovering=false, lastFrame=0;
     let count=0, frame=0, visible=false, cursor=0;
-    let previous:{x:number;y:number;time:number}|null=null;
+    let targetX=pointerX, targetY=pointerY, waveTime=0, lastStroke=0;
+    let strokeX=pointerX, strokeY=pointerY;
     const draw=(ms:number)=>{
       frame=0;
       if(!count || !visible || document.hidden) return;
-      gl.uniform1f(clock,reduced.matches?0:ms/1000);
+
       const dt=Math.min(.08,Math.max(0,(ms-lastFrame)/1000));
       lastFrame=ms;
+      waveTime+=dt;
+      gl.uniform1f(clock,reduced.matches?0:waveTime);
+      const follow=1-Math.exp(-dt*30);
+      pointerX+=(targetX-pointerX)*follow;
+      pointerY+=(targetY-pointerY)*follow;
+      const travelled=Math.hypot(pointerX-strokeX,pointerY-strokeY);
+      if(hovering && waveTime-lastStroke>=.06 && travelled>.6){
+        const speed=Math.min(1,travelled/Math.min(.12,waveTime-lastStroke)/700);
+        starts.set([strokeX,strokeY],cursor*2);
+        brush.set([pointerX,pointerY,waveTime,speed],cursor*4);
+        cursor=(cursor+1)%trailSamples;lastStroke=waveTime;strokeX=pointerX;strokeY=pointerY;
+      }
       const target=hovering&&!reduced.matches?1:0;
       hoverStrength+=(target-hoverStrength)*(1.-Math.exp(-dt*(target?18:7)));
       gl.uniform3f(hoverPoint,pointerX,pointerY,hoverStrength);
@@ -156,7 +196,7 @@ export default function ParticleHero() {
       if(!reduced.matches) frame=requestAnimationFrame(draw);
     };
     const sync=()=>{
-      cancelAnimationFrame(frame);frame=0;
+      cancelAnimationFrame(frame);frame=0;lastFrame=performance.now();
       gl.uniform1f(light,document.documentElement.dataset.theme==='light'?1:0);
       gl.uniform1f(still,reduced.matches?1:0);
       if(visible && !document.hidden && count) frame=requestAnimationFrame(draw);
@@ -173,14 +213,11 @@ export default function ParticleHero() {
     function move(event:PointerEvent){
       if(!canvas || reduced.matches || !visible) return;
       const rect=canvas.getBoundingClientRect();
-      const x=event.clientX-rect.left,y=event.clientY-rect.top,time=performance.now();
-      pointerX=x;pointerY=y;hovering=true;
-      const from=previous && time-previous.time<150 ? previous : {x,y,time};
-      const speed=Math.min(1,Math.hypot(x-from.x,y-from.y)/Math.max(8,time-from.time)/2);
-      starts.set([from.x,from.y],cursor*2);brush.set([x,y,time/1000,speed],cursor*4);
-      cursor=(cursor+1)%6;previous={x,y,time};
+      targetX=event.clientX-rect.left;targetY=event.clientY-rect.top;
+      if(!hovering){pointerX=strokeX=targetX;pointerY=strokeY=targetY;lastStroke=waveTime;}
+      hovering=true;
     }
-    const release=()=>{previous=null;hovering=false;};
+    const release=()=>{hovering=false;};
     const touchEnd=(event:PointerEvent)=>{if(event.pointerType!=='mouse') release();};
     const image=new Image();
     image.onload=()=>{

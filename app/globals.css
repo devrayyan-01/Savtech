@@ -65,10 +65,10 @@ summary::-webkit-details-marker { display:none }
 .plus:after { transform:rotate(90deg) }
 details[open] .plus:after { transform:none }
 .service-list p { max-width:52ch; padding:0 24px 20px 0; line-height:1.6 }
-.studio { display:grid; grid-template-columns:1fr 1fr; gap:8% }
+.agency { display:grid; grid-template-columns:1fr 1fr; gap:8% }
 .meta { margin-bottom:18px }
-.studio p:not(.meta) { line-height:1.6; margin-bottom:20px; color:var(--quiet); max-width:44ch }
-.studio p:first-child:not(.meta) { font-size:clamp(1.375rem,2.2vw,2.1875rem); color:var(--ink); line-height:1.25; letter-spacing:-.035em }
+.agency p:not(.meta) { line-height:1.6; margin-bottom:20px; color:var(--quiet); max-width:44ch }
+.agency p:first-child:not(.meta) { font-size:clamp(1.375rem,2.2vw,2.1875rem); color:var(--ink); line-height:1.25; letter-spacing:-.035em }
 .text-btn { background:transparent; color:var(--ink); border:0; padding:12px 18px }
 footer { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding:28px 0 40px }
 @media(max-width:699px) {
@@ -82,7 +82,7 @@ footer { display:flex; align-items:center; justify-content:space-between; border
   .bridge b { margin:0 4px }
   .bridge a { display:none }
   .block { padding-block:60px }
-  .studio { grid-template-columns:1fr; gap:24px }
+  .agency { grid-template-columns:1fr; gap:24px }
   .service-list { columns:1 }
 }
 :root[data-theme=light] {
@@ -97,18 +97,18 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 .top .brand {justify-self:start;font-size:1.0625rem;gap:8px}.top .brand img{width:21px;height:21px}
 .top nav {position:relative;display:block;margin:0;justify-self:center}
 #primary-links {position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(2px,.55vw,12px)}
-.nav-pill {display:none;pointer-events:none;position:absolute;top:0;left:0;z-index:-1;background:var(--ink);border-radius:999px;width:var(--pill-width);height:var(--pill-height);transform:translate(var(--pill-x),var(--pill-y))}
+.nav-pill {display:none;pointer-events:none;position:absolute;top:0;left:0;z-index:-1;background:var(--lime);border-radius:999px;width:var(--pill-width);height:var(--pill-height);transform:translate(var(--pill-x),var(--pill-y))}
 #primary-links[data-pill] .nav-pill {display:block}
 #primary-links[data-pill=preview] .nav-pill {background:var(--lime)}
 #primary-links[data-pill] a {color:var(--ink);background:transparent}
-#primary-links[data-pill=active] a[data-lit] {color:var(--ground)}
+#primary-links[data-pill=active] a[data-lit] {color:#182005}
 #primary-links[data-pill=preview] a[data-lit] {color:#182005}
 @media(prefers-reduced-motion:no-preference){
   .nav-pill {transition:transform 220ms ease-in-out,width 220ms ease-in-out,height 220ms ease-in-out,background-color 160ms ease-out}
   #primary-links[data-pill] a {transition:color 160ms ease-out}
 }
 .top nav a {display:block;padding:5px 13px;border-radius:100px;font-size:.82rem;font-weight:550}
-.top nav a[aria-current] {background:var(--ink);color:var(--ground)}
+.top nav a[aria-current] {background:var(--lime);color:#182005}
 .top nav a:is(:hover,:focus-visible) {background:var(--lime);color:#182005;text-decoration:none}
 .header-actions{justify-self:end;display:flex;align-items:center;gap:clamp(4px,.9vw,16px)}
 .top .contact{font-size:.84rem;padding:6px 13px;gap:8px;min-height:32px}
@@ -124,7 +124,7 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 :root[data-theme=light] .brand img {filter:drop-shadow(0 1px .6px #475736)}
 #project-form,.send {border-radius:100px}
 [id]{scroll-margin-top:100px}
-@media(max-width:799px){
+@media(max-width:1099px){
   .top {padding:0 10px;min-height:46px}
   .top nav {order:initial;width:auto}
   .nav-trigger{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:10px;font-size:.86rem}
@@ -134,7 +134,7 @@ footer { display:flex; align-items:center; justify-content:space-between; border
   [id]{scroll-margin-top:120px}
 }
 
-/* The same distant star field remains visible between the studio sections. */
+/* The same distant star field remains visible between the agency sections. */
 body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#bff45e43}
 body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(circle at 16% 32%,var(--star) 0 .7px,transparent 1.25px) 0 0/157px 193px,
@@ -181,3 +181,10 @@ body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
 .scroll-handle::before {content:'';position:absolute;inset:-9px}
 .scroll-handle:active {cursor:grabbing}
 @media (forced-colors:active) {.scroll-handle{display:none}}
+
+.stack-logo {display:inline-block;vertical-align:middle;flex:none;width:1.35rem;height:1.35rem;padding:.13rem;border-radius:.25rem;background:#f3f5ec;object-fit:contain}
+.inquiry-section {border-top:1px solid var(--line)}
+.quote-scope {margin:1rem 0 1.6rem}
+.quote-scope div {padding:.6rem 0;border-top:1px solid var(--line)}
+.quote-scope dt {font-weight:600}
+.quote-scope dd {margin:.3rem 0 0;color:var(--quiet);line-height:1.45}

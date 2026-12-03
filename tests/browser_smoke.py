@@ -29,7 +29,7 @@ LOCAL_TEMP = ROOT / ".local"
 PRODUCTS = {
     "trivio": "Trivio",
     "sav-live": "Sav Live",
-    "erp": "ERP System",
+    "erp": "Sav Tech ERP",
     "vision": "Object Detection",
 }
 
@@ -90,7 +90,7 @@ def check_particle_hero(page):
     field = canvas.bounding_box()
     assert all(abs(hero[k] - field[k]) < 2 for k in ("x", "y", "width", "height")), "Grains must cover the whole hero"
     page.wait_for_selector('#sand[data-ready=true]')
-    # Probe the bright left shoulder. Compare total light before, during and after a brush stroke.
+    # Verify an actual pointer sweep reaches the renderer on the bright left shoulder.
     probe = """() => {
       const field=document.querySelector('#sand'), copy=document.createElement('canvas');
       copy.width=field.width; copy.height=field.height;
@@ -104,19 +104,21 @@ def check_particle_hero(page):
     assert idle > 10, "Disk should be visible before interacting"
     x = field['x'] + field['width'] * .33
     y = field['y'] + field['height'] * .42
-    page.mouse.move(x, y)
-    page.wait_for_function(probe.replace('return sum;', f'return sum > {idle * 1.10 + 20};'))
-    peak = page.evaluate(probe)
-    page.wait_for_timeout(600)
+    page.mouse.move(x-100, y)
+    page.mouse.move(x, y, steps=12)
+    page.wait_for_function("""() => {
+      const gl=document.querySelector('#sand').getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
+      const end=gl.getUniform(p,gl.getUniformLocation(p,'brush[0]'));
+      const start=gl.getUniform(p,gl.getUniformLocation(p,'starts[0]'));
+      return end[3]>0 && end[0]>start[0];
+    }""")
     gl_hover = """() => {
       const gl=document.querySelector('#sand').getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
       return gl.getUniform(p,gl.getUniformLocation(p,'hoverPoint'))[2];
     }"""
-    assert page.evaluate(gl_hover) > .9, "A stationary pointer should keep neighbouring grains displaced"
+    page.wait_for_function(f"({gl_hover})() > .9")
     page.mouse.move(0,0)
-    page.wait_for_timeout(900)
-    assert page.evaluate(gl_hover) < .02
-    assert page.evaluate(probe) < peak, "Pointer glow should subside as grains return to their wave"
+    page.wait_for_function(f"({gl_hover})() < .02")
     page.mouse.move(1,1)
     page.locator("html").evaluate("e => e.dataset.theme='light'")
     page.wait_for_timeout(120)
@@ -166,6 +168,10 @@ def check_routes(browser, url, shots):
         assert page.evaluate("async () => (await document.fonts.ready).check('16px Orbitron')")
         current_link = wrapper.locator('a[aria-current="location"]')
         assert current_link.inner_text() == "Home"
+        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(191, 244, 94)"
+        for label, fragment in [('Agency','agency'),('Pricing','pricing'),('Contact Us','contact')]:
+            assert wrapper.get_by_role('link', name=label, exact=True).get_attribute('href') == '/#'+fragment
+            assert page.locator('#'+fragment).count() == 1
         screenshot(page, shots, "home-desktop")
         handle = page.get_by_role("scrollbar", name="Scroll vertically")
         page.mouse.move(1438, 205)
@@ -199,7 +205,11 @@ def check_routes(browser, url, shots):
             assert page.locator("h1").count() == 1, f"{slug} must have one primary heading"
             assert page.get_by_role("heading", level=1, name=title + ".", exact=False).count() == 1
             assert page.get_by_role("heading", name="Technology stack").is_visible()
-            assert page.locator("main header ul li").count() >= 3
+            logos = page.locator("main header ul li img")
+            assert logos.count() == 5
+            for src in logos.evaluate_all("items => items.map(e=>e.src)"):
+                assert page.request.get(src).status == 200
+            assert page.get_by_role("heading",name="Illustrative productivity scenario").count() == 1
             assert page.get_by_label(title + " in numbers").locator("dd").count() >= 2
             workflow = page.get_by_role("region", name="How " + title + " works.")
             assert workflow.get_by_role("listitem").count() == 3
@@ -230,10 +240,8 @@ def check_routes(browser, url, shots):
         motion_page.wait_for_function("document.querySelector('#primary-links').dataset.pill==='active'")
         chapters = motion_page.locator('#services [data-chapter]')
         assert chapters.count() == 8
-        images = chapters.locator('img').evaluate_all("imgs => imgs.map(i=>i.getAttribute('src'))")
-        assert len(set(images)) == 8
-        for image in images:
-            assert motion_page.request.get(url + image).status == 200
+        studies = chapters.locator('[data-study]').evaluate_all("items => items.map(e=>e.dataset.study)")
+        assert len(set(studies)) == 8
         target = chapters.nth(1)
         panel = chapters.first.locator('[data-panel]')
         def seek(fraction):
@@ -244,7 +252,10 @@ def check_routes(browser, url, shots):
         seek(.35)
         after = panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a")
         assert after < before - .008, (before, after)
+        seek(.14)
+        motion_page.wait_for_function("document.querySelectorAll('[data-chapter]')[1].dataset.phase==='2'")
         seek(.85)
+        motion_page.wait_for_function("Number(document.querySelectorAll('[data-chapter]')[1].dataset.phase||0)===0")
         assert panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a") > after
         motion_page.emulate_media(reduced_motion="reduce")
         assert target.evaluate("e=>getComputedStyle(e).position") == "relative"
@@ -461,6 +472,7 @@ def check_showcase(browser, url):
             page.wait_for_url("**" + expected)
             page.goto(url, wait_until="load")
             strip = page.get_by_role("region", name="Our stack and capabilities")
+            assert strip.locator("img").count() == 0, "Stack slider must remain text only"
             assert strip.get_by_role("list", name="Technology stack").count() == 1
             row = strip.get_by_role("list").first.locator("..")
             assert row.evaluate("e=>getComputedStyle(e).animationName") == "none"

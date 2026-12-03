@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { products } from '../../../lib/catalog';
 import { ProductWorkflow } from './ProductWorkflow';
+import StackLogo from '../../../components/StackLogo';
 import ScrollMain from '../../../components/ScrollMain';
 import styles from './product.module.css';
 
@@ -26,6 +27,11 @@ export default async function ProductPage({ params }: Props) {
   const index = products.indexOf(product);
   const next = products[(index + 1) % products.length];
 
+  const benefit = product.benefit;
+  const gain = ((benefit.beforeSeconds / benefit.afterSeconds - 1) * 100).toFixed(1);
+  const weeklyHours = ((benefit.beforeSeconds - benefit.afterSeconds) * benefit.weeklyVolume / 3600).toFixed(1);
+  const duration = (seconds: number) => Math.floor(seconds/60) + 'm ' + String(seconds%60).padStart(2,'0') + 's';
+
   return <ScrollMain key={product.slug} className={styles.main}>
     <div className={styles.wrap}>
       <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#products">Products</Link><span aria-hidden="true">/</span><span>{product.name}</span></nav>
@@ -40,14 +46,25 @@ export default async function ProductPage({ params }: Props) {
             </div>)}
           </dl>
           <p className={styles.figureNote}>{product.figureNote}</p>
+          <a className={styles.impactLink} href="#benefits-title"><span>Illustrative time saving</span>
+            <strong>{duration(benefit.beforeSeconds - benefit.afterSeconds)}</strong> {benefit.savingLabel} <span aria-hidden="true">↓</span></a>
           <h2 className={styles.stackLabel}>Technology stack</h2>
-          <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
+          <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}><StackLogo name={tool} />{tool}</li>)}</ul>
         </div>
         <figure className={styles.visual}>
-        <img src={product.image} width="1586" height="992" alt={`${product.name} interface`} />
+        <img src={product.image} width={slug === 'erp' ? 1920 : 1586} height={slug === 'erp' ? 950 : 992} alt={`${product.name} interface`} />
         <figcaption>{product.caption}</figcaption>
         </figure>
       </header>
+      <section className={styles.workflow} aria-labelledby="benefits-title">
+        <div><p className={styles.eyebrow}>Benefits</p><h2 id="benefits-title">{benefit.title}<span>.</span></h2>
+          <p className={styles.benefitCopy}>{benefit.detail}</p></div>
+        <div><h3 className={styles.stackLabel}>Illustrative productivity scenario</h3>
+          <dl className={styles.figures}><div><dt>More {benefit.unit} per hour</dt><dd>+{gain}%</dd></div>
+            <div><dt>Staff hours saved per week</dt><dd>{weeklyHours} h</dd></div></dl>
+          <p className={styles.figureNote}>Suppose one {benefit.task} takes {duration(benefit.beforeSeconds)} today and {duration(benefit.afterSeconds)} with {product.name}.
+            At {benefit.weeklyVolume} {benefit.unit} a week, that saves {weeklyHours} staff hours. These figures model that task using assumed times and volume.</p></div>
+      </section>
       <section className={styles.workflow} aria-labelledby="workflow-title">
         <h2 id="workflow-title">How {product.name} works<span>.</span></h2>
         <ProductWorkflow key={product.slug} steps={product.workflow} />
@@ -57,7 +74,7 @@ export default async function ProductPage({ params }: Props) {
         <h2 id="project-cta-title">Have a problem like this to solve<span>?</span></h2>
         <div className={styles.actions}>
           <button type="button" data-plan={product.detail} className="action action-primary">Plan a project <span aria-hidden="true">↗</span></button>
-          <button type="button" data-contact className="action action-secondary">Contact the studio <span aria-hidden="true">↗</span></button>
+          <button type="button" data-contact className="action action-secondary">Contact the agency <span aria-hidden="true">↗</span></button>
         </div>
       </section>
       <Link className={styles.next} href={`/products/${next.slug}`}><span>Next product</span><strong>{next.name} ↗</strong></Link>

@@ -4,7 +4,11 @@ A Next.js and TypeScript agency site with a WebGL particle hero, a GSAP gallery 
 
 ## Run locally
 
-Run `docker compose up --build -d --wait` and open [the local studio](http://127.0.0.1:4390). Set `SAVTECH_PORT` to choose another local port. Run `docker compose logs -f web` to see server output and `docker compose down` to stop it. Compose stores inquiries in the `savtech_inquiries` named volume across container replacements. The `down -v` option deletes this volume and its records.
+Run `docker compose up --build -d --wait` and open [the local agency](http://127.0.0.1:4390). Set `SAVTECH_PORT` to choose another local port. Run `docker compose logs -f web` to see server output and `docker compose down` to stop it. Compose stores inquiries in the `savtech_inquiries` named volume across container replacements. The `down -v` option deletes this volume and its records.
+
+## Public testing preview
+
+Build the local image first, then run `docker compose -f compose.staging.yaml up -d --wait`. The staging app has its own inquiry volume. Read the temporary HTTPS address from `docker compose -f compose.staging.yaml logs tunnel`. The address requires the host, Docker and tunnel to stay online and can change when the tunnel restarts.
 
 ## Develop on the host
 
@@ -16,7 +20,7 @@ The Node runtime handles `POST /api/inquiries` and saves each accepted inquiry a
 
 ## Sav Live
 
-From the Savtech website entry in Sav Live, obtain its public widget key, register the site's allowed origin, and enable its inbox. Set `NEXT_PUBLIC_SAV_LIVE_ORIGIN` to the Sav Live origin that serves `/widget.js` and `NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY` to that site's public widget key before building. The widget supplies its own chat launcher. The direct studio contact form is available independently.
+From the Savtech website entry in Sav Live, obtain its public widget key, register the site's allowed origin, and enable its inbox. Set `NEXT_PUBLIC_SAV_LIVE_ORIGIN` to the Sav Live origin that serves `/widget.js` and `NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY` to that site's public widget key before building. The widget supplies its own chat launcher. The direct agency contact form is available independently.
 
 ## Verification
 

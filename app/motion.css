@@ -55,7 +55,7 @@
   }
   .service-list details[open]::details-content {block-size:auto;opacity:1;transition-duration:200ms}
 }
-@media (max-width:799px) and (prefers-reduced-motion:no-preference) {
+@media (max-width:1099px) and (prefers-reduced-motion:no-preference) {
   #primary-links {
     transform-origin:50% 0%;opacity:0;scale:.95;translate:0 -.4rem;pointer-events:none;
     transition:opacity 160ms ease-in,scale 160ms ease-in,translate 160ms ease-in,display 160ms allow-discrete;

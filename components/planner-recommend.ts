@@ -6,7 +6,7 @@ export const SERVICES = [
 export const PROJECTS = {
   trivio: { title: 'Trivio', services: ['Custom Software'], signal: /\b(task boards?|project boards?|assign (work|tasks?)|task management|project management|review (submissions?|tasks?|work))\b/i, reason: 'Trivio organizes assigned work and reviews in a team workspace.' },
   'sav-live': { title: 'Sav Live', services: ['Custom Software', 'Web Development'], signal: /\b(live[ -]?chat|support (inbox|team|chat|conversations?)|customer (conversations?|support|chat|messages?)|visitor (chat|messages?)|lost conversations?|conversation history)\b/i, reason: 'Sav Live keeps visitor conversations and support replies in one inbox.' },
-  erp: { title: 'ERP System', services: ['Custom Software'], signal: /\b(erp|inventory|stock|invoic(e|es|ing)|distributors?|accounting)\b/i, reason: 'The ERP system connects inventory, sales and accounts for distributors.' },
+  erp: { title: 'Sav Tech ERP', services: ['Custom Software'], signal: /\b(erp|inventory|stock|invoic(e|es|ing)|distributors?|accounting)\b/i, reason: 'The ERP system connects inventory, sales and accounts for distributors.' },
   vision: { title: 'Object Detection', services: ['AI & Automation'], signal: /\b(object detection|detect objects?|computer vision|camera (detection|monitoring|alerts?|feed)|webcam|video recognition)\b/i, reason: 'Object Detection explores local camera recognition and alerts.' },
 } as const;
 

@@ -29,6 +29,54 @@ def check_grain_coverage(page):
     print(page.viewport_size, stats)
 
 
+def check_brush_displacement(page):
+    """Track a single grain through the live shader with the ambient wave held fixed."""
+    shifts = page.locator('#sand').evaluate("""canvas => {
+      const gl = canvas.getContext('webgl'), program = gl.getParameter(gl.CURRENT_PROGRAM);
+      const u = name => gl.getUniformLocation(program, name);
+      const [width, height] = gl.getUniform(program, u('size'));
+      const index = gl.getAttribLocation(program, 'grain');
+      const dpr = canvas.width / width;
+      gl.disableVertexAttribArray(index);
+      gl.vertexAttrib4f(index, .5, .5, 1, .5);
+      const readPoint = () => {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.POINTS, 0, 1);
+        const x0 = Math.floor(canvas.width / 2) - 160, y0 = Math.floor(canvas.height / 2) - 160;
+        const pixels = new Uint8Array(320 * 320 * 4);
+        gl.readPixels(x0, y0, 320, 320, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        let sum = 0, x = 0, y = 0;
+        for (let i = 3; i < pixels.length; i += 4) {
+          const n = (i - 3) / 4, a = pixels[i];
+          x += a * (x0 + n % 320 + .5);
+          y += a * (canvas.height - y0 - Math.floor(n / 320) - .5);
+          sum += a;
+        }
+        if (!sum) throw Error('Test grain was not rendered');
+        return [x / sum / dpr, y / sum / dpr];
+      };
+      gl.uniform1f(u('time'), 2);
+      gl.uniform3f(u('hoverPoint'), 0, 0, 0);
+      const [x, y] = readPoint();
+      const shifts = {};
+      for (const distance of [25, 75, -75, 235]) {
+        gl.uniform2f(u('starts[0]'), x - 100, y - distance);
+        gl.uniform4f(u('brush[0]'), x + 65, y - distance, 1.94, .7);
+        const point = readPoint();
+        shifts[distance] = [point[0] - x, point[1] - y];
+      }
+      gl.uniform4f(u('brush[0]'), 0, 0, -100, 0);
+      gl.uniform3f(u('hoverPoint'), x, y - 65, 1);
+      shifts.hold = readPoint()[1] - y;
+      gl.enableVertexAttribArray(index);
+      return shifts;
+    }""")
+    print("Brush displacement in CSS pixels:", shifts, flush=True)
+    assert shifts['25'][0] > 23 and shifts['25'][1] > 16, shifts
+    assert shifts['75'][1] > 12 and shifts['-75'][1] < -12, shifts
+    assert shifts['hold'] > 16 and max(map(abs, shifts['235'])) < 2, shifts
+
+
 def check_playback(page):
     page.wait_for_selector('#sand[data-ready=true]')
     progress = """() => {
@@ -47,7 +95,7 @@ def check_playback(page):
     first = canvas.evaluate('c=>c.toDataURL()')
     page.wait_for_timeout(200)
     assert canvas.evaluate('c=>c.toDataURL()') != first, "Rendered grains should travel"
-    page.locator('#studio').scroll_into_view_if_needed()
+    page.locator('#agency').scroll_into_view_if_needed()
     page.wait_for_timeout(200)
     stopped = now()
     page.wait_for_timeout(180)
@@ -67,6 +115,8 @@ if __name__ == '__main__':
         browser = playwright.chromium.launch(channel="msedge", headless=True)
         page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
         page.goto(sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:4390/')
+        page.wait_for_selector('#sand[data-ready=true]')
+        check_brush_displacement(page)
         for width, height in ((1280,800), (390,844), (1920,900)):
             page.set_viewport_size({'width':width, 'height':height})
             page.wait_for_function("document.querySelector('#sand').width === innerWidth")

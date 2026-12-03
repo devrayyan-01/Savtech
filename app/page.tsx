@@ -29,8 +29,22 @@ export default function Home() {
     <section id="services" className="light"><div className="wrap block"><div className="section-title"><h2>Services<span>.</span></h2></div>
       <ServiceChapters />
     </div></section>
-    <section className="wrap block studio" id="studio" data-reveal="group"><div><p className="meta">The studio</p><h2>Meet Savtech<span>.</span></h2></div>
-      <div><p>We design and build digital products, AI systems and software for everyday business operations.</p><p>Tell us what your team is trying to change. Our project planner will help you outline a brief you can edit and share.</p><div className="studio-actions"><button className="action action-primary" data-plan>Plan a project <span aria-hidden="true">↗</span></button><button className="action action-secondary" data-contact>Contact the studio</button></div></div>
+    <div id="studio" aria-hidden="true" />
+    <section className="wrap block agency" id="agency" data-reveal="group"><div><p className="meta">The agency</p><h2>Meet Savtech<span>.</span></h2></div>
+      <div><p>We design and build digital products, AI systems and software for everyday business operations.</p><p>Tell us what your team is trying to change. Our project planner will help you outline a brief you can edit and share.</p><div className="agency-actions"><button className="action action-primary" data-plan>Plan a project <span aria-hidden="true">↗</span></button><button className="action action-secondary" data-contact>Contact the agency</button></div></div>
+    </section>
+    <section id="pricing" className="wrap block agency inquiry-section" aria-labelledby="pricing-title" data-reveal="group">
+      <div><p className="meta">Pricing</p><h2 id="pricing-title">A quote for your project<span>.</span></h2></div>
+      <div><p>A new storefront, a mobile app and an integration each take different work. We price your project around its scope.</p>
+        <dl className="quote-scope"><div><dt>What you need</dt><dd>The features, design work and integrations your team needs.</dd></div>
+          <div><dt>What you already have</dt><dd>The brand assets, content and systems we can build on.</dd></div>
+          <div><dt>When you need it</dt><dd>Your launch date and which features should ship first.</dd></div></dl>
+        <button className="action action-primary" data-plan>Build my quote brief <span aria-hidden="true">↗</span></button></div>
+    </section>
+    <section id="contact" className="wrap block agency inquiry-section" aria-labelledby="contact-title" data-reveal="group">
+      <div><p className="meta">Contact us</p><h2 id="contact-title">Talk to Savtech<span>.</span></h2></div>
+      <div><p>Tell us what you’re working on and where you could use a hand.</p>
+        <button className="action action-primary" data-contact>Send an inquiry <span aria-hidden="true">↗</span></button></div>
     </section>
   </ScrollMain>;
 }

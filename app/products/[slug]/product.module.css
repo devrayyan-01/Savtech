@@ -8,7 +8,7 @@
 .lead,.steps p {margin:0;max-width:50ch;color:var(--quiet);font-size:clamp(1rem,1.3vw,1.16rem);line-height:1.55}
 .stackLabel {margin:1.65rem 0 .65rem}
 .stack {display:flex;gap:.4rem;flex-wrap:wrap;padding:0;margin:0;list-style:none}
-.stack li {padding:.37rem .72rem;background:var(--surface);border-radius:1rem;font-size:.86rem}
+.stack li {display:inline-flex;align-items:center;gap:.45rem;padding:.37rem .72rem;background:var(--surface);border-radius:1rem;font-size:.86rem}
 .visual img {display:block;width:100%;height:auto;border-radius:.75rem;border:1px solid var(--line)}
 .visual figcaption {margin-top:.65rem;color:var(--quiet);font-size:.82rem}
 .workflow {display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(2rem,4vw,5rem);padding:clamp(3rem,6vw,6rem) 0;border-bottom:1px solid var(--line)}
@@ -40,3 +40,12 @@
 @media(prefers-reduced-motion:no-preference){.hero {animation:product-arrival 230ms ease-out both}}
 @keyframes product-arrival {from{opacity:0}to{opacity:1}}
 @media(max-width:800px){.hero,.workflow{grid-template-columns:minmax(0,1fr);gap:1.8rem}.hero h1{max-width:18ch}.visual{max-width:42rem}}
+
+.benefitCopy {margin:.9rem 0 0;max-width:45ch;color:var(--quiet);line-height:1.55}
+.workflow .stackLabel {margin:0}
+.workflow .eyebrow {margin-bottom:.8rem}
+
+.impactLink {display:block;width:fit-content;margin-top:1.15rem;border-left:2px solid var(--lime);padding:.25rem .8rem;font-size:.88rem;color:var(--ink)}
+.impactLink span:first-child {display:block;color:var(--quiet);font-size:.77rem;margin-bottom:.25rem}
+.impactLink strong {font-variant-numeric:tabular-nums;font-size:1.15rem}
+.impactLink:is(:hover,:focus-visible) strong {text-decoration:underline}
