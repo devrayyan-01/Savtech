@@ -13,7 +13,7 @@
 :root {
   --surface:#1c221a;
   color-scheme: dark;
-  --ground: #0c100a; --forest: #242a20; --lime: #bce957; --ink: #e8e9e1;
+  --ground: #0c100a; --forest: #242a20; --lime: #bff052; --ink: #e8e9e1;
   --paper: #e8e9e1; --quiet: #bdc9b0; --line: #36462b;
   --edge: clamp(20px, 5.2vw, 88px);
   background: var(--ground); color: var(--ink); font-family: Space, Arial, sans-serif;
@@ -85,10 +85,6 @@ footer { display:flex; align-items:center; justify-content:space-between; border
   .agency { grid-template-columns:1fr; gap:24px }
   .service-list { columns:1 }
 }
-:root[data-theme=light] {
-  color-scheme:light; --ground:#fdfff9; --surface:#eff6e5; --paper:#f3f8ec;
-  --ink:#11190b; --quiet:#45563a; --line:#a5b794;
-}
 .site-header {position:sticky;top:0;z-index:8;padding:clamp(8px,1vh,12px) clamp(12px,1.55vw,26px) 5px;background:transparent;pointer-events:none}
 .top { position:relative; pointer-events:auto; width:100%; min-height:46px; margin:0;
   display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:0;
@@ -111,15 +107,6 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 .header-actions{justify-self:end;display:flex;align-items:center;gap:clamp(4px,.9vw,16px)}
 .top .contact{font-size:.84rem;padding:6px 13px;gap:8px;min-height:32px}
 .nav-trigger{display:none}
-.theme-switch {display:inline-flex;align-items:center;gap:7px;min-height:44px;background:transparent;border:0;border-radius:50px;padding:4px;font-size:.84rem;white-space:nowrap}
-.theme-switch i {position:relative;width:44px;height:24px;border-radius:20px;border:1px solid #26301e;background:var(--lime)}
-.theme-switch i b {position:absolute;top:3px;left:3px;width:16px;height:16px}
-.theme-switch em {display:block;width:100%;height:100%;background:#1a2115;border-radius:50%}
-:root[data-theme=light] .theme-switch i b {transform:translateX(20px)}
-@media(prefers-reduced-motion:no-preference){.theme-switch i b{transition:transform .2s ease-in-out}}
-
-:root[data-theme=light] .meta{background:#11190b;border-radius:.13em;padding-inline:.06em}
-:root[data-theme=light] .brand img {filter:drop-shadow(0 1px .6px #475736)}
 #project-form,.send {border-radius:100px}
 [id]{scroll-margin-top:100px}
 @media(max-width:1099px){
@@ -128,37 +115,33 @@ footer { display:flex; align-items:center; justify-content:space-between; border
   .nav-trigger{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:10px;font-size:.86rem}
   #primary-links{display:none;position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);padding:5px;min-width:145px;background:var(--ground);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 24px #0002}
   #primary-links[data-open=true]{display:grid}
-  .theme-switch span{display:none}.top .contact{margin:0}
+  .top .contact{margin:0}
   [id]{scroll-margin-top:120px}
 }
 
 /* The same distant star field remains visible between the agency sections. */
-body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#bce95743}
+body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#bff05243}
 body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(circle at 16% 32%,var(--star) 0 .7px,transparent 1.25px) 0 0/157px 193px,
     radial-gradient(circle at 75% 18%,var(--dust) 0 .8px,transparent 1.4px) 0 0/313px 241px,
     radial-gradient(circle at 45% 88%,var(--star) 0 .65px,transparent 1.2px) 0 0/221px 167px,
     radial-gradient(ellipse at 87% 68%,#94ef2812,transparent 53%)}
-:root[data-theme=light] body {--star:#35433148;--dust:#6b87234d}
 .hero {width:min(100%,100vw);min-height:clamp(30rem,82svh,56rem);display:grid;place-items:center;padding:4rem 0;text-align:center;color:var(--ink)}
 .hero-art{position:absolute;inset:0;container-type:size;pointer-events:none;mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent)}
 #sand,.hero-art::before{position:absolute;inset:0;width:100%;height:100%}
 .hero-art::before{content:'';background:url('/assets/black-hole-poster.webp') center / max(100%,150cqh) 100% no-repeat}
 #sand:not([data-ready=true]){opacity:0}
 .hero-art:has(canvas[data-ready=true])::before{display:none}
-:root[data-theme=light] .hero-art::before{background-image:url('/assets/black-hole-poster-light.webp')}
 .hero-inner {position:relative;isolation:isolate;width:min(calc(100% - 2rem),60rem);padding:0;text-shadow:0 1px 5px var(--ground)}
 .hero-inner::before {content:'';position:absolute;inset:-16% 2%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--ground) 68%,transparent),transparent 72%)}
 .hero-inner {align-self:center;translate:0 -1.3svh}
 .hero h1 {font:560 clamp(2.375rem,5.45vw,5rem)/1.1 Orbitron,Space,sans-serif;letter-spacing:-.049em}
 .hero h1 em {color:var(--lime);font-style:normal;font-weight:690}
-:root[data-theme=light] .hero h1 em {color:var(--ink);background:linear-gradient(transparent 77%,var(--lime) 77% 94%,transparent 94%)}
 .hero-proof {max-width:48ch;margin:1.1rem auto 0;color:var(--ink);font-size:clamp(.95rem,1.3vw,1.125rem);text-wrap:balance;line-height:1.45}
 .hero-links {display:flex;align-items:center;justify-content:center;gap:24px}
 .project-intake {border-top:1px solid var(--line);display:grid;grid-template-columns:47% 47%;align-items:center;gap:6%;padding-block:clamp(35px,5vw,76px)}
 .project-intake h2 {max-width:22ch;font-size:clamp(1.6875rem,3.2vw,2.875rem);letter-spacing:-.05em}
 .project-intake #project-form {width:100%;max-width:36.25rem;margin:0;justify-self:end}
-@media(min-width:700px) and (max-width:900px){.top .theme-switch span{display:none}}
 @media(max-width:599px){
   .hero {min-height:clamp(29rem,78svh,43rem)}
   .project-intake {grid-template-columns:1fr;gap:20px}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { products } from '../../../lib/catalog';
+import { productRecords } from '../../../lib/product-records';
 import { ProductWorkflow } from './ProductWorkflow';
 import StackLogo from '../../../components/StackLogo';
 import ScrollMain from '../../../components/ScrollMain';
@@ -30,6 +31,7 @@ export default async function ProductPage({ params }: Props) {
   const next = products[(index + 1) % products.length];
 
   const benefit = product.benefit;
+  const records = productRecords[product.slug];
   const gain = ((benefit.beforeSeconds / benefit.afterSeconds - 1) * 100).toFixed(1);
   const weeklyHours = ((benefit.beforeSeconds - benefit.afterSeconds) * benefit.weeklyVolume / 3600).toFixed(1);
   const duration = (seconds: number) => Math.floor(seconds/60) + 'm ' + String(seconds%60).padStart(2,'0') + 's';
@@ -55,6 +57,15 @@ export default async function ProductPage({ params }: Props) {
         </div>
         <figure className={styles.visual}>
         <ProductScreen product={product} alt={`${product.name} dashboard. ${product.caption}.`} />
+        <div className={styles.records}>
+          <table>
+            <caption>{records.title}</caption>
+            <thead><tr>{records.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+            <tbody>{records.rows.map(([name, value, status]) => <tr key={name}>
+              <th scope="row">{name}</th><td>{value}</td><td>{status}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
         <figcaption>{product.caption}</figcaption>
         </figure>
       </header>

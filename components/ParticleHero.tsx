@@ -11,7 +11,7 @@ const trailSamples = 9;
 const vertexSource = `
 attribute vec4 grain;
 uniform vec2 size;
-uniform float time, density, lightMode, still, journey;
+uniform float time, density, still, journey;
 uniform vec4 brush[${trailSamples}];
 uniform vec2 starts[${trailSamples}];
 uniform vec3 hoverPoint;
@@ -95,22 +95,19 @@ void main(){
   vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
   float diameter = .67+1.25*brightness+.62*seed;
-  gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode),.8,5.);
+  gl_PointSize=density*clamp(diameter*(width/990.),.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
   vec3 night = mix(lime*.68,lime,smoothstep(.09,.65,level));
   float glint = smoothstep(.66,.96,seed)*smoothstep(.42,.88,level);
   vec3 highlight = mix(lime,vec3(1.,.99,.86),.18);
   night = mix(night,highlight,.24*glint);
-  // On white, the green body keeps its silhouette while the brightest bands catch lime.
-  vec3 daylight = mix(lime*vec3(.17,.28,.13),lime*vec3(.53,.69,.38),smoothstep(.18,.86,level));
-  daylight = mix(daylight,lime,max(glint,.75*heat));
-  tint = mix(mix(night,highlight,plume*.55),daylight,lightMode);
+  tint = mix(night,highlight,plume*.55);
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
   edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
   float fringe = smoothstep(.025,.25,brightness);
   float opening = smoothstep(3.,13.,length(pos-hoverPoint.xy));
   float cleared = (1.-opening)*hoverPoint.z;
-  opacity=min(.99,mix(.26,.23,lightMode)+.82*sqrt(brightness)+heat*.60)*edge*fringe
+  opacity=min(.99,.26+.82*sqrt(brightness)+heat*.60)*edge*fringe
         * (1.-cleared*(1.-still));
 }`;
 const fragmentSource = `
@@ -208,7 +205,7 @@ export default function ParticleHero() {
     gl.enableVertexAttribArray(grain);gl.vertexAttribPointer(grain,4,gl.FLOAT,false,0,0);
     const uniform=(name:string)=>gl.getUniformLocation(program,name);
     const clock=uniform('time'), brushUniform=uniform('brush[0]'), startsUniform=uniform('starts[0]');
-    const size=uniform('size'), density=uniform('density'), light=uniform('lightMode'), still=uniform('still');
+    const size=uniform('size'), density=uniform('density'), still=uniform('still');
     const rgb=getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().slice(1);
     gl.uniform3f(uniform('lime'),parseInt(rgb.slice(0,2),16)/255,parseInt(rgb.slice(2,4),16)/255,parseInt(rgb.slice(4,6),16)/255);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -252,7 +249,6 @@ export default function ParticleHero() {
     };
     const sync=()=>{
       cancelAnimationFrame(frame);frame=0;lastFrame=performance.now();
-      gl.uniform1f(light,document.documentElement.dataset.theme==='light'?1:0);
       gl.uniform1f(still,reduced.matches?1:0);
       if(visible && !document.hidden && count) frame=requestAnimationFrame(draw);
     };
@@ -264,7 +260,6 @@ export default function ParticleHero() {
       if(hovering) locatePointer();
       gl.uniform1f(density,dpr);sync();
     });
-    const theme=new MutationObserver(sync);
     const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
     function locatePointer(){
       if(!canvas || !hovering) return;
@@ -315,7 +310,7 @@ export default function ParticleHero() {
       count=points.length/4;sync();
     };
     image.src='/assets/black-hole.webp';
-    resize.observe(canvas);visibility.observe(hero);theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    resize.observe(canvas);visibility.observe(hero);
     hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move);
     hero.addEventListener('pointerleave',release);hero.addEventListener('pointercancel',release);
     hero.addEventListener('pointerup',touchEnd);
@@ -325,7 +320,7 @@ export default function ParticleHero() {
     const lost=()=>{delete canvas.dataset.ready;cancelAnimationFrame(frame);count=0;};
     canvas.addEventListener('webglcontextlost',lost);
     return ()=>{
-      passage.kill();image.onload=null;resize.disconnect();visibility.disconnect();theme.disconnect();cancelAnimationFrame(frame);
+      passage.kill();image.onload=null;resize.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
       hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerdown',move);
       hero.removeEventListener('pointerleave',release);hero.removeEventListener('pointercancel',release);
       hero.removeEventListener('pointerup',touchEnd);

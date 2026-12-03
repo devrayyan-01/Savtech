@@ -1,10 +1,9 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Planner from '../components/Planner';
 import SavLive from '../components/SavLive';
 import HeaderNav from '../components/HeaderNav';
 import ScrollHandles from '../components/ScrollHandles';
-import ThemeSwitch from '../components/ThemeSwitch';
 import HoverIcon from '../components/HoverIcon';
 import './globals.css';
 import './planner.css';
@@ -23,12 +22,12 @@ function Brand() {
 }
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html: `(function(){var m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';try{m=localStorage.getItem('savtech-theme')||m}catch{}document.documentElement.dataset.theme=m})();`}} /></head><body>
+  return <html lang="en" data-theme="dark"><body>
     <a className="skip" href="#main">Skip to content</a>
     <header className="site-header"><div className="top">
       <Brand />
       <HeaderNav />
-      <div className="header-actions"><ThemeSwitch />
+      <div className="header-actions">
         <button className="contact" data-contact aria-label="Get in touch"><span className="contact-label">Get in touch</span><HoverIcon name="upRight" /></button>
       </div>
     </div></header>

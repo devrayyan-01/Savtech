@@ -30,19 +30,19 @@ export default async function PortfolioPage({ searchParams }: {
     </nav>
     <div className={styles.grid}>
       {entries.map((entry, index) => {
-        const caseStudy = entry.href.startsWith('/products/');
+        const product = entry.kind === 'Product';
         return <article id={entry.id} key={entry.id} className={styles.project}>
-          <a className={styles.mount} href={caseStudy ? entry.href : entry.image}
-            aria-label={caseStudy ? `Explore ${entry.title}` : `View ${entry.title} at full size`}>
-            <ThemedPicture image={entry.image} lightImage={entry.lightImage} alt={entry.alt}
+          <a className={styles.mount} href={entry.href}
+            aria-label={`Explore ${entry.title}`}>
+            <ThemedPicture image={entry.image} alt={entry.alt}
               loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
           </a>
           <div className={styles.details}>
             <p className={styles.category}>{entry.service} <span>·</span> {entry.kind}</p>
             <h2>{entry.title}</h2>
             <p>{entry.description}</p>
-            <a href={caseStudy ? entry.href : entry.image} className={styles.open}>
-              {caseStudy ? 'Explore project' : 'View artwork'} <HoverIcon name="upRight" />
+            <a href={entry.href} className={styles.open}>
+              {product ? 'Explore product' : 'View design'} <HoverIcon name="upRight" />
             </a>
           </div>
         </article>;

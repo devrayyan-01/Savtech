@@ -13,7 +13,7 @@ export default function HeaderNav() {
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState('Home');
   const pathname = usePathname();
-  const active = pathname === '/' ? section : pathname === '/portfolio' || pathname.startsWith('/products/') ? 'Portfolio' : pathname.startsWith('/services-preview') ? 'Services' : '';
+  const active = pathname === '/' ? section : pathname.startsWith('/portfolio') || pathname.startsWith('/products/') ? 'Portfolio' : pathname.startsWith('/services-preview') ? 'Services' : '';
   const nav = useRef<HTMLElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);

@@ -220,12 +220,12 @@ export default function PortfolioGallery() {
             <p className={styles.eyebrow}>{number(index)} / {total} <span>·</span> {entry.service}</p>
             <h3>{entry.title}</h3>
             <p className={styles.detail}>{entry.description}</p>
-            <Link href={entry.href} className={styles.open}>Explore project <HoverIcon name="upRight" /></Link>
+            <Link href={entry.href} className={styles.open}>{entry.kind === 'Product' ? 'Explore product' : 'View work'} <HoverIcon name="upRight" /></Link>
           </div>
           <div className={styles.previewSlot}>
             <div className={styles.glassFrame}>
               <div className={styles.frameTop}><span className={styles.frameDots}><i /><i /><i /></span><span>{entry.kind}</span><span>{entry.service}</span></div>
-              <ThemedPicture image={entry.image} lightImage={entry.lightImage} alt={entry.alt} loading="lazy" draggable={false} />
+              <ThemedPicture image={entry.image} alt={entry.alt} loading="lazy" draggable={false} />
             </div>
           </div>
         </article>)}

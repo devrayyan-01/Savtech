@@ -10,6 +10,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -83,7 +84,7 @@ def assert_no_horizontal_overflow(page, label):
 
 
 def check_particle_hero(page):
-    page.locator("html").evaluate("e => e.dataset.theme='dark'")
+    assert page.locator("html").get_attribute("data-theme") == "dark"
     canvas = page.locator("#sand")
     canvas.wait_for(state="visible")
     hero = page.locator(".hero").bounding_box()
@@ -128,22 +129,6 @@ def check_particle_hero(page):
     page.locator("#primary-links a").first.hover()
     page.wait_for_function(f"({gl_hover})() < .02")
     page.mouse.move(1,1)
-    page.locator("html").evaluate("e => e.dataset.theme='light'")
-    page.wait_for_timeout(120)
-    edges = page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => {
-        const source = document.querySelector('#sand'), copy = document.createElement('canvas');
-        copy.width = source.width; copy.height = source.height;
-        const ctx = copy.getContext('2d');
-        ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
-        ctx.fillRect(0,0,copy.width,copy.height); ctx.drawImage(source,0,0);
-        const pixels=ctx.getImageData(0,0,copy.width,copy.height).data;
-        let visible=0;
-        for(let i=0;i<pixels.length;i+=4) {
-            if(pixels[i+1]<185 && pixels[i+1]>pixels[i]+8 && pixels[i+1]>pixels[i+2]+25) visible++;
-        }
-        resolve(visible);
-    }))""")
-    assert edges > 2000, f"Insufficient contrast in the light-theme particle bands: {edges}"
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_timeout(100)
     still=canvas.screenshot()
@@ -156,9 +141,13 @@ def check_particle_hero(page):
 
 
 def check_routes(browser, url, shots):
-    page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", color_scheme="light")
     try:
+        page.add_init_script("localStorage.setItem('savtech-theme', 'light')")
         page.goto(url, wait_until="load")
+        assert page.locator("html").get_attribute("data-theme") == "dark"
+        assert page.get_by_role("switch", name="Light mode").count() == 0
+        assert page.locator(":root").evaluate("e => getComputedStyle(e).colorScheme") == "dark"
         assert page.locator("h1").count() == 1, "Home must have one primary heading"
         assert "Your digital agency from brand to launch." == " ".join(page.locator(".hero h1").inner_text().split())
         intake = page.get_by_role("region", name="What are you trying to build or improve?")
@@ -168,7 +157,7 @@ def check_routes(browser, url, shots):
         bar = wrapper.locator(".top")
         inset = bar.bounding_box()
         assert 12 <= inset["x"] <= 32 and 8 <= inset["y"] <= 18, f"Header inset: {inset}"
-        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#bce957"
+        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#bff052"
         assert wrapper.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
         assert bar.evaluate("e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=e.clientHeight/2")
         nav = wrapper.get_by_role("navigation").bounding_box()
@@ -176,7 +165,7 @@ def check_routes(browser, url, shots):
         assert page.evaluate("async () => (await document.fonts.ready).check('16px Orbitron')")
         current_link = wrapper.locator('a[aria-current="location"]')
         assert current_link.inner_text() == "Home"
-        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(188, 233, 87)"
+        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(191, 240, 82)"
         for label, fragment in [('Agency','agency'),('Pricing','pricing'),('Contact Us','contact')]:
             assert wrapper.get_by_role('link', name=label, exact=True).get_attribute('href') == '/#'+fragment
             assert page.locator('#'+fragment).count() == 1
@@ -216,19 +205,16 @@ def check_routes(browser, url, shots):
             preview = page.locator("main figure picture img")
             page.wait_for_function("document.querySelector('main figure picture img')?.naturalWidth > 0")
             first_image = preview.evaluate("img=>img.currentSrc")
-            expected_asset = "vision-native.webp" if slug == "vision" else f"{slug}-capture"
+            expected_asset = "vision-renderer-preview.png" if slug == "vision" else f"{slug}-capture"
             assert "/assets/" + expected_asset in first_image, first_image
             assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
                 && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
-            theme_switch = page.get_by_role("switch", name="Light mode")
-            theme_switch.click()
-            page.wait_for_function("""([old,dualTheme])=>{
-                const img=document.querySelector('main figure picture img');
-                return (img.currentSrc !== old) === dualTheme && img.complete && img.naturalWidth > 0;
-            }""",arg=[first_image, slug in ('trivio','sav-live')])
+            assert preview.evaluate("img => img.parentElement.querySelector('source') === null && img.complete")
             if slug in ('erp','vision'):
                 assert page.locator('figure [data-dashboard] dd').count() == 4
-            theme_switch.click()
+            records = page.locator('figure table')
+            assert records.locator('thead th').count() == 3
+            assert records.locator('tbody tr').count() == (2 if slug == 'vision' else 4)
             logos = page.locator("main header ul li img")
             assert logos.count() == 5
             for src in logos.evaluate_all("items => items.map(e=>e.src)"):
@@ -282,6 +268,12 @@ def check_routes(browser, url, shots):
             motion_page.wait_for_function("s=>document.querySelector('nav[aria-label*=Filter] [aria-current]').textContent===s",arg=label)
             assert 0 < catalog.count() < total
             assert all(label in card.inner_text() for card in catalog.all())
+        motion_page.goto(url + "/portfolio", wait_until="load")
+        motion_page.locator('main a[href="/portfolio/morrow-identity"]').first.click()
+        motion_page.wait_for_url("**/portfolio/morrow-identity")
+        assert motion_page.get_by_role("heading", level=1, name="Morrow Identity.").count() == 1
+        assert nav.locator('a[href="/portfolio"][aria-current]').count() == 1
+        assert motion_page.get_by_role("link", name="All work").get_attribute("href") == "/portfolio"
         motion_page.goto(url)
         chapters = motion_page.locator('#services [data-chapter]')
         assert chapters.count() == 8
@@ -323,9 +315,9 @@ def check_routes(browser, url, shots):
         for theme in ("dark", "light"):
             motion_page.emulate_media(color_scheme=theme)
             motion_page.reload()
-            motion_page.wait_for_selector(f"html[data-theme={theme}]", state="attached")
+            motion_page.wait_for_selector("html[data-theme=dark]", state="attached")
             figure = motion_page.get_by_label("Sav Live in numbers").locator("dd").first
-            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(188, 233, 87)"
+            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(191, 240, 82)"
             screenshot(motion_page, shots, f"sav-live-{theme}")
     finally:
         motion_page.close()
@@ -387,15 +379,13 @@ def check_motion_controls(browser, url):
     page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
     try:
         page.goto(url, wait_until="load")
-        for theme in ("light", "dark"):
-            page.locator("html").evaluate("(e,t)=>e.dataset.theme=t", theme)
-            assert page.evaluate("""() => {
-                const h=document.querySelector('.hero').getBoundingClientRect();
-                const c=document.querySelector('#sand').getBoundingClientRect();
-                const title=document.querySelector('.hero h1').getBoundingClientRect();
-                return Math.abs(h.width-c.width)<1 && Math.abs(h.height-c.height)<1 &&
-                    c.top<=title.top && title.bottom<=c.bottom;
-            }""")
+        assert page.evaluate("""() => {
+            const h=document.querySelector('.hero').getBoundingClientRect();
+            const c=document.querySelector('#sand').getBoundingClientRect();
+            const title=document.querySelector('.hero h1').getBoundingClientRect();
+            return Math.abs(h.width-c.width)<1 && Math.abs(h.height-c.height)<1 &&
+                c.top<=title.top && title.bottom<=c.bottom;
+        }""")
         menu = page.get_by_role("button", name="Menu")
         menu.click()
         links = page.locator("#primary-links")
@@ -439,22 +429,22 @@ def check_showcase(browser, url):
         page = browser.new_page(viewport={"width": width, "height": 850})
         try:
             page.goto(url, wait_until="load")
-            for theme in ("light", "dark"):
-                page.locator("html").evaluate("(e,t)=>e.dataset.theme=t", theme)
-                primary = page.get_by_role("link", name="Start a project", exact=True)
-                secondary = page.get_by_role("link", name="View our work", exact=True)
-                for link in (primary, secondary):
-                    assert link.bounding_box()["height"] >= 44
-                    assert link.evaluate("e=>getComputedStyle(e).textShadow") == "none"
-                    link.hover()
-                    assert link.evaluate("e=>getComputedStyle(e).boxShadow") == "none"
-                assert secondary.evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
-                assert page.locator('#project-form').evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
-                assert primary.evaluate("e=>getComputedStyle(e).color") == "rgb(24, 32, 5)"
-                primary.click()
-                assert page.locator("#idea").evaluate("e=>e===document.activeElement")
-                secondary.click()
-                assert page.url.endswith("#work")
+            primary = page.get_by_role("link", name="Start a project", exact=True)
+            secondary = page.get_by_role("link", name="View our work", exact=True)
+            for link in (primary, secondary):
+                assert link.bounding_box()["height"] >= 44
+                assert link.evaluate("e=>getComputedStyle(e).textShadow") == "none"
+                link.hover()
+                # The glass edge can use inner reflections. Avoid a floating outer shadow.
+                shadow = link.evaluate("e=>getComputedStyle(e).boxShadow")
+                assert shadow == "none" or all("inset" in part for part in re.split(r", (?![^()]*\))", shadow)), shadow
+            assert secondary.evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
+            assert page.locator('#project-form').evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
+            assert primary.evaluate("e=>getComputedStyle(e).color") == "rgb(24, 32, 5)"
+            primary.click()
+            assert page.locator("#idea").evaluate("e=>e===document.activeElement")
+            secondary.click()
+            assert page.url.endswith("#work")
             gallery = page.get_by_role("region", name="Our Portfolio.")
             assert gallery.get_by_role("button").count() == 2
             # Scroll selects each project and retraces the sequence on the way back.
@@ -488,16 +478,12 @@ def check_showcase(browser, url):
             assert row.evaluate("e=>getComputedStyle(e).animationName") == "none"
             page.emulate_media(reduced_motion="no-preference")
             assert strip.get_by_role("button").count() == 0
-            for theme in ("light", "dark"):
-                page.locator("html").evaluate("(e,t)=>e.dataset.theme=t", theme)
-                labels = strip.get_by_role("list").locator("li:first-child")
-                text_styles = labels.evaluate_all("""items => items.map(e => {
-                    const s=getComputedStyle(e);
-                    return [s.font,s.letterSpacing,s.color,s.webkitTextFillColor,s.webkitTextStrokeWidth];
-                })""")
-                assert len(text_styles) == 2 and text_styles[0] == text_styles[1]
-                if theme == "light":
-                    assert page.locator(".top .contact").evaluate("e=>getComputedStyle(e).borderTopWidth==='0px'")
+            labels = strip.get_by_role("list").locator("li:first-child")
+            text_styles = labels.evaluate_all("""items => items.map(e => {
+                const s=getComputedStyle(e);
+                return [s.font,s.letterSpacing,s.color,s.webkitTextFillColor,s.webkitTextStrokeWidth];
+            })""")
+            assert len(text_styles) == 2 and text_styles[0] == text_styles[1]
             strip.focus()
             assert row.evaluate("e=>getComputedStyle(e).animationPlayState") == "paused"
             strip.evaluate("e=>e.blur()")

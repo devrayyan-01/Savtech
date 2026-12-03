@@ -10,10 +10,14 @@ export type PortfolioEntry = {
   description: string;
   href: string;
   kind: string;
+  detail?: {
+    lead: string;
+    facts: { label: string; value: string }[];
+    notes: string[];
+  };
 };
 
-// Product captures are kept intact. Work studies below are original illustrative
-// compositions and do not represent commissioned client projects.
+// Service artwork shows design deliverables; it does not imply client commissions.
 export const portfolioEntries: PortfolioEntry[] = [
   {
     id: 'trivio',
@@ -31,20 +35,30 @@ export const portfolioEntries: PortfolioEntry[] = [
     title: 'Morrow Identity',
     service: services[3].name,
     image: '/assets/portfolio/brand-work-study.webp',
-    alt: 'Concept Morrow brand posters using a bold circular motif and matching typography',
-    description: 'An original brand and campaign concept demonstrating how one visual motif can connect different formats.',
-    href: '/portfolio#brand-work-study',
-    kind: 'Work Study',
+    alt: 'Morrow specialty coffee identity applied to a coffee bag and printed pieces',
+    description: 'Identity design for an independent specialty coffee label, carried across coffee packaging and print.',
+    href: '/portfolio/morrow-identity',
+    kind: 'Brand identity',
+    detail: {
+      lead: 'A complete visual identity for an independent specialty coffee label, presented through the packaging and printed pieces customers encounter.',
+      facts: [{ label: 'Coffee origins', value: 'Santa Rosa, Guatemala · Sidama, Ethiopia' }, { label: 'Pack size', value: '250 g' }, { label: 'Applications', value: 'Roast bags, origin cards and print' }],
+      notes: ['The Morrow name, typography, and graphic language form one recognizable system across the coffee bag and printed applications.', 'The packaging gives the identity a physical home; the print pieces carry the same visual cues into the wider brand experience.'],
+    },
   },
   {
     id: 'commerce-work-study',
     title: 'Object Store',
     service: services[2].name,
     image: '/assets/portfolio/commerce-work-study.webp',
-    alt: 'Concept product page and shopping bag for a home objects store',
-    description: 'An original storefront concept pairing a focused product page with a legible route to checkout.',
-    href: '/portfolio#commerce-work-study',
-    kind: 'Work Study',
+    alt: 'Object Store product page featuring an oak and woven chair priced at $345',
+    description: 'A furniture storefront design centered on an oak and woven chair, with product details and a clear path to purchase.',
+    href: '/portfolio/object-store',
+    kind: 'Storefront design',
+    detail: {
+      lead: 'A product-focused shopping experience that gives a considered furniture piece the space and information it needs.',
+      facts: [{ label: 'Featured piece', value: 'Arc Lounge Chair' }, { label: 'Price', value: '$345' }, { label: 'Dimensions', value: '54 × 51 × 76 cm' }, { label: 'Finishes', value: 'Natural, smoked and ebonized oak' }],
+      notes: ['The product page keeps the chair, its materials, and its $345 price in a clear reading order.', 'Purchase controls sit close to the key product details so the next step stays visible.'],
+    },
   },
   {
     id: 'sav-live',
@@ -62,17 +76,22 @@ export const portfolioEntries: PortfolioEntry[] = [
     title: 'Mobile Booking',
     service: services[1].name,
     image: '/assets/portfolio/mobile-work-study.webp',
-    alt: 'Concept mobile appointment flow with date selection and booking confirmation',
-    description: 'An original mobile app concept showing a short path from choosing a service to confirming an appointment.',
-    href: '/portfolio#mobile-work-study',
-    kind: 'Work Study',
+    alt: 'Forme Pilates mobile booking screens for a 50-minute Reformer Foundations class',
+    description: 'Mobile booking screens for Forme Pilates, taking a 50-minute Reformer Foundations class from selection to confirmation.',
+    href: '/portfolio/mobile-booking',
+    kind: 'Mobile app design',
+    detail: {
+      lead: 'A focused mobile class booking experience for Forme Pilates, from finding the right session to confirming a place.',
+      facts: [{ label: 'Class', value: 'Reformer Foundations · Lena Cole' }, { label: 'Session', value: '12 March · 09:30–10:20' }, { label: 'Location', value: 'Studio 02' }, { label: 'Booking', value: '1 class credit' }],
+      notes: ['The class view makes the session name and 50-minute duration easy to scan before booking.', 'The flow carries the selected class through to a clear confirmation screen.'],
+    },
   },
   {
     id: 'erp',
     title: products[2].name,
     service: services[4].name,
     image: products[2].image,
-    alt: 'Original ERP dashboard capture for a demonstration distribution company',
+    alt: 'Sav Tech ERP dashboard with sample distribution records',
     description: 'A customized ERPNext workflow connecting purchasing, stock, sales, and accounts for distributors.',
     href: `/products/${products[2].slug}`,
     kind: 'Product',
@@ -82,39 +101,54 @@ export const portfolioEntries: PortfolioEntry[] = [
     title: 'Studio Website',
     service: services[0].name,
     image: '/assets/portfolio/web-work-study.webp',
-    alt: 'Concept studio website with an editorial hero and clear booking action',
-    description: 'An original website concept exploring how a service business could introduce its spaces and guide visitors toward a booking.',
-    href: '/portfolio#web-work-study',
-    kind: 'Work Study',
+    alt: 'Fieldwork architecture website featuring the Courtyard House project',
+    description: 'An architecture studio website design for Fieldwork, with an editorial presentation of its Courtyard House project.',
+    href: '/portfolio/studio-website',
+    kind: 'Website design',
+    detail: {
+      lead: 'An editorial website for Fieldwork, giving its architecture a quiet, spacious place to lead the story.',
+      facts: [{ label: 'Practice', value: 'Fieldwork' }, { label: 'Residence', value: 'Courtyard House · Melbourne' }, { label: 'Floor area', value: '268 m²' }, { label: 'Project year', value: '2025' }],
+      notes: ['The site introduces the architecture practice through its work and visual language.', 'Courtyard House anchors the project presentation with room for imagery and concise project information.'],
+    },
   },
   {
     id: 'vision',
     title: 'Object Detection',
     service: services[6].name,
     image: products[3].image,
-    alt: 'Simulated multi-camera object detection monitoring concept',
-    description: 'A simulated monitoring interface illustrating how locally detected objects and event frames could be reviewed. The working prototype processes a Windows webcam feed on device.',
+    alt: 'A single annotated frame with separate boxes around a phone and a wallet',
+    description: 'A local computer vision product in development. Its frame renderer places object labels and confidence values directly on an image.',
     href: `/products/${products[3].slug}`,
-    kind: 'Concept',
+    kind: 'Product',
   },
   {
     id: 'ux-work-study',
     title: 'Appointment Journey',
     service: services[5].name,
     image: '/assets/portfolio/ux-work-study.webp',
-    alt: 'Concept appointment journey map from discovery to a return visit',
-    description: 'An original interface design study mapping the steps, language, and prototype needed for a clearer booking flow.',
-    href: '/portfolio#ux-work-study',
-    kind: 'Work Study',
+    alt: 'Sora Dental appointment screens for checkup, provider, time, and confirmation',
+    description: 'A dental appointment flow for Sora Dental, from choosing a checkup and provider to selecting a time and confirming.',
+    href: '/portfolio/appointment-journey',
+    kind: 'Booking flow design',
+    detail: {
+      lead: 'A step-by-step appointment journey for Sora Dental that keeps each booking decision legible.',
+      facts: [{ label: 'Visit', value: 'Routine checkup · 45 minutes' }, { label: 'Dentist', value: 'Dr Nina Patel' }, { label: 'Clinic', value: 'Brookside' }, { label: 'Available times', value: '11 March · 10:15, 11:30, 14:15' }],
+      notes: ['The journey begins with a checkup and lets the visitor choose a provider and an available time.', 'A confirmation view restates the appointment details before the visitor leaves the flow.'],
+    },
   },
   {
     id: 'cloud-work-study',
     title: 'Release Pipeline',
     service: services[7].name,
     image: '/assets/portfolio/cloud-work-study.webp',
-    alt: 'Concept deployment pipeline with build, test, deploy, and service health stages',
-    description: 'An original operations concept visualizing repeatable releases and the health signals a team might monitor.',
-    href: '/portfolio#cloud-work-study',
-    kind: 'Work Study',
+    alt: 'Relay deployment pipeline showing services, environments, and release status',
+    description: 'A deployment pipeline design for Relay, bringing service names, environments, release stages, and status into one view.',
+    href: '/portfolio/release-pipeline',
+    kind: 'Pipeline design',
+    detail: {
+      lead: 'A release dashboard for Relay that places deployments and service health in a single readable view.',
+      facts: [{ label: 'Release', value: '#4273 · billing-api' }, { label: 'Environment', value: 'Production · us-east-1' }, { label: 'Branch', value: 'main' }, { label: 'Elapsed time', value: '2 minutes 18 seconds' }],
+      notes: ['Service names and target environments give each deployment its context.', 'Release stages and status indicators make progress and attention points easy to locate.'],
+    },
   },
 ];
