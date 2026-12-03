@@ -62,9 +62,10 @@ def check_brush_displacement(page):
       const shifts = {};
       const idleCoverage = readPoint(true);
       gl.uniform2f(u('starts[0]'), x-100, y);
-      shifts.trailCoverage = [.12,.32,.50].map(age => {
+      shifts.cut = [.08,.22,.38].map(age => {
         gl.uniform4f(u('brush[0]'), x+65, y, 2-age, .7);
-        return readPoint(true)/idleCoverage;
+        const [px,py]=readPoint();
+        return {distance:Math.hypot(px-x,py-y), coverage:readPoint(true)/idleCoverage};
       });
       // Follow one grain at 60 Hz as a stroke arrives and leaves, with the
       // background fixed so only the interaction contributes to each step.
@@ -101,8 +102,61 @@ def check_brush_displacement(page):
     assert all(max(map(abs, shifts[str(distance)])) < 2 for distance in (75, -75, 235)), shifts
     assert 5 < shifts['hold'] < 11, shifts
     assert 16 < shifts['nearHold'] < 22, shifts
-    clear, filling, restored = shifts['trailCoverage']
-    assert clear < .1 and clear < filling < .9 and .97 < restored < 1.03, shifts
+    parted, filling, restored = shifts['cut']
+    assert parted['distance'] > filling['distance'] > restored['distance'], shifts
+    assert parted['distance'] > 5 and restored['distance'] < 1, shifts
+    assert min(point['coverage'] for point in shifts['cut']) > .8, shifts
+
+
+def check_gestures(page):
+    results = page.locator('#sand').evaluate("""async canvas => {
+      const hero=canvas.closest('section'), gl=canvas.getContext('webgl');
+      const program=gl.getParameter(gl.CURRENT_PROGRAM);
+      const read=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
+      const rect=canvas.getBoundingClientRect();
+      const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+      const send=(x,y,time)=>{
+        const event=new PointerEvent('pointermove',{clientX:rect.left+x,clientY:rect.top+y,pointerType:'mouse'});
+        Object.defineProperty(event,'timeStamp',{value:time});
+        hero.dispatchEvent(event);
+      };
+      const cuts=()=>Array.from({length:9},(_,i)=>read('brush['+i+']')[3]);
+      for(let i=0;i<75;i++){
+        send(390+50*Math.cos(i*.16),215+50*Math.sin(i*.16),i*8);
+      }
+      await frame();await frame();
+      const circle=cuts();
+      hero.dispatchEvent(new PointerEvent('pointerleave'));
+      for(let i=0;i<14;i++) send(290+i*11,205+i*2,1000+i*8);
+      await frame();await frame();
+      return {circle,swipe:cuts(),tip:Array.from(read('hoverPoint'))};
+    }""")
+    assert max(results['circle']) < .08, results
+    assert max(results['swipe']) > .8, results
+    assert abs(results['tip'][0]-433)<1 and abs(results['tip'][1]-231)<1, results
+    page.locator('#sand').evaluate("c=>c.closest('section').dispatchEvent(new PointerEvent('pointerleave'))")
+
+
+def check_shoulders(page):
+    results=page.evaluate("""async () => {
+      const measurements=[];
+      for(const suffix of ['','-light']){
+        const image=new Image();image.src='/assets/black-hole-poster'+suffix+'.webp';await image.decode();
+        const canvas=document.createElement('canvas'), w=canvas.width=image.width;
+        const h=canvas.height=image.height, ctx=canvas.getContext('2d');
+        ctx.drawImage(image,0,0);
+        const p=ctx.getImageData(0,0,w,h).data;
+        let energy=0, mismatch=0;
+        for(let y=32;y<205;y++) for(let x=390;x<690;x++){
+          const a=p[(y*w+x)*4+3], b=p[(y*w+w-1-x)*4+3];
+          energy+=a; mismatch+=Math.abs(a-b);
+        }
+        measurements.push({alpha:energy/(173*300),error:mismatch/energy});
+      }
+      return measurements;
+    }""")
+    print('Upper shoulder opacity and mirrored difference:',results,flush=True)
+    assert all(r['error'] < .005 and r['alpha'] > 12 for r in results), results
 
 
 def check_playback(page):
@@ -145,6 +199,8 @@ if __name__ == '__main__':
         page.goto(sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:4390/')
         page.wait_for_selector('#sand[data-ready=true]')
         check_brush_displacement(page)
+        check_gestures(page)
+        check_shoulders(page)
         for width, height in ((1280,800), (390,844), (1920,900)):
             page.set_viewport_size({'width':width, 'height':height})
             page.wait_for_function("document.querySelector('#sand').width === innerWidth")
