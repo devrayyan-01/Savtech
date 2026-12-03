@@ -11,16 +11,16 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     page.goto(url, wait_until="load")
     gallery = page.locator("#work")
-    gallery.locator('[data-morph-path]').wait_for(state="attached")
+    gallery.locator('[data-reveal-label]').wait_for(state="attached")
     page.wait_for_function("document.querySelector('#work').dataset.ready === 'true'")
     assert gallery.locator("[data-product]").count() == 4
-    assert gallery.locator("[data-morph-path]").count() == 1
+    assert gallery.locator("[data-reveal-label]").count() == 1
     assert gallery.evaluate("el => getComputedStyle(el.querySelector('[data-story-frame]')).position") == "sticky"
     top = gallery.evaluate("el => el.getBoundingClientRect().top + scrollY")
     height = gallery.evaluate("el => el.offsetHeight - innerHeight")
-    assert gallery.locator('[data-morph-label]').text_content() == "Trivio"
+    assert gallery.locator('[data-reveal-label]').text_content() == "Trivio"
     assert gallery.locator('[data-product="trivio"]').evaluate("el=>Number(getComputedStyle(el).opacity)") < .05
-    assert gallery.locator('[data-morph-label]').evaluate("el=>Number(getComputedStyle(el).opacity)") > .95
+    assert gallery.locator('[data-reveal]').evaluate("el=>Number(getComputedStyle(el).opacity)") > .95
     page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + 2)
     page.mouse.move(800, 450)
     page.mouse.wheel(0, 60)
@@ -43,20 +43,17 @@ with sync_playwright() as playwright:
     page.mouse.wheel(0, -45)
     wait_for_dashboard("sav-live")
     page.wait_for_timeout(350)
-    paths = []
     for fraction, product in ((.02, "trivio"), (.27, "sav-live"), (.52, "erp"), (.77, "vision"), (.27, "sav-live")):
         page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + height * fraction)
         page.wait_for_function("slug => document.querySelector('#work').dataset.activeProduct === slug", arg=product)
         assert gallery.locator("[data-product][data-active='true']").count() == 1
         assert gallery.locator(f"[data-product='{product}'] img").is_visible()
-        paths.append(gallery.locator("[data-morph-path]").get_attribute("d"))
-    assert len(set(paths[:4])) == 4
-    assert paths[1] == paths[4], "reverse scrolling should restore the same silhouette"
     page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + height * .375)
-    page.wait_for_function("() => Number(getComputedStyle(document.querySelector('#project-track')).getPropertyValue('--shape-focus')) > .95")
-    assert gallery.locator("[data-morph-path]").is_visible()
-    assert gallery.locator("[data-morph-label]").is_visible()
+    page.wait_for_function("() => Number(getComputedStyle(document.querySelector('#project-track')).getPropertyValue('--reveal-focus')) > .95")
+    assert gallery.locator("[data-reveal-label]").is_visible()
+    assert gallery.locator("[data-reveal-label]").text_content() == "Sav Tech ERP"
     assert gallery.locator("[data-product][data-active='true']").evaluate("el => Number(getComputedStyle(el).opacity)") < .05
+    assert gallery.locator("#project-track").evaluate("el => parseFloat(getComputedStyle(el).getPropertyValue('--screen-reveal'))") < 5
     page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + height * .27)
     page.wait_for_function("() => document.querySelector('#work').dataset.activeProduct === 'sav-live'")
     gallery.get_by_role("button", name="Next project").click()

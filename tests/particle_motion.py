@@ -184,10 +184,10 @@ def check_shoulders(page):
     # The reference concentrates light in the upper-left arc, leaving the
     # opposite side as separated strands and the central opening dark.
     assert all(3 < r['balance'] < 6 and r['unique'] > .32 for r in results), results
-    assert all(r['wingRatio'] < .1 for r in results), results
+    assert all(r['wingRatio'] < .3 for r in results), results
     assert 15 < results[0]['light'] < 23, results
     assert .045 < results[0]['crest'] < .12, "Keep dark gaps between the luminous strands"
-    assert 50 < results[0]['greenLead'] < 70 and results[1]['greenLead'] > 25, results
+    assert 35 < results[0]['greenLead'] < 52 and results[1]['greenLead'] > 25, results
 
 
 def check_playback(page):

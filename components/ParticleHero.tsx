@@ -29,7 +29,7 @@ vec2 offsetFromStroke(vec2 position, vec2 start, vec2 stroke){
 void main(){
   float width = max(.90 * size.x, min(1.65 * size.y, 1.65 * size.x));
   // Leave room at the crest for the full travel of the ambient wave.
-  vec2 extent = vec2(width, min(size.y * .96, width * .62));
+  vec2 extent = vec2(width, min(size.y * .96, width * .62)) * 1.07;
   vec2 home = (grain.xy - .5) * extent;
   float tilt = -.075 * journey;
   home = mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt)) * home;
@@ -99,8 +99,8 @@ void main(){
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
   vec3 night = mix(lime*.68,lime,smoothstep(.09,.65,level));
   float glint = smoothstep(.66,.96,seed)*smoothstep(.42,.88,level);
-  vec3 highlight = mix(lime,vec3(1.,.99,.86),.32);
-  night = mix(night,highlight,.42*glint);
+  vec3 highlight = mix(lime,vec3(1.,.99,.86),.18);
+  night = mix(night,highlight,.24*glint);
   // On white, the green body keeps its silhouette while the brightest bands catch lime.
   vec3 daylight = mix(lime*vec3(.17,.28,.13),lime*vec3(.53,.69,.38),smoothstep(.18,.86,level));
   daylight = mix(daylight,lime,max(glint,.75*heat));
@@ -142,6 +142,12 @@ function sampleGrains(image:HTMLImageElement) {
   const ctx=sample.getContext('2d')!;
   ctx.drawImage(image,0,0,sample.width,sample.height);
   const pixels=ctx.getImageData(0,0,sample.width,sample.height).data;
+  const soft=document.createElement('canvas');
+  soft.width=sample.width;soft.height=sample.height;
+  const softContext=soft.getContext('2d')!;
+  softContext.filter='blur(4px)';
+  softContext.drawImage(sample,0,0);
+  const localLight=softContext.getImageData(0,0,soft.width,soft.height).data;
   const points:number[]=[];
   let state=7;
   const random=()=>{
@@ -159,9 +165,14 @@ function sampleGrains(image:HTMLImageElement) {
     const pixel=Math.floor(py)*sample.width+Math.floor(px);
     // The source is lit from the left. Its local intensity sets each grain's
     // exposure and leaves the space between the curved bands transparent.
-    const intensity=pixels[pixel*4+1]/255;
+    // The source is nearly white on the upper-left shoulder. Ease its
+    // sampling there so the strands stay individually visible at hero size.
+    const shoulder=Math.max(0,1-Math.abs(x-.30)/.32)*Math.max(0,1-Math.abs(y-.20)/.30);
+    const sourceLight=pixels[pixel*4+1]/255;
+    const intensity=sourceLight*(1-.18*shoulder);
+    const strand=Math.min(1,Math.max(0,sourceLight-localLight[pixel*4+1]/255)/.15);
     // Thin dim regions continuously so the ring dissolves into space.
-    const coverage=Math.min(1,intensity/.27);
+    const coverage=Math.min(1,intensity/.27)*(1-shoulder*(.12+.45*(1-strand)));
     if(random()>=coverage*coverage*(3-2*coverage)) continue;
     const col=Math.floor(px/spacing), row=Math.floor(py/spacing);
     if(cells[row*columns+col]>=0) continue;

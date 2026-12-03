@@ -168,7 +168,7 @@ def check_routes(browser, url, shots):
         bar = wrapper.locator(".top")
         inset = bar.bounding_box()
         assert 12 <= inset["x"] <= 32 and 8 <= inset["y"] <= 18, f"Header inset: {inset}"
-        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#b5f52e"
+        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#bce957"
         assert wrapper.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
         assert bar.evaluate("e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=e.clientHeight/2")
         nav = wrapper.get_by_role("navigation").bounding_box()
@@ -176,7 +176,7 @@ def check_routes(browser, url, shots):
         assert page.evaluate("async () => (await document.fonts.ready).check('16px Orbitron')")
         current_link = wrapper.locator('a[aria-current="location"]')
         assert current_link.inner_text() == "Home"
-        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(181, 245, 46)"
+        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(188, 233, 87)"
         for label, fragment in [('Agency','agency'),('Pricing','pricing'),('Contact Us','contact')]:
             assert wrapper.get_by_role('link', name=label, exact=True).get_attribute('href') == '/#'+fragment
             assert page.locator('#'+fragment).count() == 1
@@ -216,6 +216,9 @@ def check_routes(browser, url, shots):
             preview = page.locator("main figure picture img")
             page.wait_for_function("document.querySelector('main figure picture img')?.naturalWidth > 0")
             first_image = preview.evaluate("img=>img.currentSrc")
+            assert f"/assets/{slug}-concept" in first_image, first_image
+            assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
+                && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
             theme_switch = page.get_by_role("switch", name="Light mode")
             theme_switch.click()
             page.wait_for_function("""([old,dualTheme])=>{
@@ -310,7 +313,7 @@ def check_routes(browser, url, shots):
             motion_page.reload()
             motion_page.wait_for_selector(f"html[data-theme={theme}]", state="attached")
             figure = motion_page.get_by_label("Sav Live in numbers").locator("dd").first
-            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(181, 245, 46)"
+            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(188, 233, 87)"
             screenshot(motion_page, shots, f"sav-live-{theme}")
     finally:
         motion_page.close()
@@ -435,7 +438,7 @@ def check_showcase(browser, url):
                     assert link.evaluate("e=>getComputedStyle(e).boxShadow") == "none"
                     if theme == "light":
                         assert link.evaluate("e=>getComputedStyle(e).borderTopStyle") == "none"
-                assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(181, 245, 46)"
+                assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(188, 233, 87)"
                 primary.click()
                 assert page.locator("#idea").evaluate("e=>e===document.activeElement")
                 secondary.click()

@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
-    "mtime": 1796320194.036786,
-    "seen": 1796320381.965486,
-    "ast_hash": "8f55ff2fe3f18369503cec428e1c4b5b",
+    "mtime": 1796321247.9590409,
+    "seen": 1796321525.2200215,
+    "ast_hash": "66814d5a0f981e09243f0ee6020a9825",
     "semantic_hash": ""
   },
   "components/Planner.tsx": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "lib/catalog.ts": {
-    "mtime": 1796319263.41933,
-    "seen": 1796319353.4893897,
-    "ast_hash": "02627010a399088f090b17f74aa9be5e",
+    "mtime": 1796321239.1945586,
+    "seen": 1796321525.2200587,
+    "ast_hash": "8c9db771b0d39e97aa3c0d73dabe06db",
     "semantic_hash": ""
   },
   "compose.yaml": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796320432.0368829,
-    "seen": 1796320474.9770281,
-    "ast_hash": "dfb1e969fa7c05a211876dfcf2903af9",
+    "mtime": 1796321479.661489,
+    "seen": 1796321525.2200267,
+    "ast_hash": "6e9db822b38e14fd0061be03fbdb9a2d",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {
@@ -171,6 +171,12 @@
     "mtime": 1796319263.5821981,
     "seen": 1796319353.4893622,
     "ast_hash": "b9b2149d6b74d83e13fd672e62dc43e5",
+    "semantic_hash": ""
+  },
+  "app/project-previews/page.tsx": {
+    "mtime": 1796321479.8298304,
+    "seen": 1796321525.2200058,
+    "ast_hash": "fb9ffe5d28a9b1acc69623a4cd4b2afd",
     "semantic_hash": ""
   },
   "package-lock.json": {
