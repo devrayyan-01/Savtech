@@ -121,12 +121,12 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 }
 
 /* The same distant star field remains visible between the agency sections. */
-body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#bff05243}
-body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle at 16% 32%,var(--star) 0 .7px,transparent 1.25px) 0 0/157px 193px,
+body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#bff05243;
+  --space-field:radial-gradient(circle at 16% 32%,var(--star) 0 .7px,transparent 1.25px) 0 0/157px 193px,
     radial-gradient(circle at 75% 18%,var(--dust) 0 .8px,transparent 1.4px) 0 0/313px 241px,
     radial-gradient(circle at 45% 88%,var(--star) 0 .65px,transparent 1.2px) 0 0/221px 167px,
     radial-gradient(ellipse at 87% 68%,#94ef280f,transparent 53%)}
+body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:var(--space-field)}
 .hero {width:min(100%,100vw);min-height:clamp(30rem,82svh,56rem);display:grid;place-items:center;padding:4rem 0;text-align:center;color:var(--ink)}
 .hero-art{position:absolute;inset:0;container-type:size;pointer-events:none;mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent)}
 #sand,.hero-art::before{position:absolute;inset:0;width:100%;height:100%}

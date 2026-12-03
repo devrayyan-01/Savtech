@@ -8,6 +8,7 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { portfolioEntries } from '../lib/portfolio';
 import { ThemedPicture } from './ProductScreen';
 import HoverIcon from './HoverIcon';
+import OrbitMark from './OrbitMark';
 import styles from './PortfolioGallery.module.css';
 
 const count = portfolioEntries.length;
@@ -223,12 +224,7 @@ export default function PortfolioGallery() {
         </div>
       </div>
       <div id="project-track" className={styles.scene} ref={scene}>
-        <div className={styles.orbitCore} aria-hidden="true">
-          <span className={styles.orbitTrack}><i /></span>
-          <span className={styles.orbitTrack}><i /></span>
-          <span className={styles.orbitTrack}><i /></span>
-          <img src="/assets/mark.svg" alt="" width="240" height="240" />
-        </div>
+        <OrbitMark />
         {portfolioEntries.map((entry, index) => <article key={entry.id} className={styles.chapter} data-product={entry.id} data-service={entry.service} data-active={index === 0}
           style={{ '--orbit-order': 100 - index * 10 } as CSSProperties}>
           <div className={styles.copy}>

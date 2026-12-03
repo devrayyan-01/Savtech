@@ -5,6 +5,7 @@ import SavLive from '../components/SavLive';
 import HeaderNav from '../components/HeaderNav';
 import ScrollHandles from '../components/ScrollHandles';
 import HoverIcon from '../components/HoverIcon';
+import OpeningScreen from '../components/OpeningScreen';
 import './globals.css';
 import './planner.css';
 import './motion.css';
@@ -22,7 +23,10 @@ function Brand() {
 }
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="dark"><body>
+  return <html lang="en" data-theme="dark" suppressHydrationWarning><head>
+    <script dangerouslySetInnerHTML={{__html:`try{if(!sessionStorage.getItem('savtech-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('savtech-intro','seen');performance.mark('savtech-intro');document.documentElement.dataset.intro='open'}}catch{}`}} />
+  </head><body>
+    <OpeningScreen />
     <a className="skip" href="#main">Skip to content</a>
     <header className="site-header"><div className="top">
       <Brand />

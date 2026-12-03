@@ -1,0 +1,6 @@
+.screen {display:none;position:fixed;inset:0;z-index:1200;place-items:center;pointer-events:none;background:var(--space-field), var(--ground)}
+:global(html[data-intro]) .screen {display:grid;animation:open-page .18s ease-out 2.6s both}
+:global(html[data-intro=closing]) .screen {animation:open-page .18s ease-out both}
+.mark > div {position:relative;top:auto;left:auto;width:clamp(6.5rem,10vw,8.5rem);transform:none}
+@keyframes open-page {from {opacity:1;visibility:visible} to {opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){:global(html[data-intro]) .screen {display:none}}
