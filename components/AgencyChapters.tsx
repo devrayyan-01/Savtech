@@ -17,59 +17,70 @@ const chapters = [
 ] as const;
 
 export default function AgencyChapters() {
-  const book = useRef<HTMLDivElement>(null);
+  const book = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const root = book.current;
     if (!root) return;
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
-    media.add('(min-width: 56rem) and (min-height: 41rem) and (prefers-reduced-motion: no-preference)', () => {
-      const left = Array.from(root.querySelectorAll<HTMLElement>('[data-intro]'));
-      const right = Array.from(root.querySelectorAll<HTMLElement>('[data-detail]'));
+    const motion = '(prefers-reduced-motion: no-preference)';
+    media.add(`${motion} and (min-width: 48rem) and (min-height: 35rem), ${motion} and (max-width: 47.99rem) and (min-height: 46rem)`, () => {
+      const tracks = Array.from(root.querySelectorAll<HTMLElement>('[data-track]'));
+      const panels = tracks.map(track => Array.from(track.children) as HTMLElement[]);
+      const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('nav a'));
       const anchors = root.querySelectorAll<HTMLElement>('[data-stop]');
       const last = 2 * (chapters.length - 1);
-      let stop = -1;
+      let settled = 0, target = -1;
+      let slide: gsap.core.Tween | undefined;
       root.dataset.split = '';
 
-      function show(panels: HTMLElement[], index: number, previous: number, direction: number) {
-        if (index === previous) return;
-        const moveFocus = panels[previous]?.contains(document.activeElement);
-        panels.forEach((panel, i) => {
-          panel.getAnimations().forEach(animation => animation.cancel());
-          const leaving = direction !== 0 && i === previous;
-          panel.inert = i !== index;
-          panel.hidden = i !== index && !leaving;
-          if (leaving) {
-            const exit = panel.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-direction*24}px)`}],
-              {duration:170,easing:'ease-in',fill:'forwards'});
-            exit.onfinish = () => { if (panel.inert) panel.hidden = true; exit.cancel(); };
-          }
+      function select(side: number, index: number) {
+        const moveFocus = panels[side].some((panel, i) => i !== index && panel.contains(document.activeElement));
+        panels[side].forEach((panel, i) => { panel.inert = i !== index; });
+        if (side === 0) links.forEach((link, i) => {
+          if (i === index) link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
         });
-        const panel = panels[index];
-        if (direction) panel.animate([
-          {transform:`translateY(${direction * 38}px)`,opacity:0},
-          {transform:'translateY(0)',opacity:1},
-        ], {duration:420,easing:'cubic-bezier(.16,1,.3,1)'});
-        if (moveFocus) panel.focus({preventScroll:true});
+        if (moveFocus) panels[side][index].focus({preventScroll:true});
       }
-
-      function settle(progress: number) {
+      function position(stop: number, side: number) {
+        return side === 0 ? Math.floor(stop / 2) : Math.ceil(stop / 2);
+      }
+      function advance() {
+        if (slide || settled === target) return;
+        const next = settled + Math.sign(target - settled);
+        const side = position(settled,0) === position(next,0) ? 1 : 0;
+        const index = position(next,side);
+        select(side,index);
+        slide = gsap.to(tracks[side], {
+          yPercent:-100 * index, duration:.58, ease:'power2.inOut',
+          onComplete:() => { settled = next; slide = undefined; advance(); },
+        });
+      }
+      function sync(progress: number) {
         const next = Math.round(progress * last);
-        if (next === stop) return;
-        const direction = stop < 0 || Math.abs(next - stop) > 1 ? 0 : Math.sign(next - stop);
-        show(left, Math.floor(next/2), Math.floor(stop/2), direction);
-        show(right, Math.ceil(next/2), stop < 0 ? -1 : Math.ceil(stop/2), direction);
-        stop = next;
+        if (next === target) return;
+        const jump = target < 0 || Math.abs(next - target) > 1;
+        target = next;
+        if (!jump) { advance(); return; }
+        slide?.kill();
+        slide = undefined;
+        settled = next;
+        tracks.forEach((track,side) => {
+          const index = position(next,side);
+          select(side,index);
+          gsap.set(track,{yPercent:-100 * index});
+        });
       }
       const trigger = ScrollTrigger.create({
         trigger:anchors[0], endTrigger:anchors[anchors.length-1],
         start:() => 'top ' + getComputedStyle(anchors[0]).scrollMarginTop,
         end:() => 'top ' + getComputedStyle(anchors[0]).scrollMarginTop,
-        onRefresh:self => settle(self.progress), onUpdate:self => settle(self.progress),
+        onRefresh:self => sync(self.progress), onUpdate:self => sync(self.progress),
       });
-      settle(trigger.progress);
+      sync(trigger.progress);
       const release = listenForSteps(root, direction => {
-        const next = stop + direction;
+        const next = target + direction;
         if (scrollY < trigger.start - 2 || scrollY > trigger.end + 2 || next < 0 || next > last) return false;
         window.scrollTo({top:trigger.start + (trigger.end - trigger.start) * next / last,behavior:'instant'});
         trigger.update();
@@ -77,29 +88,29 @@ export default function AgencyChapters() {
       });
       return () => {
         release();
+        slide?.kill();
+        tracks.forEach(track => track.style.removeProperty('transform'));
         delete root.dataset.split;
-        for (const panel of [...left,...right]) {
-          panel.hidden = panel.inert = false;
-          panel.getAnimations().forEach(animation => animation.cancel());
-        }
+        panels.flat().forEach(panel => { panel.inert = false; });
       };
-    }, root);
+    },root);
     return () => media.revert();
   }, []);
 
-  return <div ref={book} className={s.book}>
-    {chapters.map(({id},i) => <div key={id} id={id} data-stop="" className={s.anchor} style={{order:2*i}} />)}
+  return <section ref={book} className={s.book} aria-label="Agency, pricing and contact">
+    {chapters.map(({id},i) => <div key={id} id={id} data-stop="" className={s.anchor} style={{order:3*i}} />)}
     <div className={s.stage}>
-      {chapters.map((chapter,i) => <section key={chapter.id} className={s.chapter} style={{order:2*i+1}} aria-label={chapter.label}>
-        <div className={s.intro} data-intro="" tabIndex={-1}>
+      <div className={s.leftWindow}><div data-track="left" className={s.track}>
+        {chapters.map((chapter,i) => <div key={chapter.id} className={s.intro} data-intro="" tabIndex={-1} style={{order:3*i+1}}>
           <h2 id={chapter.id+'-title'}>{chapter.title}<span>.</span></h2>
           <p>{chapter.intro}</p>
-          <nav aria-label="Agency information" className={s.index}>{chapters.map((item,k) =>
-            <a key={item.id} href={'#'+item.id} aria-current={k===i?'location':undefined}>
-              <span>0{k+1}</span>{item.label}<HoverIcon name="upRight" />
-            </a>)}</nav>
-        </div>
-        <div className={s.detail} data-detail="" tabIndex={-1}>
+        </div>)}
+      </div></div>
+      <nav aria-label="Agency information" className={s.index}>{chapters.map((item,k) =>
+        <a key={item.id} href={'#'+item.id}><span>0{k+1}</span>{item.label}<HoverIcon name="upRight" /></a>
+      )}</nav>
+      <div className={s.rightWindow}><div data-track="right" className={s.track}>
+        {chapters.map((chapter,i) => <div key={chapter.id} className={s.detail} data-detail="" tabIndex={-1} style={{order:3*i+2}}>
           <div className={s.top}><span>0{i+1}</span><small>{chapter.label}</small></div>
           <h3>{chapter.detail}</h3><p>{chapter.copy}</p>
           {chapter.id==='pricing' && <ul>
@@ -111,8 +122,8 @@ export default function AgencyChapters() {
             {chapter.id!=='contact' && <button className="action action-primary" data-plan>{i===0?'Plan a project':'Build my quote brief'} <HoverIcon name="upRight" /></button>}
             {chapter.id!=='pricing' && <button className={'action '+(i===0?'action-secondary':'action-primary')} data-contact>{i===0?'Contact the agency':'Send an inquiry'} <HoverIcon name="upRight" /></button>}
           </div>
-        </div>
-      </section>)}
+        </div>)}
+      </div></div>
     </div>
-  </div>;
+  </section>;
 }

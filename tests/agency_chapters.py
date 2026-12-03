@@ -11,6 +11,9 @@ def verify(base, browser):
     intro = book.locator("[data-intro]:not([inert])")
     detail = book.locator("[data-detail]:not([inert])")
     page.wait_for_function("Math.abs(document.querySelector('#agency').getBoundingClientRect().top - 80) < 3")
+    page.wait_for_function("!document.documentElement.dataset.intro")
+    assert book.locator("section").count() == 0
+    assert book.locator("nav").count() == 1
     if len(sys.argv) > 2:
         page.screenshot(path=sys.argv[2])
     page.mouse.move(860,410)
@@ -18,19 +21,32 @@ def verify(base, browser):
         before = stationary.bounding_box()
         page.mouse.wheel(0, direction * 24)
         page.wait_for_function("""([i,j]) => {
-            const chapters = [...document.querySelectorAll('[data-split] section')];
-            return !chapters[i].querySelector('[data-intro]').inert && !chapters[j].querySelector('[data-detail]').inert;
+            const node = document.querySelector('section[data-split]');
+            return node && !node.querySelectorAll('[data-intro]')[i].inert && !node.querySelectorAll('[data-detail]')[j].inert;
         }""",arg=[i,j])
         assert stationary.evaluate("e => !e.getAnimations().length")
         for key in ("x","y"):
             assert abs(before[key] - stationary.bounding_box()[key]) < 2
-        page.wait_for_function("!document.querySelector('[data-split]').getAnimations({subtree:true}).length",timeout=3000)
+        page.wait_for_function("""([i,j]) => [...document.querySelectorAll('[data-track]')].every((rail,k) =>
+            Math.abs(new DOMMatrix(getComputedStyle(rail).transform).m42 + [i,j][k]*rail.getBoundingClientRect().height) < .1)""",arg=[i,j])
+        assert abs(before["y"] - stationary.bounding_box()["y"]) < 2
     page.locator('#primary-links a[href="/#pricing"]').click()
     page.get_by_role("button",name="Build my quote brief").click()
     assert page.get_by_role("dialog").is_visible()
     page.keyboard.press("Escape")
+    # A second gesture during the first slide must wait for the other track.
+    page.mouse.move(860,410)
+    page.mouse.wheel(0,30)
+    page.wait_for_timeout(200)
+    page.mouse.wheel(0,30)
+    page.wait_for_function("""() => {
+        const [left,right] = document.querySelectorAll('[data-track]');
+        const y = node => new DOMMatrix(getComputedStyle(node).transform).m42 / node.clientHeight;
+        if (y(right)>-1.998 && y(left)<-1.01) throw Error('Columns moved together');
+        return Math.abs(y(left)+2)<.002 && Math.abs(y(right)+2)<.002;
+    }""")
     # Reach Contact using a keyboard-activated link in the chapter index.
-    intro.get_by_role("link",name="03 Contact us").focus()
+    book.get_by_role("link",name="03 Contact us").focus()
     page.keyboard.press("Enter")
     page.get_by_role("button",name="Send an inquiry").click()
     assert page.get_by_role("dialog").locator('input[name="email"]').is_visible()
@@ -41,9 +57,22 @@ def verify(base, browser):
     page.close()
     mobile = browser.new_page(viewport={"width":390,"height":844})
     mobile.goto(base + "/#contact")
-    assert mobile.locator("[data-split]").count() == 0
+    mobile.locator("section[data-split]").wait_for()
+    for fragment in ("agency","pricing","contact"):
+        mobile.locator(f'[data-split] nav a[href="#{fragment}"]').click()
+        mobile.wait_for_function("""id => {
+            const title = document.getElementById(id+'-title');
+            const box = title.getBoundingClientRect();
+            return !title.parentElement.inert && Math.abs(box.top-title.closest('[data-track]').parentElement.getBoundingClientRect().top)<1;
+        }""",arg=fragment)
+        for panel in mobile.locator('[data-split] [tabindex="-1"]:not([inert])').all():
+            assert panel.evaluate("e => e.scrollHeight <= e.clientHeight + 1"), fragment
     mobile.get_by_role("button",name="Send an inquiry").click()
     assert mobile.get_by_role("dialog").is_visible()
+    mobile.keyboard.press("Escape")
+    mobile.set_viewport_size({"width":390,"height":600})
+    mobile.locator("[data-split]").wait_for(state="detached")
+    assert mobile.locator("[data-detail]:visible").count() == 3
     mobile.close()
 
 
