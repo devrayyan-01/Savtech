@@ -146,17 +146,30 @@ def check_shoulders(page):
         const h=canvas.height=image.height, ctx=canvas.getContext('2d');
         ctx.drawImage(image,0,0);
         const p=ctx.getImageData(0,0,w,h).data;
-        let energy=0, mismatch=0;
+        let energy=0, opposite=0, mismatch=0, luminance=0;
         for(let y=32;y<205;y++) for(let x=390;x<690;x++){
           const a=p[(y*w+x)*4+3], b=p[(y*w+w-1-x)*4+3];
-          energy+=a; mismatch+=Math.abs(a-b);
+          energy+=a; opposite+=b; mismatch+=Math.abs(a-b);
         }
-        measurements.push({alpha:energy/(173*300),error:mismatch/energy});
+        for(let i=0;i<p.length;i+=4){
+          luminance+=(.2126*p[i]+.7152*p[i+1]+.0722*p[i+2])*p[i+3]/255;
+        }
+        // The slanted disk crosses the right wing first. Mirroring it used
+        // to leave a second bright streak in the empty space on the left.
+        let leftWing=0, rightWing=0;
+        for(let y=250;y<302;y++) for(let x=200;x<340;x++){
+          leftWing+=p[(y*w+x)*4+3];
+          rightWing+=p[(y*w+w-1-x)*4+3];
+        }
+        measurements.push({balance:energy/opposite,unique:mismatch/energy,
+          wingRatio:leftWing/rightWing,light:luminance/(w*h)});
       }
       return measurements;
     }""")
-    print('Upper shoulder opacity and mirrored difference:',results,flush=True)
-    assert all(r['error'] < .005 and r['alpha'] > 12 for r in results), results
+    print('Shoulder balance, independent grain texture and field luminance:',results,flush=True)
+    assert all(.75 < r['balance'] < 1.35 and r['unique'] > .32 for r in results), results
+    assert all(r['wingRatio'] < .1 for r in results), results
+    assert results[0]['light'] > 22, results
 
 
 def check_playback(page):

@@ -28,7 +28,8 @@ vec2 offsetFromStroke(vec2 position, vec2 start, vec2 stroke){
 }
 void main(){
   float width = max(.90 * size.x, min(1.65 * size.y, 1.65 * size.x));
-  vec2 extent = vec2(width, min(size.y * 1.08, width * .62));
+  // Leave room at the crest for the full travel of the ambient wave.
+  vec2 extent = vec2(width, min(size.y * .96, width * .62));
   vec2 home = (grain.xy - .5) * extent;
   float tilt = -.075 * journey;
   home = mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt)) * home;
@@ -37,13 +38,10 @@ void main(){
   vec2 radial = home - size * vec2(.50,.51);
   vec2 tangent = normalize(vec2(-radial.y,radial.x) + .001);
   // Neighbours share the wave phase so the whole dust band floats together.
-  float cap = 1.-smoothstep(.38,.55,grain.y);
-  float phase = mix(grain.x,.5+abs(grain.x-.5),cap) * 7.8 + grain.y * 1.7 - time * .83;
+  float phase = grain.x * 7.8 + grain.y * 1.7 - time * .83;
   float amplitude = clamp(extent.y * .029, 6., 18.);
   vec2 drift = vec2(4.5 * cos(phase), amplitude * sin(phase));
-  vec2 waveTangent=vec2(tangent.x,mix(tangent.y,abs(tangent.y),cap));
-  drift += waveTangent * (4. * sin(phase * .7 + grain.y * 3.));
-  drift.x *= mix(1.,smoothstep(-.02,.02,grain.x-.5)*2.-1.,cap);
+  drift += tangent * (4. * sin(phase * .7 + grain.y * 3.));
   home += drift * (1.-still);
   vec2 offset = home - hoverPoint.xy;
   vec2 grainBias = vec2(cos(seed*39.),sin(seed*39.));
@@ -96,10 +94,11 @@ void main(){
   heat *= 1.-still;
   vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
-  float diameter = (.67+1.25*brightness+.62*seed)*1.12;
+  float diameter = (.67+1.25*brightness+.62*seed)*mix(1.34,1.12,lightMode);
   gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode)+heat*.28,.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
-  vec3 night = mix(lime*.65,mix(lime,vec3(1.,1.,.84),.32*smoothstep(.72,1.,level)),smoothstep(.14,.84,level+.10));
+  vec3 night = mix(lime*.84,lime,smoothstep(.10,.62,level));
+  night = mix(night,vec3(1.,1.,.83),.56*smoothstep(.48,.98,level));
   // On ivory, shaded grains describe the disk and isolated flecks catch the lime light.
   float glint = smoothstep(.72,.96,seed)*smoothstep(.48,.92,level);
   vec3 daylight = mix(lime*(.13+.14*level),lime,max(glint,.6*heat));
@@ -109,7 +108,7 @@ void main(){
   float fringe = smoothstep(.025,.25,brightness);
   float opening = smoothstep(2.,11.,length(pos-hoverPoint.xy));
   float cleared = (1.-opening)*hoverPoint.z;
-  opacity=min(.99,.23+.90*sqrt(brightness)+heat*.60)*edge*fringe
+  opacity=min(.99,mix(.37,.23,lightMode)+.90*sqrt(brightness)+heat*.60)*edge*fringe
         * (1.-cleared*(1.-still));
 }`;
 const fragmentSource = `
@@ -166,13 +165,17 @@ function sampleGrains(image:HTMLImageElement) {
     const x=random(), y=random(), seed=random();
     const px=x*sample.width, py=y*sample.height;
     const pixel=Math.floor(py)*sample.width+Math.floor(px);
-    const intensity=pixels[pixel*4+1]/255;
+    // Balance exposure across the upper arc while sampling every strand at its
+    // original location. The diagonal disk and crown share one continuous field.
+    const upperArc=Math.min(1,Math.max(0,(.58-y)/.16));
+    const side=Math.tanh((x-.5)*8);
+    const gain=1+upperArc*(.78*side+.22*side*side);
+    const intensity=Math.min(1,pixels[pixel*4+1]/255*gain);
     // Thin dim regions continuously so the ring dissolves into space.
     const coverage=Math.min(1,intensity/.27);
     if(random()>=coverage*coverage*(3-2*coverage)) continue;
     const col=Math.floor(px/spacing), row=Math.floor(py/spacing);
     if(cells[row*columns+col]>=0) continue;
-    const upperArc=Math.min(1,Math.max(0,(.58-y)/.16));
     const highlight=Math.min(1,Math.max(0,(localTone[pixel*4+1]-85)/160));
     const separation=spacing*(1+.58*upperArc*highlight);
     let clear=true;
@@ -191,19 +194,7 @@ function sampleGrains(image:HTMLImageElement) {
       points.push(x,y,intensity,seed);
     }
   }
-  const matched:number[]=[];
-  for(let i=0;i<points.length;i+=4){
-    const x=points[i], y=points[i+1], intensity=points[i+2], seed=points[i+3];
-    const t=Math.min(1,Math.max(0,(y-.38)/.17));
-    const diskMix=t*t*(3-2*t);
-    if(x>=.5){
-      matched.push(x,y,intensity,seed);
-      if(random()>=diskMix) matched.push(1-x,y,intensity,seed);
-    }else if(random()<diskMix){
-      matched.push(x,y,intensity,seed);
-    }
-  }
-  return new Float32Array(matched);
+  return new Float32Array(points);
 }
 
 export default function ParticleHero() {
