@@ -209,14 +209,15 @@ def check_routes(browser, url, shots):
             route = f"{url}/products/{slug}"
             response = page.goto(route, wait_until="load")
             assert response and response.status == 200, f"{route} did not return 200"
-            assert current_link.inner_text() == "Work"
+            assert current_link.inner_text() == "Portfolio"
             assert page.locator("h1").count() == 1, f"{slug} must have one primary heading"
             assert page.get_by_role("heading", level=1, name=title + ".", exact=False).count() == 1
             assert page.get_by_role("heading", name="Technology stack").is_visible()
             preview = page.locator("main figure picture img")
             page.wait_for_function("document.querySelector('main figure picture img')?.naturalWidth > 0")
             first_image = preview.evaluate("img=>img.currentSrc")
-            assert f"/assets/{slug}-concept" in first_image, first_image
+            expected_asset = "vision-native.webp" if slug == "vision" else f"{slug}-capture"
+            assert "/assets/" + expected_asset in first_image, first_image
             assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
                 && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
             theme_switch = page.get_by_role("switch", name="Light mode")
@@ -252,7 +253,7 @@ def check_routes(browser, url, shots):
         motion_page.goto(url, wait_until="load")
         check_particle_hero(motion_page)
         nav = motion_page.locator('#primary-links')
-        work = nav.get_by_role('link', name='Work')
+        work = nav.get_by_role('link', name='Portfolio')
         home = nav.get_by_role('link', name='Home')
         def pill_left():
             return nav.locator('.nav-pill').bounding_box()['x']
@@ -265,12 +266,23 @@ def check_routes(browser, url, shots):
         motion_page.wait_for_timeout(300)
         assert abs(pill_left()-left['x']) < 1, 'Gap or focus moved the selected tab'
         work.click()
-        nav.locator('a[href="/#work"][aria-current]').wait_for()
+        nav.locator('a[href="/portfolio"][aria-current]').wait_for()
         motion_page.wait_for_function("""() => {
             const nav=document.querySelector('#primary-links');
             return Math.abs(nav.querySelector('.nav-pill').getBoundingClientRect().left-
                 nav.querySelector('a[aria-current]').getBoundingClientRect().left)<1;
         }""")
+        filters = motion_page.get_by_role("navigation", name="Filter portfolio by service")
+        catalog = motion_page.locator("main article")
+        assert filters.get_by_role("link").count() == 9
+        total = catalog.count()
+        for choice in filters.get_by_role("link").all()[1:]:
+            label = choice.inner_text()
+            choice.click()
+            motion_page.wait_for_function("s=>document.querySelector('nav[aria-label*=Filter] [aria-current]').textContent===s",arg=label)
+            assert 0 < catalog.count() < total
+            assert all(label in card.inner_text() for card in catalog.all())
+        motion_page.goto(url)
         chapters = motion_page.locator('#services [data-chapter]')
         assert chapters.count() == 8
         studies = chapters.locator('[data-study]').evaluate_all("items => items.map(e=>e.dataset.study)")
@@ -297,7 +309,7 @@ def check_routes(browser, url, shots):
         motion_page.goto(url + "/#products")
         gallery = motion_page.locator("#work")
         assert gallery.count() == 1 and gallery.get_by_role("button").count() == 2
-        assert gallery.locator("img").first.evaluate("e=>getComputedStyle(e).objectFit") == "contain"
+        assert gallery.locator("[data-product] img").first.evaluate("e=>getComputedStyle(e).objectFit") == "contain"
         screenshot(motion_page, shots, "work-gallery")
         motion_page.goto(url + "/products/sav-live")
         segment = motion_page.locator("[data-segment]").first
@@ -436,31 +448,32 @@ def check_showcase(browser, url):
                     assert link.evaluate("e=>getComputedStyle(e).textShadow") == "none"
                     link.hover()
                     assert link.evaluate("e=>getComputedStyle(e).boxShadow") == "none"
-                    if theme == "light":
-                        assert link.evaluate("e=>getComputedStyle(e).borderTopStyle") == "none"
-                assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(188, 233, 87)"
+                assert secondary.evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
+                assert page.locator('#project-form').evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
+                assert primary.evaluate("e=>getComputedStyle(e).color") == "rgb(24, 32, 5)"
                 primary.click()
                 assert page.locator("#idea").evaluate("e=>e===document.activeElement")
                 secondary.click()
                 assert page.url.endswith("#work")
-            gallery = page.get_by_role("region", name="Our Projects.")
+            gallery = page.get_by_role("region", name="Our Portfolio.")
             assert gallery.get_by_role("button").count() == 2
             # Scroll selects each project and retraces the sequence on the way back.
             if width == 1440:
                 page.mouse.move(0,0)
-                for fraction,slug in ((.27,"sav-live"),(.02,"trivio")):
+                cards = gallery.locator('[data-product]')
+                for fraction,slug in ((1/(cards.count()-1),cards.nth(1).get_attribute('data-product')),(0,"trivio")):
                     gallery.evaluate("""(e,f)=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+
                       (e.offsetHeight-innerHeight)*f,behavior:'instant'})""",fraction)
                     page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct===s",arg=slug)
             page.mouse.move(0,0)
-            for name in ("Next project","Previous project"):
+            for name in ("Next work","Previous work"):
                 before=gallery.get_attribute("data-active-product")
                 gallery.get_by_role("button",name=name).click()
                 page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct!==s",arg=before)
             page.emulate_media(reduced_motion="reduce")
-            links = gallery.get_by_role("link")
-            links.nth(len(PRODUCTS)-1).wait_for(state="visible")
-            assert links.count() == len(PRODUCTS)
+            links = gallery.locator("[data-product] a")
+            links.last.wait_for(state="visible")
+            assert links.count() == gallery.locator('[data-product]').count()
             for link in links.all():
                 link.focus()
                 assert 0 < link.bounding_box()["x"] + link.bounding_box()["width"]/2 < width
@@ -484,7 +497,7 @@ def check_showcase(browser, url):
                 })""")
                 assert len(text_styles) == 2 and text_styles[0] == text_styles[1]
                 if theme == "light":
-                    assert page.locator("button").evaluate_all("nodes=>nodes.every(e=>getComputedStyle(e).borderTopWidth==='0px')")
+                    assert page.locator(".top .contact").evaluate("e=>getComputedStyle(e).borderTopWidth==='0px'")
             strip.focus()
             assert row.evaluate("e=>getComputedStyle(e).animationPlayState") == "paused"
             strip.evaluate("e=>e.blur()")

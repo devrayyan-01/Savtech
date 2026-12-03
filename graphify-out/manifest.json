@@ -12,15 +12,15 @@
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796315842.0141568,
-    "seen": 1796316115.1212134,
-    "ast_hash": "e7a45e72970648becef380c2e2b2c8ea",
+    "mtime": 1796322957.510216,
+    "seen": 1796323660.6151488,
+    "ast_hash": "df780ae3c173e2cb6bd7911d97fa5340",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
-    "mtime": 1796319264.1591432,
-    "seen": 1796319353.4893403,
-    "ast_hash": "7b6728611b48127b498c447f371b157c",
+    "mtime": 1796322958.0923886,
+    "seen": 1796323660.6151657,
+    "ast_hash": "c82b86974939616c41a46d4cefa59eb2",
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "lib/catalog.ts": {
-    "mtime": 1796321239.1945586,
-    "seen": 1796321525.2200587,
-    "ast_hash": "8c9db771b0d39e97aa3c0d73dabe06db",
+    "mtime": 1796323641.7685127,
+    "seen": 1796323660.6152782,
+    "ast_hash": "08777d3d12fe38883aa18104b3bb08ed",
     "semantic_hash": ""
   },
   "compose.yaml": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "components/HeaderNav.tsx": {
-    "mtime": 1796315897.2389183,
-    "seen": 1796316115.1212554,
-    "ast_hash": "b61e497b4bef186119576360e8a5b545",
+    "mtime": 1796322957.8128598,
+    "seen": 1796323660.6151881,
+    "ast_hash": "dcc4e6a8d6a31fa11908149fad641b69",
     "semantic_hash": ""
   },
   "components/ScrollHandles.tsx": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796321479.661489,
-    "seen": 1796321525.2200267,
-    "ast_hash": "6e9db822b38e14fd0061be03fbdb9a2d",
+    "mtime": 1796323567.9785376,
+    "seen": 1796323660.6152065,
+    "ast_hash": "92e747ddd644b9f82b59f788b93ee338",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {
@@ -168,15 +168,39 @@
     "semantic_hash": ""
   },
   "components/ProductScreen.tsx": {
-    "mtime": 1796319263.5821981,
-    "seen": 1796319353.4893622,
-    "ast_hash": "b9b2149d6b74d83e13fd672e62dc43e5",
+    "mtime": 1796323198.615323,
+    "seen": 1796323660.6152105,
+    "ast_hash": "d6121c43c8098fab9557437849761e95",
     "semantic_hash": ""
   },
   "app/project-previews/page.tsx": {
-    "mtime": 1796321479.8298304,
-    "seen": 1796321525.2200058,
-    "ast_hash": "fb9ffe5d28a9b1acc69623a4cd4b2afd",
+    "mtime": 1796323094.0252445,
+    "seen": 1796323660.6151698,
+    "ast_hash": "a8e123d531b7df3a3bba4c3347825c90",
+    "semantic_hash": ""
+  },
+  "app/portfolio/page.tsx": {
+    "mtime": 1796323088.9318175,
+    "seen": 1796323660.6151547,
+    "ast_hash": "27df99c384881013c9164d231956ad77",
+    "semantic_hash": ""
+  },
+  "lib/portfolio.ts": {
+    "mtime": 1796323198.1021483,
+    "seen": 1796323660.6152864,
+    "ast_hash": "afc977a6d8ff44526c90426b958d5bed",
+    "semantic_hash": ""
+  },
+  ".test-tmp/portfolio-spiral-desktop.png": {
+    "mtime": 1796323502.5311072,
+    "seen": 1796323660.6152992,
+    "ast_hash": "3218f92a14e79d510193c8de8ca4289d",
+    "semantic_hash": ""
+  },
+  ".test-tmp/portfolio-spiral-mobile.png": {
+    "mtime": 1796323507.5940945,
+    "seen": 1796323660.6153028,
+    "ast_hash": "81ff2a814c82b0675ac25c1f0c540e19",
     "semantic_hash": ""
   },
   "package-lock.json": {

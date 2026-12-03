@@ -36,7 +36,7 @@ export default async function ProductPage({ params }: Props) {
 
   return <ScrollMain key={product.slug} className={styles.main}>
     <div className={styles.wrap}>
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#products">Products</Link><span aria-hidden="true">/</span><span>{product.name}</span></nav>
+      <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/portfolio">Portfolio</Link><span aria-hidden="true">/</span><span>{product.name}</span></nav>
       <header className={styles.hero} key={product.slug}>
         <div>
           <p className={styles.eyebrow}>{product.category} · {product.name}</p>

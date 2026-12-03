@@ -1,14 +1,30 @@
+.action, .sv-planner__button, .top .nav-trigger, .theme-switch, #project-form {
+  --glass-fill:color-mix(in srgb,var(--surface) 68%,transparent);
+  --glass-edge:color-mix(in srgb,var(--ink) 24%,transparent);
+}
+:root[data-theme=light] :is(.action, .sv-planner__button, .top .nav-trigger, .theme-switch, #project-form) {
+  --glass-fill:color-mix(in srgb,var(--surface) 72%,transparent);
+  --glass-edge:color-mix(in srgb,var(--ink) 20%,transparent);
+}
 .action, .sv-planner__button {
   display:inline-flex; align-items:center; justify-content:center; gap:.85rem;
   min-height:2.875rem; padding:.63rem 1.2rem; border:1px solid var(--line); border-radius:999px;
   font:600 .94rem/1.2 Space,Arial,sans-serif; text-decoration:none; text-shadow:none;
 }
 .action-primary, .sv-planner__button--primary, .top .contact, .send {
-  background:var(--lime); color:#182005; border-color:color-mix(in srgb,var(--lime) 72%,#182005);
+  background-color:color-mix(in srgb,var(--lime) 92%,transparent);
+  background-image:linear-gradient(155deg,#ffffff32,transparent 58%);
+  backdrop-filter:blur(8px);
+  color:#182005; border-color:color-mix(in srgb,var(--lime) 72%,#182005);
 }
 .action-secondary, .sv-planner__button:not(.sv-planner__button--primary) {
-  color:var(--ink); background:var(--ground); border:1px solid color-mix(in srgb,var(--quiet) 60%,var(--ground));
+  color:var(--ink); background:var(--glass-fill); border:1px solid var(--glass-edge);
+  backdrop-filter:blur(10px) saturate(115%);
 }
+#project-form {background:var(--glass-fill);border-color:var(--glass-edge);backdrop-filter:blur(12px) saturate(115%)}
+#idea {color:var(--ink)}
+#idea::placeholder {color:var(--quiet);opacity:1}
+.top .nav-trigger,.theme-switch {background:var(--glass-fill);border:1px solid var(--glass-edge);backdrop-filter:blur(8px)}
 .hero-links, .agency-actions {display:flex;flex-wrap:wrap;gap:.65rem}
 .hero-links {margin-top:1.55rem}
 .hero-links .action {min-width:9.75rem;justify-content:space-between}
@@ -21,9 +37,9 @@
   outline:2px solid var(--ink);outline-offset:3px
 }
 .action:disabled,.sv-planner__button:disabled {opacity:.55;cursor:default}
-:root[data-theme=light] :is(button,.action,.theme-switch i,.sv-planner__service span) {border-style:none}
+:root[data-theme=light] :is(.action-primary,.sv-planner__button--primary,.top .contact,.send,.theme-switch i) {border-style:none}
 :root[data-theme=light] :is(.action-secondary,.sv-planner__close,.sv-planner__button:not(.sv-planner__button--primary),.sv-planner__service input:not(:checked) + span) {
-  background:var(--surface);color:var(--ink)
+  background:var(--glass-fill);color:var(--ink)
 }
 :root[data-theme=light] :is(button,.action,.sv-planner__service input + span):focus-visible,
 :root[data-theme=light] .sv-planner__service input:focus-visible + span {
@@ -31,13 +47,13 @@
 }
 @media(hover:hover) {
   :root[data-theme=light] :is(.action-secondary,.sv-planner__close,.sv-planner__button:not(.sv-planner__button--primary)):hover:not(:disabled) {
-    background:color-mix(in srgb,var(--surface) 88%,var(--ink))
+    background:color-mix(in srgb,var(--surface) 85%,transparent)
   }
   :is(.action-primary,.sv-planner__button--primary,.top .contact,.send):hover:not(:disabled) {
     border-color:currentColor;background:var(--lime);color:#182005;
   }
   :is(.action-secondary,.sv-planner__button:not(.sv-planner__button--primary)):hover:not(:disabled) {
-    background:var(--surface);border-color:var(--ink);
+    background:color-mix(in srgb,var(--surface) 85%,transparent);border-color:var(--ink);
   }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -46,3 +62,15 @@
 }
 @media(max-width:460px){.top .contact{width:2.75rem}.hero-links .action{min-width:0;padding-inline:1rem}}
 @media(max-width:355px){.hero-links{gap:.42rem}.hero-links .action{gap:.5rem;padding-inline:.75rem}}
+@media (prefers-reduced-transparency:reduce) {
+  :is(.action-primary,.sv-planner__button--primary,.top .contact,.send) {background:var(--lime);backdrop-filter:none}
+  :is(.action-secondary,.sv-planner__button:not(.sv-planner__button--primary),#project-form,.top .nav-trigger,.theme-switch) {
+    background:var(--surface);backdrop-filter:none;
+  }
+}
+@media (forced-colors:active) {
+  :is(.action-secondary,.sv-planner__button:not(.sv-planner__button--primary),#project-form,.top .nav-trigger,.theme-switch) {
+    background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none;
+  }
+  :is(.action-primary,.sv-planner__button--primary,.top .contact,.send) {background:Highlight;color:HighlightText;border:1px solid Highlight}
+}

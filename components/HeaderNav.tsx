@@ -5,15 +5,15 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import HoverIcon from './HoverIcon';
 
-const sections = ['Work', 'Services', 'Agency', 'Pricing', 'Contact Us'];
+const sections = ['Portfolio', 'Services', 'Agency', 'Pricing', 'Contact Us'];
 
-const sectionId = (label: string) => label === 'Contact Us' ? 'contact' : label.toLowerCase();
+const sectionId = (label: string) => label === 'Portfolio' ? 'work' : label === 'Contact Us' ? 'contact' : label.toLowerCase();
 
 export default function HeaderNav() {
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState('Home');
   const pathname = usePathname();
-  const active = pathname === '/' ? section : pathname.startsWith('/products/') ? 'Work' : pathname.startsWith('/services-preview') ? 'Services' : '';
+  const active = pathname === '/' ? section : pathname === '/portfolio' || pathname.startsWith('/products/') ? 'Portfolio' : pathname.startsWith('/services-preview') ? 'Services' : '';
   const nav = useRef<HTMLElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -84,7 +84,7 @@ export default function HeaderNav() {
   return <nav ref={nav} aria-label="Main" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
     <button className="nav-trigger" ref={trigger} aria-expanded={open} aria-controls="primary-links" onClick={()=>setOpen(!open)}>Menu <span className="menu-glyph" aria-hidden="true"><HoverIcon name="chevronDown" /><HoverIcon name="close" /></span></button>
     <div id="primary-links" ref={links} data-open={open}><span className="nav-pill" aria-hidden="true" />{['Home', ...sections].map(label =>
-      <Link key={label} href={label === 'Home' ? '/#main' : '/#' + sectionId(label)}
+      <Link key={label} href={label === 'Portfolio' ? '/portfolio' : label === 'Home' ? '/#main' : '/#' + sectionId(label)}
         aria-current={active === label ? 'location' : undefined}
         onNavigate={() => { setOpen(false); setSection(label); }}>{label}</Link>)}</div>
   </nav>;

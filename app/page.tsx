@@ -25,7 +25,7 @@ export default function Home() {
           <button type="submit" className="send" aria-label="Start the project planner"><HoverIcon name="right" /></button>
         </form>
     </section>
-    <div className="wrap bridge"><span>AI systems <b>/</b> Apps <b>/</b> Business solutions</span><a href="#products">Explore products <HoverIcon name="down" /></a></div>
+    <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><a href="/portfolio">Browse our portfolio <HoverIcon name="upRight" /></a></div>
     <div id="products"><PortfolioGallery /></div>
     <section id="services" className="light"><div className="wrap block"><div className="section-title"><h2>Services<span>.</span></h2></div>
       <ServiceChapters />

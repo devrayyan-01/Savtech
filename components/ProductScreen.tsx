@@ -20,15 +20,26 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet'> & {
   };
 };
 
-export default function ProductScreen({ product, alt, ...props }: Props) {
+type ThemedPictureProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet'> & {
+  image: string;
+  lightImage?: string;
+  alt: string;
+};
+
+export function ThemedPicture({ image, lightImage, alt, ...props }: ThemedPictureProps) {
   const theme = useSyncExternalStore(subscribeToTheme, currentTheme, initialTheme);
   const lightMedia = theme ? (theme === 'light' ? 'all' : 'not all') : '(prefers-color-scheme: light)';
-  const picture = <picture>
-    {product.lightImage && <source media={lightMedia} srcSet={product.lightImage} />}
-    <img width={product.imageWidth} height={product.imageHeight} {...props} src={product.image} alt={alt} />
+  return <picture>
+    {lightImage && <source media={lightMedia} srcSet={lightImage} />}
+    <img {...props} src={image} alt={alt} />
   </picture>;
+}
+
+export default function ProductScreen({ product, alt, ...props }: Props) {
+  const picture = <ThemedPicture image={product.image} lightImage={product.lightImage} alt={alt}
+    width={product.imageWidth} height={product.imageHeight} {...props} />;
   const data = product.dashboardData;
-  if (!data) return picture;
+  if (!data) return <div className={styles.capture}>{picture}</div>;
   return <div className={styles.frame} data-dashboard={product.slug}>
     {picture}
     <div className={styles.summary}>
