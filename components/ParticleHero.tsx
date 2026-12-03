@@ -49,17 +49,18 @@ void main(){
     float along = clamp(dot(home-starts[i],stroke)/max(dot(stroke,stroke),.01),0.,1.);
     vec2 delta = home - starts[i] - along*stroke;
     float speed = brush[i].w;
-    float reach = (1.-smoothstep(0.,radius*(.86+.14*speed),length(delta)))
-                * (1.-smoothstep(.04,.50,age));
+    // Overlap the rise of each stroke with the release of its predecessor.
+    float envelope = smoothstep(0., .105, age) * (1.-smoothstep(.105, .50, age));
+    float reach = (1.-smoothstep(0.,radius*(.86+.14*speed),length(delta))) * envelope;
     if(reach>.001){
       heat=max(heat,reach*.48);
       // Separate both banks of the stroke. Vary the trajectories continuously
       // through the centre so grains do not collect on a sharp circular rim.
-      vec2 away = delta + grainBias * 7.;
+      vec2 away = delta + grainBias * 2.5;
       vec2 outward = away / sqrt(dot(away,away) + 225.);
       vec2 sweep=stroke/max(1.,length(stroke));
       float mobility=.80+.40*seed;
-      impulse += (sweep*(9.+14.*speed) + outward*(7.+11.*speed) + grainBias*1.5)
+      impulse += (sweep*(9.+14.*speed) + outward*(10.+14.*speed) + grainBias)
                  * mobility * reach;
       weight+=reach;
       trail=max(trail,reach);
@@ -113,7 +114,7 @@ function sampleGrains(image:HTMLImageElement) {
   };
   // Random, minimum-distance samples keep the crest granular at high density.
   // The spatial grid is only a neighbour lookup; particle positions are continuous.
-  const spacing=1.28, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
+  const spacing=1.36, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
   const cells=new Int32Array(columns*rows).fill(-1);
   const candidates=Math.ceil(sample.width*sample.height/.92);
   for(let i=0;i<candidates;i++){

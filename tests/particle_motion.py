@@ -59,9 +59,20 @@ def check_brush_displacement(page):
       gl.uniform3f(u('hoverPoint'), 0, 0, 0);
       const [x, y] = readPoint();
       const shifts = {};
+      // Follow one grain at 60 Hz as a stroke arrives and leaves, with the
+      // background fixed so only the interaction contributes to each step.
+      gl.uniform2f(u('starts[0]'), x - 100, y - 25);
+      let previous = [x, y], largestStep = 0;
+      for (let frame = 0; frame <= 32; frame++) {
+        gl.uniform4f(u('brush[0]'), x + 65, y - 25, 2 - frame / 60, .7);
+        const point = readPoint();
+        largestStep = Math.max(largestStep, Math.hypot(point[0]-previous[0], point[1]-previous[1]));
+        previous = point;
+      }
+      shifts.largestStep = largestStep;
       for (const distance of [-25, 75, -75, 235, 25]) {
         gl.uniform2f(u('starts[0]'), x - 100, y - distance);
-        gl.uniform4f(u('brush[0]'), x + 65, y - distance, 1.94, .7);
+        gl.uniform4f(u('brush[0]'), x + 65, y - distance, 1.895, .7);
         const point = readPoint();
         shifts[distance] = [point[0] - x, point[1] - y];
       }
@@ -75,8 +86,9 @@ def check_brush_displacement(page):
       return shifts;
     }""")
     print("Brush displacement in CSS pixels:", shifts, flush=True)
-    assert 5 < shifts['25'][0] < 20 and 3 < shifts['25'][1] < 13, shifts
-    assert -13 < shifts['-25'][1] < -3 and shifts['settled'] < 1, shifts
+    assert shifts['largestStep'] < 6, shifts
+    assert 5 < shifts['25'][0] < 20 and 10 < shifts['25'][1] < 16, shifts
+    assert -16 < shifts['-25'][1] < -9 and shifts['settled'] < 1, shifts
     assert all(max(map(abs, shifts[str(distance)])) < 2 for distance in (75, -75, 235)), shifts
     assert abs(shifts['hold']) < 3, shifts
 
