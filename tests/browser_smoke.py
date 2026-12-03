@@ -291,28 +291,13 @@ def check_routes(browser, url, shots):
                     && document.querySelector('#primary-links [aria-current]')?.textContent===label;
             }""",arg=label)
         motion_page.goto(url)
-        chapters = motion_page.locator('#services [data-chapter]')
-        assert chapters.count() == 8
-        studies = chapters.locator('[data-study]').evaluate_all("items => items.map(e=>e.dataset.study)")
-        assert len(set(studies)) == 8
-        target = chapters.nth(1)
-        panel = chapters.first.locator('[data-panel]')
-        def seek(fraction):
-            target.evaluate("(e,f)=>window.scrollTo({top:e.offsetTop-innerHeight*f,behavior:'instant'})",fraction)
-            motion_page.wait_for_timeout(120)
-        seek(.85)
-        before = panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a")
-        seek(.35)
-        nav.locator('a[href="/#services"][aria-current]').wait_for()
-        after = panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a")
-        assert after < before - .008, (before, after)
-        seek(.14)
-        motion_page.wait_for_function("document.querySelectorAll('[data-chapter]')[1].dataset.phase==='2'")
-        seek(.85)
-        motion_page.wait_for_function("Number(document.querySelectorAll('[data-chapter]')[1].dataset.phase||0)===0")
-        assert panel.evaluate("e=>new DOMMatrix(getComputedStyle(e).transform).a") > after
+        services = motion_page.locator("#services")
+        assert services.locator("dt").count() == 8
+        assert services.locator("[data-panel], [data-artwork]").count() == 0
+        services.locator("[data-service-mark]").wait_for(state="visible")
         motion_page.emulate_media(reduced_motion="reduce")
-        assert target.evaluate("e=>getComputedStyle(e).position") == "relative"
+        services.locator("[data-service-mark]").wait_for(state="hidden")
+        assert services.locator("dd").first.is_visible()
         motion_page.emulate_media(reduced_motion="no-preference")
         motion_page.goto(url + "/#products")
         gallery = motion_page.locator("#work")

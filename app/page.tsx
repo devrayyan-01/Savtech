@@ -3,7 +3,7 @@ import ParticleHero from '../components/ParticleHero';
 import PortfolioGallery from '../components/PortfolioGallery';
 import StackStrip from '../components/StackStrip';
 import ScrollMain from '../components/ScrollMain';
-import ServiceChapters from '../components/ServiceChapters';
+import ServiceReveal from '../components/ServiceReveal';
 import HoverIcon from '../components/HoverIcon';
 
 export default function Home() {
@@ -28,9 +28,7 @@ export default function Home() {
     </section>
     <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><Link href="/portfolio" prefetch={true}>Browse our portfolio <HoverIcon name="upRight" /></Link></div>
     <div id="products"><PortfolioGallery /></div>
-    <section id="services" className="light"><div className="wrap block"><div className="section-title"><h2>Services<span>.</span></h2></div>
-      <ServiceChapters showMark />
-    </div></section>
+    <ServiceReveal />
     <div id="studio" aria-hidden="true" />
     <section className="wrap block agency" id="agency" data-reveal="group"><div><p className="meta">The agency</p><h2>Meet Savtech<span>.</span></h2></div>
       <div><p>We design and build digital products, AI systems and software for everyday business operations.</p><p>Tell us what your team is trying to change. Our project planner will help you outline a brief you can edit and share.</p><div className="agency-actions"><button className="action action-primary" data-plan>Plan a project <HoverIcon name="upRight" /></button><button className="action action-secondary" data-contact>Contact the agency</button></div></div>

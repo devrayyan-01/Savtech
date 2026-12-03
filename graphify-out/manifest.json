@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796338375.616346,
-    "seen": 1796338408.7256436,
-    "ast_hash": "1c8467fbe7186989a0ef0097469ed96e",
+    "mtime": 1796338904.3934205,
+    "seen": 1796338921.368275,
+    "ast_hash": "02cbc1167e91b29c746b6426f36ea2f6",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "components/ServiceChapters.tsx": {
-    "mtime": 1796338375.7686944,
-    "seen": 1796338408.7256868,
-    "ast_hash": "1331b03a0252204da4dac858cf413dfb",
+    "mtime": 1796338904.177087,
+    "seen": 1796338921.3683176,
+    "ast_hash": "04e9a90c3eee0d79d617644724732f4b",
     "semantic_hash": ""
   },
   "components/ServiceArtwork.tsx": {
@@ -219,6 +219,12 @@
     "mtime": 1796335851.7974846,
     "seen": 1796335910.6428838,
     "ast_hash": "48de87aa8b41058f40bee387f86c52d6",
+    "semantic_hash": ""
+  },
+  "components/ServiceReveal.tsx": {
+    "mtime": 1796338904.5462964,
+    "seen": 1796338921.3683195,
+    "ast_hash": "c085e97fac306b54903f92785d81b45b",
     "semantic_hash": ""
   },
   "package-lock.json": {

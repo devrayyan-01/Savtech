@@ -1,4 +1,4 @@
-"""Verify the alternating Savtech mark on a running production preview."""
+﻿"""Exercise the centered service mark and the order of its reveal, hold and exit."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -6,31 +6,47 @@ from playwright.sync_api import sync_playwright
 def verify(browser, base, width):
     page = browser.new_page(viewport={"width": width, "height": 850})
     page.goto(base + "/#services")
-    stage = page.locator("[data-service-mark]")
-    stage.wait_for(state="visible")
+    section = page.locator("#services")
+    scene = section.locator("[data-service-mark]")
+    scene.wait_for(state="visible")
     page.evaluate("document.fonts.ready")
-    chapters = page.locator("#services [data-chapter]")
-    starts = chapters.evaluate_all("""items => {
-        const stage = document.querySelector('[data-service-mark]');
-        const base = parseFloat(getComputedStyle(stage).top) + stage.offsetHeight;
-        const start = items.map(el => el.getBoundingClientRect().top + scrollY - base);
-        start[0] -= stage.offsetHeight;
-        return [...start, items.at(-1).getBoundingClientRect().bottom + scrollY - base];
+    names = section.locator("dt").all_text_contents()
+    descriptions = section.locator("dd").all_text_contents()
+    lane = scene.locator("[data-side]")
+    caption = scene.locator("p")
+    assert len(names) == 8 and section.locator("[data-panel], [data-artwork]").count() == 0
+    start, end = section.evaluate("""e => {
+        const {top, bottom} = e.getBoundingClientRect();
+        return [top + scrollY - .28 * innerHeight, bottom + scrollY - innerHeight];
     }""")
-    for i in [*range(8), *reversed(range(7))]:
-        page.evaluate("y => scrollTo({top:y,behavior:'instant'})", (starts[i] + starts[i+1]) / 2)
-        lane = stage.locator("[data-lane]").nth(i)
-        page.wait_for_function("""i => {
-            const el = document.querySelectorAll('[data-lane]')[i];
-            return !el.hidden && Math.abs(new DOMMatrix(getComputedStyle(el.firstChild).transform).m41)<1;
-        }""",arg=i)
-        assert stage.locator("[data-lane]:visible").count() == 1
-        assert lane.get_attribute("data-lane") == ("lower-left" if i % 2 else "upper-right")
-        assert lane.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
-        assert stage.evaluate("e => Math.abs(e.getBoundingClientRect().top - parseFloat(getComputedStyle(e).top)) < 3")
+
+    def seek(index, phase):
+        y = start + (end - start) * (index + phase) / len(names)
+        page.evaluate("""async y => {
+            scrollTo({top:y,behavior:'instant'});
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }""", y)
+
+    for index in [*range(len(names)), *reversed(range(len(names)-1))]:
+        sign = 1 if index % 2 == 0 else -1
+        for phase in (.16, .285, .55, .91):
+            seek(index, phase)
+            assert lane.inner_text() == names[index]
+            assert lane.get_attribute("data-side") == ("right" if sign == 1 else "left")
+            shift = lane.locator("span").evaluate("e => new DOMMatrix(getComputedStyle(e).transform).m41")
+            opacity = caption.evaluate("e => Number(getComputedStyle(e).opacity)")
+            if phase == .16:
+                assert sign * shift < -1 and opacity == 0
+            elif phase == .91:
+                assert sign * shift > 1 and opacity == 0
+            else:
+                assert abs(shift) < 1 and opacity == (1 if phase == .55 else 0)
+                assert caption.inner_text() == descriptions[index]
+                assert lane.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
     page.emulate_media(reduced_motion="reduce")
-    stage.wait_for(state="hidden")
-    assert chapters.count() == 8
+    scene.wait_for(state="hidden")
+    assert section.locator("dl").bounding_box()["height"] > 200
+    assert section.locator("dt:visible").count() == len(names)
     page.close()
 
 
@@ -39,4 +55,4 @@ with sync_playwright() as pw:
     for width in (1440,390):
         verify(browser, sys.argv[1].rstrip("/"), width)
     browser.close()
-print("Eight alternating service reveals, reverse scroll and reduced motion passed at both widths.")
+print("All eight services passed entry, delayed context, outward exit and reverse scroll on desktop and mobile.")
