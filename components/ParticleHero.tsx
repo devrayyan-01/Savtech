@@ -17,6 +17,14 @@ uniform vec3 hoverPoint;
 uniform vec3 lime;
 varying vec3 tint;
 varying float opacity;
+varying float softCore;
+float strokeEnvelope(float age){
+  return smoothstep(0.,.12,age)*(1.-smoothstep(.12,.50,age));
+}
+vec2 offsetFromStroke(vec2 position, vec2 start, vec2 stroke){
+  float along=clamp(dot(position-start,stroke)/max(dot(stroke,stroke),.01),0.,1.);
+  return position-start-along*stroke;
+}
 void main(){
   float width = max(.90 * size.x, min(1.65 * size.y, 1.65 * size.x));
   vec2 extent = vec2(width, min(size.y * 1.08, width * .62));
@@ -39,18 +47,19 @@ void main(){
   float sigma = radius * .39;
   float influence = smoothstep(0.,1.,hoverPoint.z) * exp(-dot(offset,offset) / (2.*sigma*sigma));
   float heat = influence * .32;
-  vec2 spread = offset * influence * (.46 + .12*seed);
+  vec2 normal = offset * inversesqrt(dot(offset,offset)+25.);
+  vec2 spread = (offset*(.60+.12*seed) + 8.*normal) * influence;
+  spread += vec2(-normal.y,normal.x)*sin(phase + time*2.)*1.6*influence;
   vec2 impulse = vec2(0.);
   float weight = 0., trail = 0.;
   for(int i=0;i<${trailSamples};i++){
     float age = max(0., time - brush[i].z);
     if(age >= .50) continue;
     vec2 stroke = brush[i].xy - starts[i];
-    float along = clamp(dot(home-starts[i],stroke)/max(dot(stroke,stroke),.01),0.,1.);
-    vec2 delta = home - starts[i] - along*stroke;
+    vec2 delta = offsetFromStroke(home,starts[i],stroke);
     float speed = brush[i].w;
     // Overlap the rise of each stroke with the release of its predecessor.
-    float envelope = smoothstep(0., .12, age) * (1.-smoothstep(.12, .50, age));
+    float envelope = strokeEnvelope(age);
     float reach = (1.-smoothstep(0.,radius*(.86+.14*speed),length(delta))) * envelope;
     if(reach>.001){
       heat=max(heat,reach*.48);
@@ -69,25 +78,44 @@ void main(){
   heat *= 1.-still;
   vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
-  gl_PointSize=density*clamp((.67+1.25*brightness+.62*seed)*(width/990.)*(1.+.13*lightMode)+heat*.28,.8,5.);
+  float shoulder = (1.-smoothstep(.42,.54,grain.x))*(1.-smoothstep(.41,.57,grain.y))
+                 * smoothstep(.28,.85,brightness);
+  float diameter = (.67+1.25*brightness+.62*seed)*(1.-.27*shoulder);
+  gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode)+heat*.28,.8,5.);
+  softCore = mix(.32,.08,shoulder);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
   vec3 night = mix(lime*.49,lime,smoothstep(.17,.94,level+.08));
   // On ivory, shaded grains describe the disk and isolated flecks catch the lime light.
   float glint = smoothstep(.72,.96,seed)*smoothstep(.48,.92,level);
-  vec3 daylight = mix(lime*(.18+.16*level),lime,max(glint,.6*heat));
+  vec3 daylight = mix(lime*(.18+.16*level)*(1.-.2*shoulder),lime,max(glint,.6*heat));
   tint = mix(night,daylight,lightMode);
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
   edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
   float fringe = smoothstep(.035,.33,brightness);
-  opacity=min(.98,.18+.78*sqrt(brightness)+heat*.65)*edge*fringe;
+  float opening = smoothstep(2.,11.,length(pos-hoverPoint.xy));
+  float cleared = (1.-opening)*hoverPoint.z;
+  // Measure the trail after displacement, including grains swept into its path.
+  if(trail>0.){
+    for(int i=0;i<${trailSamples};i++){
+      float age=time-brush[i].z;
+      if(age>=.50) continue;
+      float strength=strokeEnvelope(age);
+      float distanceToPath=length(offsetFromStroke(pos,starts[i],brush[i].xy-starts[i]));
+      float halfWidth=(6.+3.*brush[i].w)*strength;
+      cleared=max(cleared,strength*(1.-smoothstep(halfWidth,halfWidth+4.,distanceToPath)));
+    }
+  }
+  opacity=min(.98,.18+.78*sqrt(brightness)+heat*.65)*edge*fringe*(1.+.42*lightMode*shoulder)
+        * (1.-cleared*(1.-still));
 }`;
 const fragmentSource = `
 precision mediump float;
 varying vec3 tint;
 varying float opacity;
+varying float softCore;
 void main(){
   float r=length(gl_PointCoord-.5)*2.;
-  gl_FragColor=vec4(tint,opacity*(1.-smoothstep(.32,1.,r)));
+  gl_FragColor=vec4(tint,opacity*(1.-smoothstep(softCore,1.,r)));
 }`;
 
 function makeProgram(gl:WebGLRenderingContext) {
@@ -143,7 +171,7 @@ function sampleGrains(image:HTMLImageElement) {
     if(cells[row*columns+col]>=0) continue;
     const upperArc=Math.min(1,Math.max(0,(.58-y)/.16));
     const highlight=Math.min(1,Math.max(0,(localTone[pixel*4+1]-85)/160));
-    const separation=spacing*(1+upperArc*highlight);
+    const separation=spacing*(1+.58*upperArc*highlight);
     let clear=true;
     for(let r=Math.max(0,row-2);clear&&r<=Math.min(rows-1,row+2);r++){
       for(let c=Math.max(0,col-2);c<=Math.min(columns-1,col+2);c++){
@@ -192,6 +220,7 @@ export default function ParticleHero() {
     let pointerX=-1000, pointerY=-1000, hoverStrength=0, hovering=false, lastFrame=0;
     let count=0, frame=0, visible=false, cursor=0;
     let targetX=pointerX, targetY=pointerY, waveTime=0, lastStroke=0;
+    let clientX=0, clientY=0;
     let strokeX=pointerX, strokeY=pointerY;
     const draw=(ms:number)=>{
       frame=0;
@@ -213,7 +242,8 @@ export default function ParticleHero() {
       }
       const target=hovering && !reduced.matches ? 1 : 0;
       hoverStrength+=(target-hoverStrength)*(1.-Math.exp(-dt*(target?13:7)));
-      gl.uniform3f(hoverPoint,pointerX,pointerY,hoverStrength);
+      // The held opening stays on the cursor; only the passing stroke trails it.
+      gl.uniform3f(hoverPoint,targetX,targetY,hoverStrength);
       gl.uniform1f(journey,reduced.matches?0:passage.progress);
       gl.uniform4fv(brushUniform,brush);gl.uniform2fv(startsUniform,starts);
       gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);
@@ -231,16 +261,23 @@ export default function ParticleHero() {
       canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));
       canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
       gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(size,canvas.clientWidth,canvas.clientHeight);
+      if(hovering) locatePointer();
       gl.uniform1f(density,dpr);sync();
     });
     const theme=new MutationObserver(sync);
     const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
-    function move(event:PointerEvent){
-      if(!canvas || reduced.matches || !visible) return;
+    function locatePointer(){
+      if(!canvas || !hovering) return;
       const rect=canvas.getBoundingClientRect();
-      targetX=event.clientX-rect.left;targetY=event.clientY-rect.top;
-      if(!hovering){pointerX=strokeX=targetX;pointerY=strokeY=targetY;lastStroke=waveTime;}
+      targetX=clientX-rect.left;targetY=clientY-rect.top;
+    }
+    function move(event:PointerEvent){
+      if(reduced.matches || !visible) return;
+      const entering=!hovering;
+      clientX=event.clientX;clientY=event.clientY;
       hovering=true;
+      locatePointer();
+      if(entering){pointerX=strokeX=targetX;pointerY=strokeY=targetY;lastStroke=waveTime;}
     }
     const release=()=>{hovering=false;};
     const touchEnd=(event:PointerEvent)=>{if(event.pointerType!=='mouse') release();};
@@ -255,6 +292,7 @@ export default function ParticleHero() {
     hero.addEventListener('pointerleave',release);hero.addEventListener('pointercancel',release);
     hero.addEventListener('pointerup',touchEnd);
     window.addEventListener('blur',release);
+    window.addEventListener('scroll',locatePointer,{passive:true});
     reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
     const lost=()=>{delete canvas.dataset.ready;cancelAnimationFrame(frame);count=0;};
     canvas.addEventListener('webglcontextlost',lost);
@@ -264,6 +302,7 @@ export default function ParticleHero() {
       hero.removeEventListener('pointerleave',release);hero.removeEventListener('pointercancel',release);
       hero.removeEventListener('pointerup',touchEnd);
       window.removeEventListener('blur',release);
+      window.removeEventListener('scroll',locatePointer);
       reduced.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);
       canvas.removeEventListener('webglcontextlost',lost);gl.deleteBuffer(buffer);gl.deleteProgram(program);
     };

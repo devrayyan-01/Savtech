@@ -39,7 +39,7 @@ def check_brush_displacement(page):
       const dpr = canvas.width / width;
       gl.disableVertexAttribArray(index);
       gl.vertexAttrib4f(index, .5, .5, 1, .5);
-      const readPoint = () => {
+      const readPoint = (measureCoverage=false) => {
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.POINTS, 0, 1);
         const x0 = Math.floor(canvas.width / 2) - 160, y0 = Math.floor(canvas.height / 2) - 160;
@@ -52,6 +52,7 @@ def check_brush_displacement(page):
           y += a * (canvas.height - y0 - Math.floor(n / 320) - .5);
           sum += a;
         }
+        if (measureCoverage) return sum;
         if (!sum) throw Error('Test grain was not rendered');
         return [x / sum / dpr, y / sum / dpr];
       };
@@ -59,6 +60,12 @@ def check_brush_displacement(page):
       gl.uniform3f(u('hoverPoint'), 0, 0, 0);
       const [x, y] = readPoint();
       const shifts = {};
+      const idleCoverage = readPoint(true);
+      gl.uniform2f(u('starts[0]'), x-100, y);
+      shifts.trailCoverage = [.12,.32,.50].map(age => {
+        gl.uniform4f(u('brush[0]'), x+65, y, 2-age, .7);
+        return readPoint(true)/idleCoverage;
+      });
       // Follow one grain at 60 Hz as a stroke arrives and leaves, with the
       // background fixed so only the interaction contributes to each step.
       gl.uniform2f(u('starts[0]'), x - 100, y - 25);
@@ -92,8 +99,10 @@ def check_brush_displacement(page):
     assert 5 < shifts['25'][0] < 20 and 10 < shifts['25'][1] < 16, shifts
     assert -16 < shifts['-25'][1] < -9 and shifts['settled'] < 1, shifts
     assert all(max(map(abs, shifts[str(distance)])) < 2 for distance in (75, -75, 235)), shifts
-    assert 3 < shifts['hold'] < 8, shifts
-    assert 9.4 < shifts['nearHold'] < 12, shifts
+    assert 5 < shifts['hold'] < 11, shifts
+    assert 16 < shifts['nearHold'] < 22, shifts
+    clear, filling, restored = shifts['trailCoverage']
+    assert clear < .1 and clear < filling < .9 and .97 < restored < 1.03, shifts
 
 
 def check_playback(page):

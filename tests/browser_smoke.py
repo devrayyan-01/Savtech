@@ -119,6 +119,13 @@ def check_particle_hero(page):
     # Keep the pointer still longer than the entire stroke trail.
     page.wait_for_timeout(900)
     assert page.evaluate(gl_hover) > .9, "Local repulsion should persist while hovering"
+    page.evaluate("window.scrollBy({top:45,behavior:'instant'})")
+    page.wait_for_function("""([x,y]) => {
+      const c=document.querySelector('#sand'), gl=c.getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
+      const h=gl.getUniform(p,gl.getUniformLocation(p,'hoverPoint')), r=c.getBoundingClientRect();
+      return h[2]>.9 && Math.hypot(h[0]+r.left-x,h[1]+r.top-y)<2;
+    }""",arg=[x,y])
+    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
     page.locator("#primary-links a").first.hover()
     page.wait_for_function(f"({gl_hover})() < .02")
     page.mouse.move(1,1)
