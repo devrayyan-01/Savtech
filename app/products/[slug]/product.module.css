@@ -42,7 +42,4 @@
 .workflow .stackLabel {margin:0}
 .workflow .eyebrow {margin-bottom:.8rem}
 
-.impactLink {display:block;width:fit-content;margin-top:1.15rem;border-left:2px solid var(--lime);padding:.25rem .8rem;font-size:.88rem;color:var(--ink)}
-.impactLink span:first-child {display:block;color:var(--quiet);font-size:.77rem;margin-bottom:.25rem}
-.impactLink strong {font-variant-numeric:tabular-nums;font-size:1.15rem}
-.impactLink:is(:hover,:focus-visible) strong {text-decoration:underline}
+.figureNote a {color:var(--ink);text-decoration:underline;text-underline-offset:.2em}

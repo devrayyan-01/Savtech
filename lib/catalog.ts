@@ -6,9 +6,7 @@ export const products = [
     summary: 'From the first task to final review.',
     overview: 'A self-hosted workspace for project teams. Assign a task, submit the work and keep each round of feedback attached to the version the reviewer saw.',
     stack: ['React', 'Express', 'PostgreSQL', 'Prisma', 'TypeScript'],
-    figures: [['4', 'Views of the same project'], ['2', 'Review decisions']],
-    figureNote: 'Track work in Tasks, Board, Status or Timeline. Reviewers can approve a submission or request changes.',
-    benefit: { title: 'Keep reviews moving', detail: 'Reviewers open the submitted version alongside its feedback. Assignees can pick up requested changes from the same task.', task: 'handoff of a submission for review', savingLabel: 'saved per review handoff', unit: 'handoffs', beforeSeconds: 750, afterSeconds: 615, weeklyVolume: 46 },
+    benefit: { title: 'Keep reviews moving', detail: 'Reviewers open the submitted version alongside its feedback. Assignees can pick up requested changes from the same task.', task: 'handoff of a submission for review', savingLabel: 'Less time handing off a review', unit: 'handoffs', beforeSeconds: 750, afterSeconds: 615, weeklyVolume: 46 },
     workflow: [
       ['Assign the work', 'Put a task on the project board and give a teammate responsibility for the deliverable.'],
       ['Submit a version', 'The assignee works on a draft, chooses the supporting files and submits a snapshot for review.'],
@@ -28,9 +26,7 @@ export const products = [
     summary: 'One inbox for the conversation.',
     overview: 'An embeddable chat widget and shared inbox for support teams. Visitors can ask for help on your website, and agents can pick up the conversation with its history intact.',
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Redis', 'TypeScript'],
-    figures: [['514.8 ms', '95th-percentile delivery'], ['0', 'Duplicate deliveries'], ['100%', 'Messages delivered']],
-    figureNote: 'In a 300.7-second local load test with 1,000 simulated visitors, all 3,000 messages arrived once. The delivery figure is the time within which 95% of messages arrived.',
-    benefit: { title: 'Pick up a chat mid-conversation', detail: 'The next agent sees the visitor’s messages and the team’s private notes together, so the visitor can continue where they left off.', task: 'support handoff', savingLabel: 'saved per support handoff', unit: 'handoffs', beforeSeconds: 510, afterSeconds: 435, weeklyVolume: 68 },
+    benefit: { title: 'Pick up a chat mid-conversation', detail: 'The next agent sees the visitor’s messages and the team’s private notes together, so the visitor can continue where they left off.', task: 'support handoff', savingLabel: 'Less time transferring a chat', unit: 'handoffs', beforeSeconds: 510, afterSeconds: 435, weeklyVolume: 68 },
     workflow: [
       ['Start on the website', 'A visitor sends a message from the embedded widget while browsing a page.'],
       ['Find the right agent', 'Department, skills and availability guide the conversation into the appropriate queue.'],
@@ -50,9 +46,7 @@ export const products = [
     summary: 'Follow the stock and the money.',
     overview: 'Inventory and accounts for pharmaceutical and surgical distributors. Purchasing, warehouse and finance teams can follow a transaction through the stock ledger and the books of the right company.',
     stack: ['ERPNext', 'Frappe', 'MariaDB', 'Redis', 'Docker'],
-    figures: [['6', 'Business sections'], ['2', 'Separate company sites']],
-    figureNote: 'The distributor setup groups daily work into six sections. Each company has its own records and sign-in.',
-    benefit: { title: 'Trace a receipt into the ledger', detail: 'Warehouse and finance staff can follow the same receipt into the stock ledger and check the matching transaction in the right company’s books.', task: 'receipt reconciliation', savingLabel: 'saved per receipt reconciled', unit: 'receipts', beforeSeconds: 690, afterSeconds: 555, weeklyVolume: 37 },
+    benefit: { title: 'Trace a receipt into the ledger', detail: 'Warehouse and finance staff can follow the same receipt into the stock ledger and check the matching transaction in the right company’s books.', task: 'receipt reconciliation', savingLabel: 'Less time reconciling a receipt', unit: 'receipts', beforeSeconds: 690, afterSeconds: 555, weeklyVolume: 37 },
     workflow: [
       ['Choose the company', 'Staff work within a company site with its own records, files and accounts.'],
       ['Receive a purchase', 'The purchasing team records the receipt and warehouse staff can trace the resulting stock movement.'],
@@ -71,9 +65,7 @@ export const products = [
     summary: 'A single camera view with clear object annotations.',
     overview: 'A local Windows webcam detector in development. Its implemented frame renderer draws labeled boxes for phones, wallets, guns and knives, with a separate warning banner for active weapon events.',
     stack: ['Python', 'OpenCV', 'OpenVINO', 'Ultralytics', 'NumPy'],
-    figures: [['4', 'Target object classes'], ['1', 'Planned webcam source']],
-    figureNote: 'The four annotation styles and single-camera design are in the project source and approved specification. Model training and live detection remain in development.',
-    benefit: { title: 'Read detections on the frame', detail: 'The renderer places a class label and confidence beside each accepted box. The planned evidence flow pairs an annotated event frame with its original image.', task: 'flagged-event review', savingLabel: 'illustrative time per review', unit: 'events', beforeSeconds: 420, afterSeconds: 345, weeklyVolume: 53 },
+    benefit: { title: 'Read detections on the frame', detail: 'The renderer places a class label and confidence beside each accepted box. The planned evidence flow pairs an annotated event frame with its original image.', task: 'flagged-event review', savingLabel: 'Less time reviewing a flagged frame', unit: 'events', beforeSeconds: 420, afterSeconds: 345, weeklyVolume: 53 },
     workflow: [
       ['Capture one frame', 'The planned Windows app reads frames from a connected webcam.'],
       ['Annotate accepted objects', 'The implemented renderer places class labels, confidence values and boxes onto a copy of the frame.'],

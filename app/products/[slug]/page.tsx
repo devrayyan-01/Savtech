@@ -30,8 +30,9 @@ export default async function ProductPage({ params }: Props) {
   const next = products[(index + 1) % products.length];
 
   const benefit = product.benefit;
-  const gain = ((benefit.beforeSeconds / benefit.afterSeconds - 1) * 100).toFixed(1);
-  const weeklyHours = ((benefit.beforeSeconds - benefit.afterSeconds) * benefit.weeklyVolume / 3600).toFixed(1);
+  const savedSeconds = benefit.beforeSeconds - benefit.afterSeconds;
+  const timeReduction = (100 * savedSeconds / benefit.beforeSeconds).toFixed(1);
+  const weeklyHours = (savedSeconds * benefit.weeklyVolume / 3600).toFixed(1);
   const duration = (seconds: number) => Math.floor(seconds/60) + 'm ' + String(seconds%60).padStart(2,'0') + 's';
 
   return <ScrollMain key={product.slug} className={styles.main}>
@@ -42,14 +43,12 @@ export default async function ProductPage({ params }: Props) {
           <p className={styles.eyebrow}>{product.category} · {product.name}</p>
           <h1 aria-label={product.name + '. ' + product.summary}>{product.summary}</h1>
           <p className={styles.lead}>{product.overview}</p>
-          <dl className={styles.figures} data-reveal="figures" aria-label={product.name + ' in numbers'}>
-            {product.figures.map(([value, label]) => <div key={label}>
-              <dt>{label}</dt><dd>{value}</dd>
-            </div>)}
+          <h2 className={styles.stackLabel}>Potential time savings</h2>
+          <dl className={styles.figures} data-reveal="figures" aria-label={product.name + ' potential time savings'}>
+            <div><dt>{benefit.savingLabel}</dt><dd>{timeReduction}%</dd></div>
+            <div><dt>Staff time saved per week</dt><dd>{weeklyHours} h</dd></div>
           </dl>
-          <p className={styles.figureNote}>{product.figureNote}</p>
-          <a className={styles.impactLink} href="#benefits-title"><span>Illustrative time saving</span>
-            <strong>{duration(benefit.beforeSeconds - benefit.afterSeconds)}</strong> {benefit.savingLabel} <HoverIcon name="down" /></a>
+          <p className={styles.figureNote}>Estimate for a team handling {benefit.weeklyVolume} {benefit.unit} per week. <a href="#benefits-title">See the assumptions <HoverIcon name="down" /></a></p>
           <h2 className={styles.stackLabel}>Technology stack</h2>
           <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}><StackLogo name={tool} />{tool}</li>)}</ul>
         </div>
@@ -62,10 +61,10 @@ export default async function ProductPage({ params }: Props) {
         <div><p className={styles.eyebrow}>Benefits</p><h2 id="benefits-title">{benefit.title}<span>.</span></h2>
           <p className={styles.benefitCopy}>{benefit.detail}</p></div>
         <div><h3 className={styles.stackLabel}>Illustrative productivity scenario</h3>
-          <dl className={styles.figures}><div><dt>More {benefit.unit} per hour</dt><dd>+{gain}%</dd></div>
-            <div><dt>Staff hours saved per week</dt><dd>{weeklyHours} h</dd></div></dl>
-          <p className={styles.figureNote}>Suppose one {benefit.task} takes {duration(benefit.beforeSeconds)} today and {duration(benefit.afterSeconds)} with {product.name}.
-            At {benefit.weeklyVolume} {benefit.unit} a week, that saves {weeklyHours} staff hours. These figures model that task using assumed times and volume.</p></div>
+          <dl className={styles.figures}><div><dt>Assumed time today</dt><dd>{duration(benefit.beforeSeconds)}</dd></div>
+            <div><dt>Modeled time with {product.name}</dt><dd>{duration(benefit.afterSeconds)}</dd></div></dl>
+          <p className={styles.figureNote}>For one {benefit.task}, the difference is {duration(savedSeconds)}.
+            Across {benefit.weeklyVolume} {benefit.unit} per week, that adds up to about {weeklyHours} staff hours. Actual savings depend on your workflow.</p></div>
       </section>
       <section className={styles.workflow} aria-labelledby="workflow-title">
         <h2 id="workflow-title">How {product.name} works<span>.</span></h2>

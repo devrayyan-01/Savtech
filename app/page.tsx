@@ -29,7 +29,7 @@ export default function Home() {
     <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><Link href="/portfolio" prefetch={true}>Browse our portfolio <HoverIcon name="upRight" /></Link></div>
     <div id="products"><PortfolioGallery /></div>
     <section id="services" className="light"><div className="wrap block"><div className="section-title"><h2>Services<span>.</span></h2></div>
-      <ServiceChapters />
+      <ServiceChapters showMark />
     </div></section>
     <div id="studio" aria-hidden="true" />
     <section className="wrap block agency" id="agency" data-reveal="group"><div><p className="meta">The agency</p><h2>Meet Savtech<span>.</span></h2></div>

@@ -216,7 +216,7 @@ def check_routes(browser, url, shots):
             for src in logos.evaluate_all("items => items.map(e=>e.src)"):
                 assert page.request.get(src).status == 200
             assert page.get_by_role("heading",name="Illustrative productivity scenario").count() == 1
-            assert page.get_by_label(title + " in numbers").locator("dd").count() >= 2
+            assert page.get_by_label(title + " potential time savings").locator("dd").count() == 2
             workflow = page.get_by_role("region", name="How " + title + " works.")
             assert workflow.get_by_role("listitem").count() == 3
             assert workflow.locator("[data-segment]").count() == 2
@@ -332,7 +332,7 @@ def check_routes(browser, url, shots):
             motion_page.emulate_media(color_scheme=theme)
             motion_page.reload()
             motion_page.wait_for_selector("html[data-theme=dark]", state="attached")
-            figure = motion_page.get_by_label("Sav Live in numbers").locator("dd").first
+            figure = motion_page.get_by_label("Sav Live potential time savings").locator("dd").first
             assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(191, 240, 82)"
             screenshot(motion_page, shots, f"sav-live-{theme}")
     finally:
