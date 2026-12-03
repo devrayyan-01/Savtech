@@ -11,20 +11,26 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     page.goto(url, wait_until="load")
     gallery = page.locator("#work")
-    gallery.scroll_into_view_if_needed()
+    gallery.locator('[data-morph-path]').wait_for(state="attached")
+    page.wait_for_function("document.querySelector('#work').dataset.ready === 'true'")
     assert gallery.locator("[data-product]").count() == 4
     assert gallery.locator("[data-morph-path]").count() == 1
     assert gallery.evaluate("el => getComputedStyle(el.querySelector('[data-story-frame]')).position") == "sticky"
     top = gallery.evaluate("el => el.getBoundingClientRect().top + scrollY")
     height = gallery.evaluate("el => el.offsetHeight - innerHeight")
+    assert gallery.locator('[data-morph-label]').text_content() == "Trivio"
+    assert gallery.locator('[data-product="trivio"]').evaluate("el=>Number(getComputedStyle(el).opacity)") < .05
+    assert gallery.locator('[data-morph-label]').evaluate("el=>Number(getComputedStyle(el).opacity)") > .95
     page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + 2)
     page.mouse.move(800, 450)
+    page.mouse.wheel(0, 60)
     def wait_for_dashboard(slug):
         page.wait_for_function("""slug => {
           const chapter = document.querySelector('#work [data-active="true"]');
           return chapter.dataset.product === slug && Number(getComputedStyle(chapter).opacity) > .99;
         }""", arg=slug, timeout=4000)
     wait_for_dashboard("trivio")
+    page.wait_for_timeout(180)
     page.mouse.wheel(0, 45)
     for _ in range(10):
         page.wait_for_timeout(55)

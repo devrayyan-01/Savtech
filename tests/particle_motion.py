@@ -170,7 +170,12 @@ def check_shoulders(page):
           leftWing+=p[(y*w+x)*4+3];
           rightWing+=p[(y*w+w-1-x)*4+3];
         }
-        measurements.push({balance:energy/opposite,unique:mismatch/energy,
+        let brightCrest=0;
+        for(let y=43;y<141;y++) for(let x=405;x<1131;x++){
+          const i=4*(y*w+x), alpha=p[i+3]/255;
+          if (p[i+1]*alpha+19*(1-alpha)>150) brightCrest++;
+        }
+        measurements.push({balance:energy/opposite,unique:mismatch/energy,crest:brightCrest/(726*98),
           wingRatio:leftWing/rightWing,light:luminance/(w*h),greenLead:greenLead/cores});
       }
       return measurements;
@@ -178,8 +183,9 @@ def check_shoulders(page):
     print('Shoulder balance, independent grain texture and field luminance:',results,flush=True)
     assert all(.75 < r['balance'] < 1.35 and r['unique'] > .32 for r in results), results
     assert all(r['wingRatio'] < .1 for r in results), results
-    assert results[0]['light'] > 22, results
-    assert all(r['greenLead'] > 55 for r in results), "Both grain fields should retain a visible green hue"
+    assert 15 < results[0]['light'] < 23, results
+    assert .018 < results[0]['crest'] < .058, "Keep distinct bright strands across the dark upper shoulder"
+    assert 30 < results[0]['greenLead'] < 50 and results[1]['greenLead'] > 25, results
 
 
 def check_playback(page):

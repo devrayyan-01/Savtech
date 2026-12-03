@@ -28,7 +28,7 @@
 .chapter[data-active='true'] .screen { transform:rotate(0) scale(1); }
 .screen picture,.screen img { display:block; width:100%; }
 :global(:root[data-theme=light]) .screen { filter:drop-shadow(0 .55rem 1rem #17200624); }
-.screen img { height:auto; aspect-ratio:1.598; object-fit:contain; }
+.screen img { height:auto; object-fit:contain; }
 .scene[data-dragging] { cursor:grabbing; }
 .scene[data-dragging] a { pointer-events:none; }
 .progress { height:2px; background:var(--line); }
@@ -79,6 +79,12 @@
 .story:not([data-ready]) .screen { transform:none; filter:none; }
 .story:not([data-ready]) .progress { display:none; }
 .story:not([data-ready]) .controls { display:none; }
+/* Show the opening artwork on direct links while the motion code hydrates. */
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+  .story:not([data-ready]) .scene {height:72svh;display:block}
+  .story:not([data-ready]) .morph,.story:not([data-ready]) .morphLabel {display:block;opacity:1}
+  .story:not([data-ready]) .chapter {display:none}
+}
 @media (max-width:800px) and (prefers-reduced-motion:reduce) {
   .story[data-ready] .chapter { display:flex; flex-direction:column; gap:1.5rem; }
 }

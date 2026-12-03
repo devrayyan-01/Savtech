@@ -168,7 +168,7 @@ def check_routes(browser, url, shots):
         bar = wrapper.locator(".top")
         inset = bar.bounding_box()
         assert 12 <= inset["x"] <= 32 and 8 <= inset["y"] <= 18, f"Header inset: {inset}"
-        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#b6ff26"
+        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#c7f36a"
         assert wrapper.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
         assert bar.evaluate("e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=e.clientHeight/2")
         nav = wrapper.get_by_role("navigation").bounding_box()
@@ -176,7 +176,7 @@ def check_routes(browser, url, shots):
         assert page.evaluate("async () => (await document.fonts.ready).check('16px Orbitron')")
         current_link = wrapper.locator('a[aria-current="location"]')
         assert current_link.inner_text() == "Home"
-        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(182, 255, 38)"
+        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(199, 243, 106)"
         for label, fragment in [('Agency','agency'),('Pricing','pricing'),('Contact Us','contact')]:
             assert wrapper.get_by_role('link', name=label, exact=True).get_attribute('href') == '/#'+fragment
             assert page.locator('#'+fragment).count() == 1
@@ -218,10 +218,12 @@ def check_routes(browser, url, shots):
             first_image = preview.evaluate("img=>img.currentSrc")
             theme_switch = page.get_by_role("switch", name="Light mode")
             theme_switch.click()
-            page.wait_for_function("""old=>{
+            page.wait_for_function("""([old,dualTheme])=>{
                 const img=document.querySelector('main figure picture img');
-                return img.currentSrc !== old && img.complete && img.naturalWidth > 0;
-            }""",arg=first_image)
+                return (img.currentSrc !== old) === dualTheme && img.complete && img.naturalWidth > 0;
+            }""",arg=[first_image, slug in ('trivio','sav-live')])
+            if slug in ('erp','vision'):
+                assert page.locator('figure [data-dashboard] dd').count() == 4
             theme_switch.click()
             logos = page.locator("main header ul li img")
             assert logos.count() == 5
@@ -308,7 +310,7 @@ def check_routes(browser, url, shots):
             motion_page.reload()
             motion_page.wait_for_selector(f"html[data-theme={theme}]", state="attached")
             figure = motion_page.get_by_label("Sav Live in numbers").locator("dd").first
-            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(182, 255, 38)"
+            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(199, 243, 106)"
             screenshot(motion_page, shots, f"sav-live-{theme}")
     finally:
         motion_page.close()
@@ -433,7 +435,7 @@ def check_showcase(browser, url):
                     assert link.evaluate("e=>getComputedStyle(e).boxShadow") == "none"
                     if theme == "light":
                         assert link.evaluate("e=>getComputedStyle(e).borderTopStyle") == "none"
-                assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(182, 255, 38)"
+                assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(199, 243, 106)"
                 primary.click()
                 assert page.locator("#idea").evaluate("e=>e===document.activeElement")
                 secondary.click()

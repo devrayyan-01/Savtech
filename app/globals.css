@@ -11,10 +11,10 @@
   font-display: swap;
 }
 :root {
-  --surface:#182211;
+  --surface:#1c221a;
   color-scheme: dark;
-  --ground: #070a06; --forest: #223118; --lime: #b6ff26; --ink: #f5f8ee;
-  --paper: #f5f8ee; --quiet: #bdc9b0; --line: #36462b;
+  --ground: #111310; --forest: #242a20; --lime: #c7f36a; --ink: #e8e9e1;
+  --paper: #e8e9e1; --quiet: #bdc9b0; --line: #36462b;
   --edge: clamp(20px, 5.2vw, 88px);
   background: var(--ground); color: var(--ink); font-family: Space, Arial, sans-serif;
 }
@@ -133,7 +133,7 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 }
 
 /* The same distant star field remains visible between the agency sections. */
-body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#b6ff2643}
+body {position:relative;isolation:isolate;--star:#ced8c850;--dust:#c7f36a43}
 body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(circle at 16% 32%,var(--star) 0 .7px,transparent 1.25px) 0 0/157px 193px,
     radial-gradient(circle at 75% 18%,var(--dust) 0 .8px,transparent 1.4px) 0 0/313px 241px,

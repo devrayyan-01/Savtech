@@ -54,7 +54,7 @@ export default async function ProductPage({ params }: Props) {
           <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}><StackLogo name={tool} />{tool}</li>)}</ul>
         </div>
         <figure className={styles.visual}>
-        <ProductScreen product={product} alt={`${product.name} dashboard in the Savtech showcase palette`} />
+        <ProductScreen product={product} alt={`${product.name} dashboard. ${product.caption}.`} />
         <figcaption>{product.caption}</figcaption>
         </figure>
       </header>

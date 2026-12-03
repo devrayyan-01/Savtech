@@ -59,6 +59,9 @@ export default function PortfolioGallery() {
     let lastWheel = -Infinity;
     let active = -1;
     let passage: ScrollTrigger | undefined;
+    let entry: ScrollTrigger | undefined;
+    let opening: gsap.core.Timeline | undefined;
+    const intro = { reveal: 0 };
     let dragging = false;
     let moved = false;
     let startX = 0;
@@ -91,13 +94,15 @@ export default function PortfolioGallery() {
       };
       const morph = smooth((phase - .23) / .54);
       const chosen = Math.min(products.length - 1, from + (phase >= .5 ? 1 : 0));
-      const visibility = from === to ? 1 : phase < .5
+      const chapterOpacity = from === to ? 1 : phase < .5
         ? 1 - smooth((phase - .14) / .18)
         : smooth((phase - .68) / .18);
+      const visibility = chapterOpacity * (chosen === 0 ? intro.reveal : 1);
       select(chosen);
       stage!.dataset.shapeOnly = String(visibility < .05);
       links[chosen].tabIndex = visibility < .05 ? -1 : 0;
-      morphLabel.textContent = products[chosen].name;
+      const destination = phase === 0 ? chosen : passage?.direction === -1 ? from : to;
+      morphLabel.textContent = products[chosen === 0 && intro.reveal < 1 ? 0 : destination].name;
       stage!.style.setProperty('--chapter-opacity', String(visibility));
       stage!.style.setProperty('--shape-focus', String(1 - visibility));
       path.setAttribute('d', outline(from, to, morph));
@@ -127,6 +132,12 @@ export default function PortfolioGallery() {
       const bounds = section!.getBoundingClientRect();
       if (bounds.top > 1 || bounds.bottom < innerHeight - 1) return;
       const now = performance.now();
+      if (intro.reveal < 1 && active === 0 && event.deltaY > 0) {
+        event.preventDefault();
+        lastWheel = now;
+        opening?.play();
+        return;
+      }
       const tail = now - lastWheel < 160;
       const next = active + Math.sign(event.deltaY);
       if (!tail && !transition?.isActive() && (next < 0 || next >= products.length)) return;
@@ -175,6 +186,9 @@ export default function PortfolioGallery() {
     }
     function setup() {
       transition?.kill();
+      entry?.kill();
+      opening?.kill();
+      intro.reveal = 0;
       lastWheel = -Infinity;
       passage?.kill();
       active = -1;
@@ -191,6 +205,15 @@ export default function PortfolioGallery() {
         onUpdate: self => render(self.progress),
         onRefresh: self => render(self.progress),
       });
+      opening = gsap.timeline({ paused: true, onUpdate: () => render(passage!.progress) })
+        .to(intro, { reveal: 1, duration: .55, ease: 'power1.inOut' }, .38);
+      entry = ScrollTrigger.create({
+        trigger: section, start: 'top 20%', end: 'bottom top',
+        onEnter: () => opening!.play(),
+        onLeaveBack: () => { opening!.pause(0); render(0); },
+      });
+      if (passage.progress >= positions[1]) opening.progress(1);
+      else if (entry.isActive) opening.play();
       render(passage.progress);
     }
     section.dataset.ready = 'true';
@@ -205,6 +228,8 @@ export default function PortfolioGallery() {
     stage.addEventListener('click', onClick, true);
     return () => {
       transition?.kill();
+      entry?.kill();
+      opening?.kill();
       section.removeEventListener('wheel', onWheel);
       passage?.kill();
       step.current = () => {};

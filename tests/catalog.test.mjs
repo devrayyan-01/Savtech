@@ -15,8 +15,11 @@ test('four verified systems have unique shareable routes and local images', () =
     assert.ok(product.figures.every(([value, label]) => /\d/.test(value) && label));
     assert.ok(product.workflow.every(([heading, description]) => heading && description));
     assert.ok(existsSync(path.join(process.cwd(), 'public', product.image.slice(1))), product.image);
-    assert.ok(product.lightImage && product.lightImage !== product.image, product.slug);
-    assert.ok(existsSync(path.join(process.cwd(), 'public', product.lightImage.slice(1))), product.lightImage);
+    if (product.lightImage) {
+      assert.ok(existsSync(path.join(process.cwd(), 'public', product.lightImage.slice(1))), product.lightImage);
+    } else {
+      assert.equal(product.dashboardData.entries.length, 4);
+    }
   }
 });
 

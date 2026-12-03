@@ -97,13 +97,14 @@ void main(){
   float diameter = (.67+1.25*brightness+.62*seed)*1.12;
   gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode),.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
-  vec3 night = mix(lime*.72,lime,smoothstep(.06,.43,level));
+  vec3 night = mix(lime*.68,lime,smoothstep(.09,.65,level));
   float glint = smoothstep(.66,.96,seed)*smoothstep(.42,.88,level);
-  night = mix(night,vec3(.93,1.,.55),.42*glint);
+  vec3 highlight = mix(lime,vec3(1.,.99,.86),.32);
+  night = mix(night,highlight,.42*glint);
   // On white, the green body keeps its silhouette while the brightest bands catch lime.
-  vec3 daylight = mix(vec3(.09,.27,.005),vec3(.34,.66,.025),smoothstep(.18,.86,level));
+  vec3 daylight = mix(lime*vec3(.17,.28,.13),lime*vec3(.53,.69,.38),smoothstep(.18,.86,level));
   daylight = mix(daylight,lime,max(glint,.75*heat));
-  tint = mix(mix(night,vec3(.90,1.,.43),plume*.55),daylight,lightMode);
+  tint = mix(mix(night,highlight,plume*.55),daylight,lightMode);
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
   edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
   float fringe = smoothstep(.025,.25,brightness);
@@ -111,6 +112,7 @@ void main(){
   float cleared = (1.-opening)*hoverPoint.z;
   opacity=min(1.,mix(.45,.23,lightMode)+.90*sqrt(brightness)+heat*.60)*edge*fringe
         * (1.-cleared*(1.-still));
+  opacity *= 1.-(1.-smoothstep(.20,.42,grain.y))*(.08+.10*(1.-seed));
 }`;
 const fragmentSource = `
 precision mediump float;
@@ -141,15 +143,6 @@ function sampleGrains(image:HTMLImageElement) {
   const ctx=sample.getContext('2d')!;
   ctx.drawImage(image,0,0,sample.width,sample.height);
   const pixels=ctx.getImageData(0,0,sample.width,sample.height).data;
-  // Measure broad bands separately from individual bright flecks. Enlarge
-  // the grain spacing only where a sustained highlight fills the upper arc.
-  const bands=document.createElement('canvas');
-  bands.width=48; bands.height=Math.round(48*sample.height/sample.width);
-  const bandContext=bands.getContext('2d')!;
-  bandContext.imageSmoothingQuality='high';
-  bandContext.drawImage(sample,0,0,bands.width,bands.height);
-  ctx.drawImage(bands,0,0,sample.width,sample.height);
-  const localTone=ctx.getImageData(0,0,sample.width,sample.height).data;
   const points:number[]=[];
   let state=7;
   const random=()=>{
@@ -158,9 +151,8 @@ function sampleGrains(image:HTMLImageElement) {
   };
   // Random, minimum-distance samples keep the crest granular at high density.
   // The spatial grid is only a neighbour lookup; particle positions are continuous.
-  const spacing=1.36, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
+  const spacing=1.63, columns=Math.ceil(sample.width/spacing), rows=Math.ceil(sample.height/spacing);
   const cells=new Int32Array(columns*rows).fill(-1);
-  const exclusion=new Float32Array(columns*rows);
   const candidates=Math.ceil(sample.width*sample.height/.92);
   for(let i=0;i<candidates;i++){
     const x=random(), y=random(), seed=random();
@@ -171,27 +163,31 @@ function sampleGrains(image:HTMLImageElement) {
     const upperArc=Math.min(1,Math.max(0,(.58-y)/.16));
     const side=Math.tanh((x-.5)*8);
     const gain=1+upperArc*(.78*side+.22*side*side);
-    const intensity=Math.min(1,pixels[pixel*4+1]/255*gain);
+    const nativeTone=pixels[pixel*4+1]/255*gain;
+    // Sample the fine striations of the right shoulder on the upper left.
+    // Fade back into the original exposure before the diagonal disk crosses.
+    const shoulder=Math.max(0,Math.min(1,(.39-y)/.13))
+      *Math.max(0,Math.min(1,(.50-x)/.065))*Math.max(0,Math.min(1,(x-.19)/.075));
+    const blend=shoulder*shoulder*(3-2*shoulder);
+    const opposite=pixel+sample.width-1-2*Math.floor(px);
+    const strandTone=pixels[opposite*4+1]/255*(1+upperArc*(-.78*side+.22*side*side));
+    const intensity=Math.min(1,nativeTone+(strandTone-nativeTone)*blend);
     // Thin dim regions continuously so the ring dissolves into space.
     const coverage=Math.min(1,intensity/.27);
     if(random()>=coverage*coverage*(3-2*coverage)) continue;
     const col=Math.floor(px/spacing), row=Math.floor(py/spacing);
     if(cells[row*columns+col]>=0) continue;
-    const highlight=Math.min(1,Math.max(0,(localTone[pixel*4+1]-85)/160));
-    const separation=spacing*(1+.58*upperArc*highlight);
     let clear=true;
     for(let r=Math.max(0,row-2);clear&&r<=Math.min(rows-1,row+2);r++){
       for(let c=Math.max(0,col-2);c<=Math.min(columns-1,col+2);c++){
         const cell=r*columns+c, n=cells[cell];
         if(n<0) continue;
         const dx=px-points[n]*sample.width, dy=py-points[n+1]*sample.height;
-        const gap=Math.max(separation,exclusion[cell]);
-        if(dx*dx+dy*dy<gap*gap){clear=false;break;}
+        if(dx*dx+dy*dy<spacing*spacing){clear=false;break;}
       }
     }
     if(clear){
       cells[row*columns+col]=points.length;
-      exclusion[row*columns+col]=separation;
       points.push(x,y,intensity,seed);
     }
   }
