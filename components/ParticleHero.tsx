@@ -97,12 +97,13 @@ void main(){
   float diameter = (.67+1.25*brightness+.62*seed)*1.12;
   gl_PointSize=density*clamp(diameter*(width/990.)*(1.+.13*lightMode),.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
-  vec3 night = mix(lime*.64,lime,smoothstep(.08,.50,level));
-  night = mix(night,vec3(.84,1.,.30),smoothstep(.46,.93,level));
-  // On ivory, shaded grains describe the disk and isolated flecks catch the lime light.
-  float glint = smoothstep(.72,.96,seed)*smoothstep(.48,.92,level);
-  vec3 daylight = mix(lime*(.13+.14*level),lime,max(glint,.6*heat));
-  tint = mix(mix(night,vec3(.93,1.,.59),plume*.6),daylight,lightMode);
+  vec3 night = mix(lime*.72,lime,smoothstep(.06,.43,level));
+  float glint = smoothstep(.66,.96,seed)*smoothstep(.42,.88,level);
+  night = mix(night,vec3(.93,1.,.55),.42*glint);
+  // On white, the green body keeps its silhouette while the brightest bands catch lime.
+  vec3 daylight = mix(vec3(.09,.27,.005),vec3(.34,.66,.025),smoothstep(.18,.86,level));
+  daylight = mix(daylight,lime,max(glint,.75*heat));
+  tint = mix(mix(night,vec3(.90,1.,.43),plume*.55),daylight,lightMode);
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
   edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
   float fringe = smoothstep(.025,.25,brightness);

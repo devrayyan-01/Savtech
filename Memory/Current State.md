@@ -20,7 +20,7 @@ Docker Compose serves the site at http://127.0.0.1:4390. The image runs as a non
 
 ## Visual design
 
-The homepage introduces the agency and its branding, websites, apps, marketing and AI work. Its lime grain field uses the earlier diagonal black-hole artwork chosen in the homepage screenshot. Moving the pointer locally scatters and brightens the grain texture. Reduced motion holds a still image. Both themes use #B6FF26. The hero actions use flat pills. Start a project focuses the brief input and View our work opens Our Projects.
+The homepage introduces the agency and its branding, websites, apps, marketing and AI work. Its lime grain field uses the earlier diagonal black-hole artwork chosen in the homepage screenshot. Moving the pointer locally scatters and brightens the grain texture. Reduced motion holds a still image. Both themes use acid lime #B6FF26. The dark surfaces use near-black and forest green, and the light surfaces use ivory with dark ink. The product screenshots use those same surfaces and accent colors, with darker small labels on light dashboards. The hero actions use flat pills. Start a project focuses the brief input and View our work opens Our Projects.
 
 A slim strip below the hero shows technologies and capabilities in matching solid type. Hover or keyboard focus pauses the strip. This replaces its separate pause button. Our Projects shows one dashboard at a time. Between products the dashboard recedes and a rotating outline morphs through a circle, rounded square, rounded triangle and bloom. This supersedes the curved dashboard rail. Both sections respect reduced motion.
 

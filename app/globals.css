@@ -11,10 +11,10 @@
   font-display: swap;
 }
 :root {
-  --surface:#20251d;
+  --surface:#182211;
   color-scheme: dark;
-  --ground: #111310; --forest: #242a1e; --lime: #b6ff26; --ink: #e8eadf;
-  --paper: #e8eadf; --quiet: #b0b6a7; --line: #3a4034;
+  --ground: #070a06; --forest: #223118; --lime: #b6ff26; --ink: #f5f8ee;
+  --paper: #f5f8ee; --quiet: #bdc9b0; --line: #36462b;
   --edge: clamp(20px, 5.2vw, 88px);
   background: var(--ground); color: var(--ink); font-family: Space, Arial, sans-serif;
 }
@@ -86,8 +86,8 @@ footer { display:flex; align-items:center; justify-content:space-between; border
   .service-list { columns:1 }
 }
 :root[data-theme=light] {
-  color-scheme:light; --ground:#fafbf5; --surface:#eef1e8; --paper:#edf0e7;
-  --ink:#171c15; --quiet:#515b4c; --line:#b3bba9;
+  color-scheme:light; --ground:#fdfff9; --surface:#eff6e5; --paper:#f3f8ec;
+  --ink:#11190b; --quiet:#45563a; --line:#a5b794;
 }
 .site-header {position:sticky;top:0;z-index:8;padding:clamp(8px,1vh,12px) clamp(12px,1.55vw,26px) 5px;background:transparent;pointer-events:none}
 .top { position:relative; pointer-events:auto; width:100%; min-height:46px; margin:0;
@@ -118,7 +118,7 @@ footer { display:flex; align-items:center; justify-content:space-between; border
 :root[data-theme=light] .theme-switch i b {transform:translateX(20px)}
 @media(prefers-reduced-motion:no-preference){.theme-switch i b{transition:transform .2s ease-in-out}}
 
-:root[data-theme=light] .meta{background:#171c15;border-radius:.13em;padding-inline:.06em}
+:root[data-theme=light] .meta{background:#11190b;border-radius:.13em;padding-inline:.06em}
 :root[data-theme=light] .brand img {filter:drop-shadow(0 1px .6px #475736)}
 #project-form,.send {border-radius:100px}
 [id]{scroll-margin-top:100px}
@@ -138,7 +138,7 @@ body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(circle at 16% 32%,var(--star) 0 .7px,transparent 1.25px) 0 0/157px 193px,
     radial-gradient(circle at 75% 18%,var(--dust) 0 .8px,transparent 1.4px) 0 0/313px 241px,
     radial-gradient(circle at 45% 88%,var(--star) 0 .65px,transparent 1.2px) 0 0/221px 167px,
-    radial-gradient(ellipse at 87% 68%,#78964612,transparent 53%)}
+    radial-gradient(ellipse at 87% 68%,#94ef2812,transparent 53%)}
 :root[data-theme=light] body {--star:#35433148;--dust:#6b87234d}
 .hero {width:min(100%,100vw);min-height:clamp(30rem,82svh,56rem);display:grid;place-items:center;padding:4rem 0;text-align:center;color:var(--ink)}
 .hero-art{position:absolute;inset:0;container-type:size;pointer-events:none;mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent)}

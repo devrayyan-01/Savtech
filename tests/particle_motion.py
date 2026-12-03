@@ -154,13 +154,14 @@ def check_shoulders(page):
         const h=canvas.height=image.height, ctx=canvas.getContext('2d');
         ctx.drawImage(image,0,0);
         const p=ctx.getImageData(0,0,w,h).data;
-        let energy=0, opposite=0, mismatch=0, luminance=0;
+        let energy=0, opposite=0, mismatch=0, luminance=0, greenLead=0, cores=0;
         for(let y=32;y<205;y++) for(let x=390;x<690;x++){
           const a=p[(y*w+x)*4+3], b=p[(y*w+w-1-x)*4+3];
           energy+=a; opposite+=b; mismatch+=Math.abs(a-b);
         }
         for(let i=0;i<p.length;i+=4){
           luminance+=(.2126*p[i]+.7152*p[i+1]+.0722*p[i+2])*p[i+3]/255;
+          if (p[i+3]>150) { greenLead+=p[i+1]-p[i]; cores++; }
         }
         // The slanted disk crosses the right wing first. Mirroring it used
         // to leave a second bright streak in the empty space on the left.
@@ -170,7 +171,7 @@ def check_shoulders(page):
           rightWing+=p[(y*w+w-1-x)*4+3];
         }
         measurements.push({balance:energy/opposite,unique:mismatch/energy,
-          wingRatio:leftWing/rightWing,light:luminance/(w*h)});
+          wingRatio:leftWing/rightWing,light:luminance/(w*h),greenLead:greenLead/cores});
       }
       return measurements;
     }""")
@@ -178,6 +179,7 @@ def check_shoulders(page):
     assert all(.75 < r['balance'] < 1.35 and r['unique'] > .32 for r in results), results
     assert all(r['wingRatio'] < .1 for r in results), results
     assert results[0]['light'] > 22, results
+    assert all(r['greenLead'] > 55 for r in results), "Both grain fields should retain a visible green hue"
 
 
 def check_playback(page):
