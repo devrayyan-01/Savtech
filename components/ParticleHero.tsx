@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Each particle keeps its original place in the accretion disk. The vertex shader
 // evaluates drift and the short pointer trail without moving buffers each frame.
-const trailSamples = 10;
+const trailSamples = 9;
 const vertexSource = `
 attribute vec4 grain;
 uniform vec2 size;
@@ -35,31 +35,31 @@ void main(){
   home += drift * (1.-still);
   vec2 offset = home - hoverPoint.xy;
   vec2 grainBias = vec2(cos(seed*39.),sin(seed*39.));
-  float radius = clamp(size.x * .135, 105., 184.);
-  float sigma = radius * .44;
+  float radius = clamp(size.x * .075, 49., 78.);
+  float sigma = radius * .32;
   float influence = hoverPoint.z * exp(-dot(offset,offset) / (2.*sigma*sigma));
   float heat = influence * .32;
-  vec2 spread = offset * influence * (.74 + .28*seed);
+  vec2 spread = offset * influence * (.24 + .12*seed);
   vec2 impulse = vec2(0.);
   float weight = 0., trail = 0.;
   for(int i=0;i<${trailSamples};i++){
     float age = max(0., time - brush[i].z);
-    if(age >= .58) continue;
+    if(age >= .50) continue;
     vec2 stroke = brush[i].xy - starts[i];
     float along = clamp(dot(home-starts[i],stroke)/max(dot(stroke,stroke),.01),0.,1.);
     vec2 delta = home - starts[i] - along*stroke;
     float speed = brush[i].w;
     float reach = (1.-smoothstep(0.,radius*(.86+.14*speed),length(delta)))
-                * (1.-smoothstep(.06,.58,age));
+                * (1.-smoothstep(.04,.50,age));
     if(reach>.001){
-      heat=max(heat,reach);
+      heat=max(heat,reach*.48);
       // Separate both banks of the stroke. Vary the trajectories continuously
       // through the centre so grains do not collect on a sharp circular rim.
       vec2 away = delta + grainBias * 7.;
       vec2 outward = away / sqrt(dot(away,away) + 225.);
       vec2 sweep=stroke/max(1.,length(stroke));
       float mobility=.80+.40*seed;
-      impulse += (sweep*(22.+39.*speed) + outward*(32.+30.*speed) + grainBias*4.)
+      impulse += (sweep*(9.+14.*speed) + outward*(7.+11.*speed) + grainBias*1.5)
                  * mobility * reach;
       weight+=reach;
       trail=max(trail,reach);
@@ -167,7 +167,7 @@ export default function ParticleHero() {
     let pointerX=-1000, pointerY=-1000, hoverStrength=0, hovering=false, lastFrame=0;
     let count=0, frame=0, visible=false, cursor=0;
     let targetX=pointerX, targetY=pointerY, waveTime=0, lastStroke=0;
-    let strokeX=pointerX, strokeY=pointerY;
+    let strokeX=pointerX, strokeY=pointerY, lastPointerMotion=-1;
     const draw=(ms:number)=>{
       frame=0;
       if(!count || !visible || document.hidden) return;
@@ -186,7 +186,7 @@ export default function ParticleHero() {
         brush.set([pointerX,pointerY,waveTime,speed],cursor*4);
         cursor=(cursor+1)%trailSamples;lastStroke=waveTime;strokeX=pointerX;strokeY=pointerY;
       }
-      const target=hovering&&!reduced.matches?1:0;
+      const target=hovering && !reduced.matches && waveTime-lastPointerMotion<.16 ? 1 : 0;
       hoverStrength+=(target-hoverStrength)*(1.-Math.exp(-dt*(target?18:7)));
       gl.uniform3f(hoverPoint,pointerX,pointerY,hoverStrength);
       gl.uniform1f(journey,reduced.matches?0:passage.progress);
@@ -213,7 +213,9 @@ export default function ParticleHero() {
     function move(event:PointerEvent){
       if(!canvas || reduced.matches || !visible) return;
       const rect=canvas.getBoundingClientRect();
-      targetX=event.clientX-rect.left;targetY=event.clientY-rect.top;
+      const x=event.clientX-rect.left, y=event.clientY-rect.top;
+      if(!hovering || x!==targetX || y!==targetY) lastPointerMotion=waveTime;
+      targetX=x;targetY=y;
       if(!hovering){pointerX=strokeX=targetX;pointerY=strokeY=targetY;lastStroke=waveTime;}
       hovering=true;
     }

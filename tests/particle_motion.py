@@ -59,12 +59,15 @@ def check_brush_displacement(page):
       gl.uniform3f(u('hoverPoint'), 0, 0, 0);
       const [x, y] = readPoint();
       const shifts = {};
-      for (const distance of [25, 75, -75, 235]) {
+      for (const distance of [-25, 75, -75, 235, 25]) {
         gl.uniform2f(u('starts[0]'), x - 100, y - distance);
         gl.uniform4f(u('brush[0]'), x + 65, y - distance, 1.94, .7);
         const point = readPoint();
         shifts[distance] = [point[0] - x, point[1] - y];
       }
+      gl.uniform4f(u('brush[0]'), x + 65, y - 25, 1.4, .7);
+      const settled = readPoint();
+      shifts.settled = Math.hypot(settled[0] - x, settled[1] - y);
       gl.uniform4f(u('brush[0]'), 0, 0, -100, 0);
       gl.uniform3f(u('hoverPoint'), x, y - 65, 1);
       shifts.hold = readPoint()[1] - y;
@@ -72,9 +75,10 @@ def check_brush_displacement(page):
       return shifts;
     }""")
     print("Brush displacement in CSS pixels:", shifts, flush=True)
-    assert shifts['25'][0] > 23 and shifts['25'][1] > 16, shifts
-    assert shifts['75'][1] > 12 and shifts['-75'][1] < -12, shifts
-    assert shifts['hold'] > 16 and max(map(abs, shifts['235'])) < 2, shifts
+    assert 5 < shifts['25'][0] < 20 and 3 < shifts['25'][1] < 13, shifts
+    assert -13 < shifts['-25'][1] < -3 and shifts['settled'] < 1, shifts
+    assert all(max(map(abs, shifts[str(distance)])) < 2 for distance in (75, -75, 235)), shifts
+    assert abs(shifts['hold']) < 3, shifts
 
 
 def check_playback(page):

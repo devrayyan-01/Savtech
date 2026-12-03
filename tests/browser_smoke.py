@@ -116,9 +116,9 @@ def check_particle_hero(page):
       const gl=document.querySelector('#sand').getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
       return gl.getUniform(p,gl.getUniformLocation(p,'hoverPoint'))[2];
     }"""
-    page.wait_for_function(f"({gl_hover})() > .9")
-    page.mouse.move(0,0)
+    # Let the wave reform even when the mouse rests inside the hero.
     page.wait_for_function(f"({gl_hover})() < .02")
+    page.mouse.move(0,0)
     page.mouse.move(1,1)
     page.locator("html").evaluate("e => e.dataset.theme='light'")
     page.wait_for_timeout(120)
