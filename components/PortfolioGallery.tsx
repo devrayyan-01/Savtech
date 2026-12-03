@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+import { listenForSteps } from './scroll-step-gestures';
 import { portfolioEntries } from '../lib/portfolio';
 import { ThemedPicture } from './ProductScreen';
 import HoverIcon from './HoverIcon';
@@ -32,7 +33,7 @@ export default function PortfolioGallery() {
     let transition: gsap.core.Tween | undefined;
     let active = -1;
     let pendingFocus = -1;
-    let lastWheel = -Infinity;
+    let targetIndex = 0;
     let dragging = false;
     let moved = false;
     let startX = 0;
@@ -94,6 +95,7 @@ export default function PortfolioGallery() {
 
     function scrollToIndex(index: number) {
       const target = Math.max(0, Math.min(count - 1, index));
+      targetIndex = target;
       if (preference.matches) {
         chapters[target].scrollIntoView({ block: 'center', behavior: 'instant' });
         select(target);
@@ -110,18 +112,14 @@ export default function PortfolioGallery() {
     }
 
     step.current = direction => scrollToIndex(active + direction);
-    function onWheel(event: WheelEvent) {
-      if (preference.matches || dragging || event.ctrlKey || !event.cancelable ||
-          !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    function onGesture(direction: number) {
+      if (preference.matches || (dragging && moved)) return false;
       const bounds = section!.getBoundingClientRect();
-      if (bounds.top > 1 || bounds.bottom < innerHeight - 1) return;
-      const now = performance.now();
-      const tail = now - lastWheel < 180;
-      const next = active + Math.sign(event.deltaY);
-      if (!transition?.isActive() && (next < 0 || next >= count)) return;
-      event.preventDefault();
-      lastWheel = now;
-      if (!tail && !transition?.isActive()) scrollToIndex(next);
+      if (bounds.top > 1 || bounds.bottom < innerHeight - 1) return false;
+      const next = (transition?.isActive() ? targetIndex : active) + direction;
+      if (next < 0 || next >= count) return false;
+      scrollToIndex(next);
+      return true;
     }
     function onDown(event: PointerEvent) {
       if (preference.matches || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -156,7 +154,7 @@ export default function PortfolioGallery() {
       stage!.style.removeProperty('--drag-edge');
       if (moved) {
         const dx = event.clientX - startX;
-        if (Math.abs(dx) > 35) scrollToIndex(startIndex - Math.sign(dx));
+        scrollToIndex(Math.abs(dx) > 35 ? startIndex - Math.sign(dx) : active);
       }
     }
     function onClick(event: MouseEvent) {
@@ -186,6 +184,8 @@ export default function PortfolioGallery() {
         trigger: section,
         start: 'top top',
         end: 'bottom bottom',
+        snap: {snapTo: value => dragging ? value : Math.round(value * (count - 1)) / (count - 1),
+          delay:.18, duration:{min:.15,max:.4}, ease:'power2.out', inertia:false},
         onUpdate: self => render(self.progress),
         onRefresh: self => render(self.progress),
       });
@@ -195,7 +195,7 @@ export default function PortfolioGallery() {
     section.dataset.ready = 'true';
     setup();
     preference.addEventListener('change', setup);
-    section.addEventListener('wheel', onWheel, { passive: false });
+    const releaseGestures = listenForSteps(section, onGesture);
     stage.addEventListener('keydown', onKey);
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointermove', onMove);
@@ -206,7 +206,7 @@ export default function PortfolioGallery() {
       transition?.kill();
       passage?.kill();
       preference.removeEventListener('change', setup);
-      section.removeEventListener('wheel', onWheel);
+      releaseGestures();
       stage.removeEventListener('keydown', onKey);
       stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointermove', onMove);

@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { services } from '../lib/catalog';
+import { listenForSteps } from './scroll-step-gestures';
 import s from './ServiceReveal.module.css';
 
 const sequenceNumber = (n: number) => String(n).padStart(2, '0');
@@ -25,11 +26,15 @@ export default function ServiceReveal() {
     if (!root || !track || !title || !caption || !number) return;
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference) and (min-height: 25rem)', () => {
+    media.add('(prefers-reduced-motion: no-preference) and (min-height: 31rem)', () => {
       root.dataset.animated = '';
       let active = -1;
-      function render(self: ScrollTrigger) {
-        const position = self.progress * services.length;
+      const lastStop = services.length * 2;
+      const playhead = { stop: 0 };
+      let destination = -1;
+      let motion: gsap.core.Tween | undefined;
+      function render() {
+        const position = playhead.stop / 2;
         const index = Math.min(services.length - 1, Math.floor(position));
         const phase = position - index;
         const right = index % 2 === 0;
@@ -42,16 +47,49 @@ export default function ServiceReveal() {
         }
         // The text box spans the lane, so a full translation clears either edge.
         const enter = smooth(phase / .28);
-        const exit = smooth((phase - .77) / .23);
+        const exit = smooth((phase - .52) / .48);
         const shift = (right ? 1 : -1) * (enter - 1 + exit);
+        track!.style.setProperty('--emerge', String(enter));
+        root!.style.setProperty('--service-light', String(.56 * enter * (1 - exit)));
         title!.style.transform = `translateX(${shift * 100}%)`;
-        caption!.style.opacity = String(smooth((phase - .29) / .13) * (1 - smooth((phase - .68) / .09)));
+        caption!.style.opacity = String(smooth((phase - .29) / .16) * (1 - smooth((phase - .5) / .13)));
       }
-      ScrollTrigger.create({
-        trigger: root, start: 'top 28%', end: 'bottom bottom', invalidateOnRefresh: true,
-        onRefresh: render, onUpdate: render,
+      function playNext() {
+        const remaining = destination - playhead.stop;
+        if (!remaining) return;
+        const next = playhead.stop + Math.sign(remaining);
+        motion = gsap.to(playhead, {
+          stop:next, duration:next % 2 ? .62 : .5, ease:'sine.inOut', onUpdate:render,
+          onComplete: () => { motion = undefined; playNext(); },
+        });
+      }
+      function settle(self: ScrollTrigger) {
+        const next = Math.round(self.progress * lastStop);
+        if (next === destination) return;
+        const adjacent = Math.abs(next - destination) === 1 && destination >= 0;
+        destination = next;
+        if (adjacent && scrollY >= self.start - 2 && scrollY <= self.end + 2) {
+          if (!motion) playNext();
+        } else {
+          motion?.kill();
+          motion = undefined;
+          playhead.stop = next;
+          render();
+        }
+      }
+      const passage = ScrollTrigger.create({
+        trigger: root, start: () => 'top ' + getComputedStyle(root).scrollMarginTop,
+        end: 'bottom bottom', invalidateOnRefresh: true, onRefresh:settle, onUpdate:settle,
       });
-      return () => { delete root.dataset.animated; };
+      const release = listenForSteps(root, direction => {
+        if (scrollY < passage.start - 2 || scrollY > passage.end + 2) return false;
+        const next = destination + direction;
+        if (next < 0 || next > lastStop) return false;
+        window.scrollTo({top:passage.start + (passage.end - passage.start) * next / lastStop, behavior:'instant'});
+        passage.update();
+        return true;
+      });
+      return () => { release(); motion?.kill(); delete root.dataset.animated; root.style.removeProperty('--service-light'); };
     }, root);
     return () => media.revert();
   }, []);
@@ -62,7 +100,7 @@ export default function ServiceReveal() {
         <div className={s.count} aria-hidden="true"><span ref={counter}>01</span> / {sequenceNumber(services.length)}</div>
       </header>
       <div className={s.scene} data-service-mark="" aria-hidden="true">
-        <div className={s.mark} />
+        <div className={s.mark}><img src="/assets/mark.svg" alt="" width="40" height="40" /></div>
         <div ref={lane} className={s.lane} data-side="right"><span ref={name}>{services[0].name}</span></div>
         <p ref={context} className={s.caption}>{services[0].description}</p>
       </div>

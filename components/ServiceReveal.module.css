@@ -24,17 +24,28 @@
 }
 .count span {color:var(--lime)}
 .section[data-animated] .scene {
-  --size:min(54vw,64svh,40rem);
+  --size:min(42vw,60svh,35rem);
+  --clearance:clamp(.8rem,1.4vw,1.5rem);
+  --inner:calc(var(--size)/2 - 1vw + var(--clearance));
+  --outer:clamp(.875rem,2.4vw,3rem);
   display:block;position:relative;isolation:isolate;
 }
 .mark {
   position:absolute;left:50%;top:46%;translate:-50% -50%;width:var(--size);aspect-ratio:1;
+}
+.mark::before {
+  content:"";position:absolute;inset:0;
   background:linear-gradient(145deg,color-mix(in srgb,var(--lime) 58%,var(--ground)),color-mix(in srgb,var(--lime) 18%,var(--ground)) 72%);
   mask:url('/assets/mark.svg') center/contain no-repeat;
 }
+.mark img {
+  display:block;position:relative;width:100%;height:100%;
+  filter:drop-shadow(0 0 .45rem var(--lime)) drop-shadow(0 0 1.15rem color-mix(in srgb,var(--lime) 48%,transparent));
+  opacity:var(--service-light,0);
+}
 .lane {
   position:absolute;width:49%;overflow:hidden;translate:0 -50%;
-  font-size:clamp(1.5rem,4.2vw,4.75rem);letter-spacing:-.05em;line-height:1.02;font-weight:550;
+  font-size:clamp(1.5rem,3.55vw,4rem);letter-spacing:-.05em;line-height:1.06;font-weight:550;
 }
 .lane span {display:block;width:100%;text-wrap:balance;overflow-wrap:break-word}
 .lane[data-side=right] {
@@ -45,14 +56,35 @@
   right:51%;top:calc(46% + var(--size)*.105);text-align:right;
   mask-image:linear-gradient(270deg,black 96%,transparent);
 }
-.lane[data-side=right] span {padding-inline:clamp(.65rem,5vw,5rem) var(--edge)}
-.lane[data-side=left] span {padding-inline:var(--edge) clamp(.65rem,5vw,5rem)}
+.lane[data-side=right] span {padding-inline:var(--inner) var(--outer)}
+.lane[data-side=left] span {padding-inline:var(--outer) var(--inner)}
 .caption {
   position:absolute;bottom:1.5%;left:50%;translate:-50% 0;margin:0;
   width:min(calc(100% - 2 * var(--edge)),44ch);text-align:center;text-wrap:balance;opacity:0;
 }
-@media(max-width:42rem) {
-  .section[data-animated] .scene {--size:min(82vw,50svh)}
-  .lane {font-size:clamp(1.25rem,5.6vw,2.35rem)}
-  .caption {bottom:8%}
+@media(max-width:48rem) {
+  .section[data-animated] .scene {
+    --size:min(76vw,38svh);
+    --inner:1rem;
+  }
+  .mark {top:42%}
+  .lane {
+    --emerge:0;
+    --lift:calc((var(--size)*.395 + var(--clearance))*var(--emerge));
+    --gate:calc(18vw*(1 - var(--emerge)));
+    width:67%;font-size:clamp(1.25rem,5.5vw,2.5rem);
+  }
+  .lane[data-side=right] {
+    left:auto;right:0;top:calc(42% - var(--size)*.105 - var(--lift));
+    translate:0 calc(-50% - 50%*var(--emerge));clip-path:inset(0 0 0 var(--gate));
+  }
+  .lane[data-side=left] {
+    right:auto;left:0;top:calc(42% + var(--size)*.105 + var(--lift));
+    translate:0 calc(-50% + 50%*var(--emerge));clip-path:inset(0 var(--gate) 0 0);
+  }
+  .caption {bottom:0}
+}
+@media(max-width:48rem) and (max-height:42rem) {
+  .section[data-animated] .scene {--size:min(70vw,30svh)}
+  .lane {font-size:clamp(1.25rem,4.7vw,1.9rem)}
 }

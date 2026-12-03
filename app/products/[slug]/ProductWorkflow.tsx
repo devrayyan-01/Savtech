@@ -20,8 +20,8 @@ export function ProductWorkflow({ steps }: Props) {
         const segment = row.querySelector('[data-segment]');
         if (segment) {
           gsap.from(segment, {
-            scaleY: 0, ease: 'none',
-            scrollTrigger: { trigger: row, start: 'top 78%', end: 'bottom 78%', scrub: true },
+            scaleY: 0, duration: .36, ease: 'power2.out',
+            scrollTrigger: { trigger: row, start: 'top 78%', once: true },
           });
         }
         gsap.from(row.querySelector('[data-copy]'), {

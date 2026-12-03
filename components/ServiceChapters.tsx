@@ -20,19 +20,20 @@ export default function ServiceChapters() {
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const chapters = Array.from(root.querySelectorAll<HTMLElement>('[data-chapter]'));
       chapters.forEach((chapter, i) => {
-        const approach = {trigger:chapter, start:'top 96%', end:'top 30%', scrub:true, invalidateOnRefresh:true};
+        const approach = {trigger:chapter, start:'top 82%', once:true};
         gsap.fromTo(chapter.querySelector('[data-artwork]'), {y:24, rotation:2.4, scale:.94},
-          {y:0, rotation:0, scale:1, ease:'none', scrollTrigger:approach});
-        ScrollTrigger.create({trigger:chapter,start:'top 85%',end:'top 13%',invalidateOnRefresh:true,
-          onUpdate: self => {
-            chapter.style.setProperty('--study-progress',self.progress.toFixed(3));
-            chapter.dataset.phase=String(Math.min(2,Math.floor(self.progress*3)));
+          {y:0, rotation:0, scale:1, duration:.5, ease:'power2.out', scrollTrigger:approach});
+        const study = {progress:0};
+        gsap.to(study,{progress:1, duration:.9, ease:'none',scrollTrigger:approach,
+          onUpdate: () => {
+            chapter.style.setProperty('--study-progress',study.progress.toFixed(3));
+            chapter.dataset.phase=String(Math.min(2,Math.floor(study.progress*3)));
           },
         });
         gsap.fromTo(chapter.querySelector('[data-meter]'), {scaleX:i/chapters.length},
-          {scaleX:(i+1)/chapters.length, ease:'none', scrollTrigger:approach});
-        if (i) gsap.to(chapters[i-1].querySelector('[data-panel]'), {scale:.96, y:-6, ease:'none',
-          scrollTrigger:{trigger:chapter,start:'top 85%',end:'top 18%',scrub:true,invalidateOnRefresh:true}});
+          {scaleX:(i+1)/chapters.length, duration:.5, ease:'power2.out', scrollTrigger:approach});
+        if (i) gsap.to(chapters[i-1].querySelector('[data-panel]'), {scale:.96, y:-6, duration:.32, ease:'power2.out',
+          scrollTrigger:{trigger:chapter,start:'top 82%',toggleActions:'play none none reverse'}});
       });
       return () => chapters.forEach(chapter => { delete chapter.dataset.phase; chapter.style.removeProperty('--study-progress'); });
     }, root);
