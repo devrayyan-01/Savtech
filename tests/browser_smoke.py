@@ -271,6 +271,7 @@ def check_routes(browser, url, shots):
             filters.get_by_role("link", name=label, exact=True).click()
             motion_page.wait_for_function("s=>document.querySelector('nav[aria-label*=Filter] [aria-current]').textContent===s",arg=label)
             assert 0 < catalog.count() < total
+            assert filters.get_by_role("status").inner_text() == f"{catalog.count()} project{'s' if catalog.count() != 1 else ''}"
             assert all(label in card.inner_text() for card in catalog.all())
         motion_page.goto(url + "/portfolio", wait_until="load")
         motion_page.locator('main a[href="/portfolio/morrow-identity"]').first.click()
@@ -347,10 +348,12 @@ def check_planner_and_contact(browser, url, inquiry_dir, shots):
         page.locator('#project-form button[type="submit"]').click()
         dialog = page.locator("dialog.sv-planner")
         assert dialog.is_visible(), "Planner did not open"
+        assert "Step 2 of 3" in dialog.locator(".sv-planner__step").inner_text()
         dialog.locator('textarea[name="answer"]').fill("Track task submissions and feedback")
         dialog.get_by_role("button", name="See your plan").click()
         brief = dialog.locator('textarea[name="brief"]')
         assert brief.is_visible(), "Editable plan is missing"
+        assert "Step 3 of 3" in dialog.locator(".sv-planner__step").inner_text()
         brief.fill("A browser dashboard for reviews and team handoffs.")
         with page.expect_download() as download_event:
             dialog.get_by_role("button", name="Download draft").click()

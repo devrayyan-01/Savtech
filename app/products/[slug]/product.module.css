@@ -26,7 +26,7 @@
 .track {position:absolute;top:var(--node-y);left:var(--axis);width:1px;height:100%;background:var(--line)}
 .track i {display:block;height:100%;background:var(--lime);transform-origin:center top}
 .dot {position:absolute;left:var(--axis);top:var(--node-y);transform:translate(-50%,-50%);width:.52rem;height:.52rem;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px var(--ground)}
-.stepNumber {padding-top:.23rem;color:var(--quiet);font-size:.85rem;font-variant-numeric:tabular-nums}
+.stepNumber {padding-top:.23rem;color:var(--quiet);font-size:.85rem;font-variant-numeric:tabular-nums;text-align:end}
 .steps h3 {margin:0 0 .25rem;font-size:1.25rem;font-weight:600;letter-spacing:-.025em}
 .cta {padding:clamp(3rem,6vw,6rem) 0}
 .cta h2 {margin-top:.75rem}

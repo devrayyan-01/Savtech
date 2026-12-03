@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import styles from './portfolio.module.css';
 
-export default function PortfolioFilter({ services, active }: { services: string[]; active?: string }) {
+export default function PortfolioFilter({ services, active, count }: { services: string[]; active?: string; count: number }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
 
   function close(returnFocus = false) {
@@ -41,5 +41,6 @@ export default function PortfolioFilter({ services, active }: { services: string
           onNavigate={() => close(true)}>{name ?? 'All work'}</Link>)}
       </div>
     </details>
+    <span className={styles.resultCount} role="status">{count} {count === 1 ? 'project' : 'projects'}</span>
   </nav>;
 }

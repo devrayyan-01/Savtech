@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import Planner from '../components/Planner';
 import SavLive from '../components/SavLive';
@@ -12,6 +12,7 @@ import './motion.css';
 import './controls.css';
 import '../components/hover-icon.css';
 
+export const viewport: Viewport = {width: 'device-width', initialScale: 1, viewportFit: 'cover'};
 export const metadata: Metadata = {
   title: { default: 'Savtech — Digital agency for brands and products', template: '%s | Savtech' },
   description: 'Explore Savtech’s brand strategy, web and app development, growth marketing and AI automation services. See our work or start a project brief.',
@@ -24,7 +25,15 @@ function Brand() {
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" data-theme="dark" suppressHydrationWarning><head>
-    <script dangerouslySetInnerHTML={{__html:`try{if(!sessionStorage.getItem('savtech-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('savtech-intro','seen');performance.mark('savtech-intro');document.documentElement.dataset.intro='open'}}catch{}`}} />
+    <script dangerouslySetInnerHTML={{__html:`try {
+      const key = 'savtech-intro';
+      const visited = localStorage.getItem(key) || sessionStorage.getItem(key);
+      localStorage.setItem(key, 'seen');
+      if (!visited && location.pathname === '/' && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        performance.mark(key);
+        document.documentElement.dataset.intro = 'open';
+      }
+    } catch {}`}} />
   </head><body>
     <OpeningScreen />
     <a className="skip" href="#main">Skip to content</a>

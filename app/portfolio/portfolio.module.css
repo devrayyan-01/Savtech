@@ -11,7 +11,9 @@
 .details .category {font-size:.84rem;font-weight:600;letter-spacing:.015em}
 .category span {margin-inline:.2em;color:var(--ink)}
 .open {display:inline-flex;align-items:center;gap:.55rem;min-height:2.75rem;font-size:.9rem;font-weight:650;text-decoration:underline;text-underline-offset:.32em}
-.filters {position:relative;z-index:2;margin:0 0 clamp(1.3rem,3vw,2.4rem)}
+.filters {position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .875rem;margin:0 0 clamp(1.3rem,3vw,2.4rem)}
+.resultCount {color:var(--quiet);font-size:.875rem;font-variant-numeric:tabular-nums}
+.empty {grid-column:1/-1;padding-block:2rem}
 .filters details {width:fit-content;max-width:100%}
 .filters summary {display:inline-flex;align-items:center;gap:.55rem;min-height:2.75rem;padding:.5rem 1.15rem;list-style:none;border-radius:100vw;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
 .filters summary::-webkit-details-marker {display:none}
@@ -32,6 +34,12 @@
 .mount[data-design] picture {padding:var(--design-art-inset)}
 .mount img {display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:.32rem;box-shadow:0 .3rem .85rem #0004}
 @media(max-width:46rem){.intro {display:block}.intro p {margin-top:1rem;max-width:42ch}.grid {grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){.filters details[open] .choices {animation:filter-open .16s ease-out;transform-origin:top left}@keyframes filter-open{from{opacity:0;transform:translateY(-.2rem) scale(.98)}}}
+@media(prefers-reduced-motion:no-preference){
+  .filters details::details-content {transition:content-visibility 160ms allow-discrete}
+  .filters details[open]::details-content {transition-duration:0s}
+  .choices {opacity:0;transform:translateY(-.2rem) scale(.95);transform-origin:top left;pointer-events:none;transition:opacity 160ms ease-in,transform 160ms ease-in}
+  .filters details[open] .choices {opacity:1;transform:none;pointer-events:auto;transition-duration:200ms;transition-timing-function:ease-out}
+  @starting-style {.filters details[open] .choices {opacity:0;transform:translateY(-.2rem) scale(.95)}}
+}
 @media(prefers-reduced-transparency:reduce){.project,.mount{background:var(--surface);backdrop-filter:none}}
 @media(forced-colors:active){.project,.mount,.choices,.filters summary{background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none;box-shadow:none}.choices a[aria-current]{background:Highlight;color:HighlightText}}

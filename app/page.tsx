@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import ParticleHero from '../components/ParticleHero';
 import PortfolioGallery from '../components/PortfolioGallery';
 import StackStrip from '../components/StackStrip';
@@ -25,7 +26,7 @@ export default function Home() {
           <button type="submit" className="send" aria-label="Start the project planner"><HoverIcon name="right" /></button>
         </form>
     </section>
-    <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><a href="/portfolio">Browse our portfolio <HoverIcon name="upRight" /></a></div>
+    <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><Link href="/portfolio" prefetch={true}>Browse our portfolio <HoverIcon name="upRight" /></Link></div>
     <div id="products"><PortfolioGallery /></div>
     <section id="services" className="light"><div className="wrap block"><div className="section-title"><h2>Services<span>.</span></h2></div>
       <ServiceChapters />

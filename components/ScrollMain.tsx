@@ -11,8 +11,10 @@ export default function ScrollMain({ children, className }: { children: ReactNod
     if (!root) return;
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
+    const landing = document.getElementById(location.hash.slice(1));
     media.add('(prefers-reduced-motion: no-preference)', () => {
       for (const section of root.querySelectorAll<HTMLElement>('[data-reveal]')) {
+        if (landing && root.contains(landing) && (section.contains(landing) || (section.compareDocumentPosition(landing) & Node.DOCUMENT_POSITION_FOLLOWING))) continue;
         const type = section.dataset.reveal;
         const items = Array.from(section.children);
         if (type === 'rows') {

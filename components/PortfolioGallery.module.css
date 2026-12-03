@@ -26,6 +26,10 @@
 }
 .orbitCore img { display:block; width:57%; height:auto; filter:drop-shadow(0 0 .28rem #bff05280) drop-shadow(0 0 .85rem #bff05248); }
 .chapter { position:absolute; inset:0; z-index:var(--orbit-order,1); pointer-events:none; }
+@media(prefers-reduced-motion:no-preference) {
+  .chapter {translate:var(--drag-edge,0px) 0;transition:translate 160ms ease-out}
+  .scene[data-dragging] .chapter {transition:none}
+}
 .copy { position:absolute; z-index:2; top:50%; left:0; width:37%; transform:translateY(-50%); opacity:0; visibility:hidden; pointer-events:none; }
 .chapter[data-active='true'] .copy { opacity:1; visibility:visible; pointer-events:auto; }
 .eyebrow { margin:0; color:var(--lime); font-size:.78rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }

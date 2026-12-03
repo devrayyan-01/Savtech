@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
@@ -20,7 +20,7 @@ export default function PortfolioGallery() {
   const scene = useRef<HTMLDivElement>(null);
   const step = useRef<(direction: number) => void>(() => {});
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = story.current;
     const stage = scene.current;
     if (!section || !stage || !count) return;
@@ -38,6 +38,8 @@ export default function PortfolioGallery() {
     let startX = 0;
     let startY = 0;
     let startIndex = 0;
+    let dragTop = 0;
+    let dragTravel = 0;
     const visibleChapters = chapters.map(() => true);
 
     function select(index: number) {
@@ -129,6 +131,8 @@ export default function PortfolioGallery() {
       startX = event.clientX;
       startY = scrollY;
       startIndex = active;
+      dragTop = section!.getBoundingClientRect().top + startY;
+      dragTravel = Math.max(0, section!.offsetHeight - innerHeight);
     }
     function onMove(event: PointerEvent) {
       if (!dragging || !event.isPrimary) return;
@@ -137,13 +141,19 @@ export default function PortfolioGallery() {
       if (!moved) stage!.setPointerCapture(event.pointerId);
       moved = true;
       stage!.dataset.dragging = 'true';
-      const travel = section!.offsetHeight - innerHeight;
-      window.scrollTo({ top: startY - dx * travel / Math.max(stage!.offsetWidth * 3, 1), behavior: 'instant' });
+      const ratio = dragTravel / Math.max(stage!.offsetWidth * 3, 1);
+      if (!ratio) return;
+      const requested = startY - dx * ratio;
+      const top = Math.min(Math.max(requested, Math.min(startY, dragTop)), Math.max(startY, dragTop + dragTravel));
+      const excess = (top - requested) / ratio;
+      stage!.style.setProperty('--drag-edge', `${18 * Math.tanh(excess / 70)}px`);
+      window.scrollTo({top, behavior: 'instant'});
     }
     function onUp(event: PointerEvent) {
       if (!dragging) return;
       dragging = false;
       delete stage!.dataset.dragging;
+      stage!.style.removeProperty('--drag-edge');
       if (moved) {
         const dx = event.clientX - startX;
         if (Math.abs(dx) > 35) scrollToIndex(startIndex - Math.sign(dx));

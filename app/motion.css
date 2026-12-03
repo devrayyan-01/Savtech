@@ -4,10 +4,10 @@
 .nav-trigger[aria-expanded=true] .menu-glyph .hover-icon:last-child {opacity:1}
 
 @media (prefers-reduced-motion:no-preference) {
-  :where(button:not(.scroll-handle),.contact,.pill) {
+  :where(button:not(.scroll-handle),a.action,summary,.contact,.pill) {
     transition:scale 120ms ease-out;
   }
-  :where(button:not(.scroll-handle),.contact,.pill):active {
+  :where(button:not(.scroll-handle),a.action,summary,.contact,.pill):active {
     scale:.97;transition-duration:0s;
   }
   .menu-glyph .hover-icon {transition:opacity 160ms ease-out,filter 160ms ease-out}

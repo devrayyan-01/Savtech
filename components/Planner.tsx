@@ -143,16 +143,16 @@ export default function Planner() {
 
   return <dialog ref={dialog} className="sv-planner" aria-labelledby="sv-planner-title" onCancel={alignToTrigger} onClose={() => { if (!dialog.current?.open) { pending.current?.abort(); pending.current = null; } }}>
     <div className="sv-planner__shell">
-      <header className="sv-planner__header"><span className="sv-planner__eyebrow">SAVTECH / PROJECT PLANNER</span><button type="button" className="sv-planner__close" aria-label="Close planner" onClick={close}><HoverIcon name="close" /></button></header>
+      <header className="sv-planner__header"><span className="sv-planner__eyebrow">{mode === 'contact' ? 'Contact Savtech' : 'Project planner'}</span><button type="button" className="sv-planner__close" aria-label="Close planner" onClick={close}><HoverIcon name="close" /></button></header>
       <div className="sv-planner__body">
-        <p className="sv-planner__step" aria-live="polite">{step === 'contact' ? mode === 'contact' ? 'GET IN TOUCH' : 'SEND YOUR PLAN' : step === 'idea' ? '01 / 03' : step === 'question' ? '02 / 03' : '03 / 03'}</p>
+        <p className="sv-planner__step" aria-live="polite">{step === 'contact' ? mode === 'contact' ? 'Get in touch' : 'Send your plan' : step === 'idea' ? 'Step 1 of 3 · Your idea' : step === 'question' ? 'Step 2 of 3 · Project details' : 'Step 3 of 3 · Review your brief'}</p>
         <h2 id="sv-planner-title">{heading}</h2><p className="sv-planner__intro">{intro}</p>
         {step === 'idea' && <form className="sv-planner__form" onSubmit={event => { event.preventDefault(); if (idea.trim()) setStep('question'); }}>
           <label className="sv-planner__field"><span>Your idea</span><textarea name="idea" placeholder="What would you like to build or improve?" rows={3} maxLength={2000} required value={idea} onChange={event => setIdea(event.target.value)} autoFocus /></label>
-          <button className="sv-planner__button sv-planner__button--primary" type="submit">Continue <HoverIcon name="right" /></button>
+          <button className="sv-planner__button sv-planner__button--primary" type="submit">Add project details <HoverIcon name="right" /></button>
         </form>}
         {step === 'question' && <form className="sv-planner__form" onSubmit={event => { event.preventDefault(); showPlan(); }}>
-          <label className="sv-planner__field"><span>Your answer</span><textarea name="answer" placeholder="Add a little context" rows={3} maxLength={1000} value={answer} onChange={event => setAnswer(event.target.value)} autoFocus /></label>
+          <label className="sv-planner__field"><span>Your answer (optional)</span><textarea name="answer" placeholder="Add a little context" rows={3} maxLength={1000} value={answer} onChange={event => setAnswer(event.target.value)} autoFocus /></label>
           <div className="sv-planner__actions"><button className="sv-planner__button" type="button" onClick={() => setStep('idea')}><HoverIcon name="left" /> Back</button><button className="sv-planner__button sv-planner__button--primary" type="submit">See your plan <HoverIcon name="right" /></button></div>
         </form>}
         {step === 'plan' && <div className="sv-planner__plan">

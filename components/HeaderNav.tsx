@@ -12,8 +12,10 @@ const sectionId = (label: string) => label === 'Portfolio' ? 'work' : label === 
 export default function HeaderNav() {
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState('Home');
+  const [destination, setDestination] = useState<{from: string; label: string} | null>(null);
   const pathname = usePathname();
-  const active = pathname === '/' ? section : pathname.startsWith('/portfolio') || pathname.startsWith('/products/') ? 'Portfolio' : pathname.startsWith('/services-preview') ? 'Services' : '';
+  const routeLabel = pathname === '/' ? section : pathname.startsWith('/portfolio') || pathname.startsWith('/products/') ? 'Portfolio' : pathname.startsWith('/services-preview') ? 'Services' : '';
+  const active = destination?.from === pathname ? destination.label : routeLabel;
   const nav = useRef<HTMLElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -40,29 +42,32 @@ export default function HeaderNav() {
     return () => observer.disconnect();
   }, [active, open]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    setDestination(null);
     if (pathname !== '/') return;
     const anchors = sections.map(label => ({ label, element: document.getElementById(sectionId(label)) }));
     let starts: number[] = [];
     let bottom = Infinity;
     let frame = 0;
-    let landingFrame = 0;
     const gallery = document.getElementById('work');
     let pendingHash = location.hash;
     function land() {
-      if (!pendingHash || location.hash !== pendingHash || (gallery && !gallery.dataset.ready)) return;
+      if (!pendingHash) return;
       const target = document.getElementById(pendingHash.slice(1));
       pendingHash = '';
       target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      measure();
+      const selected = anchors.find(({element}) => element === target);
+      if (selected) setSection(selected.label);
     }
     const ready = new MutationObserver(() => {
       if (gallery?.dataset.ready) {
         ready.disconnect();
-        landingFrame = requestAnimationFrame(land);
+        land();
       }
     });
     if (gallery && !gallery.dataset.ready) ready.observe(gallery, {attributes:true, attributeFilter:['data-ready']});
-    else landingFrame = requestAnimationFrame(land);
+    else land();
     function measure() {
       starts = anchors.map(({element}) => element ? element.getBoundingClientRect().top + scrollY : Infinity);
       bottom = document.documentElement.scrollHeight - innerHeight;
@@ -70,6 +75,7 @@ export default function HeaderNav() {
     }
     function update() {
       frame = 0;
+      if (pendingHash && location.hash === pendingHash) return;
       const marker = scrollY + Math.max(130, innerHeight * 0.28);
       let current = 'Home';
       starts.forEach((start, index) => { if (start <= marker) current = anchors[index].label; });
@@ -91,7 +97,6 @@ export default function HeaderNav() {
     return () => {
       ready.disconnect();
       sizes.disconnect();
-      cancelAnimationFrame(landingFrame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', measure);
       cancelAnimationFrame(frame);
@@ -121,7 +126,10 @@ export default function HeaderNav() {
       if (pathname === '/' && label !== 'Portfolio') {
         return <a key={label} href={href} aria-current={current} onClick={select}>{label}</a>;
       }
-      return <Link key={label} href={href} aria-current={current} onNavigate={select}>{label}</Link>;
+      return <Link key={label} href={href} prefetch={true} aria-current={current} onNavigate={() => {
+        select();
+        if (href.split('#')[0] !== pathname) setDestination({from: pathname, label});
+      }}>{label}</Link>;
     })}</div>
   </nav>;
 }

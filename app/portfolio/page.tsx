@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PortfolioFilter from './PortfolioFilter';
 import { portfolioEntries } from '../../lib/portfolio';
 import { services } from '../../lib/catalog';
@@ -22,8 +23,12 @@ export default async function PortfolioPage({ searchParams }: {
       <h1>Our Portfolio<span>.</span></h1>
       <p>Explore the interfaces, identities, and systems we design. Choose a service to see the work behind it.</p>
     </header>
-    <PortfolioFilter active={service} services={services.map(item => item.name)} />
+    <PortfolioFilter active={service} services={services.map(item => item.name)} count={entries.length} />
     <div className={styles.grid}>
+      {!entries.length && <div className={styles.empty}>
+        <h2>No projects in this service yet.</h2>
+        <Link href="/portfolio" className={styles.open}>See all projects <HoverIcon name="right" /></Link>
+      </div>}
       {entries.map((entry, index) => {
         const product = entry.kind === 'Product';
         return <article id={entry.id} key={entry.id} className={styles.project}>

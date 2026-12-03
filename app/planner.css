@@ -20,7 +20,7 @@
 .sv-planner__shell { position:relative; isolation:isolate; min-width: 0; }
 .sv-planner__shell::before { content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 94% 24%,color-mix(in srgb,var(--lime) 26%,transparent),transparent 44%),radial-gradient(ellipse at 8% 82%,#7d9a8b2c,transparent 50%); }
 .sv-planner__header { display: flex; align-items: center; justify-content: space-between; padding: .875rem 2rem; border-bottom: 1px solid var(--line); }
-.sv-planner__eyebrow, .sv-planner__step { color: var(--lime); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.sv-planner__eyebrow, .sv-planner__step { color: var(--lime); font-size: .8125rem; font-weight: 600; letter-spacing: .035em; }
 .sv-planner__close { width: 36px; height: 36px; border: 1px solid var(--glass-edge); border-radius: 50%; background:var(--surface); color: inherit; font: 26px/1 system-ui, sans-serif; cursor: pointer; }
 .sv-planner__close:hover { background: var(--surface); }
 .sv-planner__body { padding: 1.75rem 2rem 2rem; }

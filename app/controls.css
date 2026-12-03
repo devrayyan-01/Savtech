@@ -19,6 +19,11 @@
 #idea:focus {outline:none}
 #project-form:has(#idea:focus-visible) {outline:2px solid var(--lime);outline-offset:3px}
 #idea::placeholder {color:var(--quiet);opacity:1}
+@media(pointer:coarse) {
+  .top :is(.nav-trigger,.contact),#primary-links a,.sv-planner__close {min-height:2.75rem;min-width:2.75rem}
+  #primary-links a {align-content:center}
+  #primary-links[data-open=true] {max-height:calc(100dvh - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}
+}
 .top .nav-trigger {background:var(--surface);border:1px solid var(--line)}
 .top {
   background:linear-gradient(120deg,#b2cc9c0e,transparent 58%),color-mix(in srgb,var(--ground) 82%,transparent);
@@ -29,7 +34,7 @@
 }
 .hero-links, .agency-actions {display:flex;flex-wrap:wrap;gap:.65rem}
 .hero-links {margin-top:1.55rem}
-.hero-links .action {min-width:9.75rem;justify-content:space-between}
+.hero-links .action {min-width:10.25rem;min-height:3.125rem;padding-inline:1.45rem;font-size:1rem;justify-content:space-between}
 .action span[aria-hidden] {display:inline-flex;font:1.1rem/1 Arial,sans-serif}
 .action .hover-icon {font-size:1.1rem}
 .top .contact {min-height:2.5rem;margin-block:2px;font-weight:600}
