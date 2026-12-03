@@ -213,6 +213,16 @@ def check_routes(browser, url, shots):
             assert page.locator("h1").count() == 1, f"{slug} must have one primary heading"
             assert page.get_by_role("heading", level=1, name=title + ".", exact=False).count() == 1
             assert page.get_by_role("heading", name="Technology stack").is_visible()
+            preview = page.locator("main figure picture img")
+            page.wait_for_function("document.querySelector('main figure picture img')?.naturalWidth > 0")
+            first_image = preview.evaluate("img=>img.currentSrc")
+            theme_switch = page.get_by_role("switch", name="Light mode")
+            theme_switch.click()
+            page.wait_for_function("""old=>{
+                const img=document.querySelector('main figure picture img');
+                return img.currentSrc !== old && img.complete && img.naturalWidth > 0;
+            }""",arg=first_image)
+            theme_switch.click()
             logos = page.locator("main header ul li img")
             assert logos.count() == 5
             for src in logos.evaluate_all("items => items.map(e=>e.src)"):
@@ -375,17 +385,17 @@ def check_motion_controls(browser, url):
         assert links.evaluate("e=>getComputedStyle(e).transitionDuration.split(',')[0]") == "0.2s"
         page.keyboard.press("Escape")
         assert links.evaluate("e=>getComputedStyle(e).transitionDuration.split(',')[0]") == "0.16s"
-        rail = page.locator("#work [data-ready]")
+        rail = page.locator("#project-track")
         rail.scroll_into_view_if_needed()
         box = rail.bounding_box()
         y = box["y"] + box["height"]/2
         page.mouse.move(260, y)
-        card = rail.locator("a").first
-        before = card.evaluate("e=>e.style.transform")
+        story = page.locator("#work")
+        before = story.get_attribute("data-active-product")
         page.mouse.down()
         page.mouse.move(60, y, steps=6)
-        assert before != card.evaluate("e=>e.style.transform")
         page.mouse.up()
+        page.wait_for_function("old=>document.querySelector('#work').dataset.activeProduct!==old",arg=before)
         assert page.url.rstrip("/") == url
         contact = page.locator(".top [data-contact]")
         contact.click()
@@ -429,48 +439,23 @@ def check_showcase(browser, url):
                 secondary.click()
                 assert page.url.endswith("#work")
             gallery = page.get_by_role("region", name="Our Projects.")
-            links = gallery.get_by_role("link")
-            assert links.count() == len(PRODUCTS)
-            card = links.first
             assert gallery.get_by_role("button").count() == 2
-            stage = gallery.locator("[data-ready]")
-            stage.hover()
-            transform = lambda: card.evaluate("e=>e.style.transform")
-            fixed = transform()
-            page.wait_for_timeout(150)
-            assert fixed == transform()
             # Scroll selects each project and retraces the sequence on the way back.
             if width == 1440:
                 page.mouse.move(0,0)
-                for fraction,slug in ((.42,"sav-live"),(.18,"trivio")):
+                for fraction,slug in ((.27,"sav-live"),(.02,"trivio")):
                     gallery.evaluate("""(e,f)=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+
                       (e.offsetHeight-innerHeight)*f,behavior:'instant'})""",fraction)
                     page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct===s",arg=slug)
             page.mouse.move(0,0)
-            metrics = card.evaluate("""e => {
-                const img=e.querySelector('img');
-                return {ratio:img.clientWidth/img.clientHeight, native:img.naturalWidth/img.naturalHeight,
-                    localTransform:getComputedStyle(img).transform, fit:getComputedStyle(img).objectFit};
-            }""")
-            assert metrics["localTransform"] == "none" and metrics["fit"] == "contain"
-            assert links.evaluate_all("nodes=>nodes.some(e=>Math.abs(new DOMMatrix(getComputedStyle(e).transform).m13)>.15)")
-            assert abs(metrics["ratio"] - metrics["native"]) < .01
+            for name in ("Next project","Previous project"):
+                before=gallery.get_attribute("data-active-product")
+                gallery.get_by_role("button",name=name).click()
+                page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct!==s",arg=before)
             page.emulate_media(reduced_motion="reduce")
-            card.focus()
-            gallery.get_by_role("button", name="Next project").click()
-            def centered_product():
-                return stage.evaluate("""el => [...el.querySelectorAll('a')].reduce((best, item) => {
-                    const offset = e => Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width/2 - innerWidth/2);
-                    return offset(item) < offset(best) ? item : best;
-                }).dataset.product""")
-            assert centered_product() == links.nth(1).get_attribute("data-product")
-            gallery.get_by_role("button", name="Previous project").click()
-            assert centered_product() == card.get_attribute("data-product")
-            card.focus()
-            page.keyboard.press("ArrowLeft")
-            assert links.last.evaluate("e=>e===document.activeElement")
-            page.keyboard.press("ArrowRight")
-            assert card.evaluate("e=>e===document.activeElement")
+            links = gallery.get_by_role("link")
+            links.nth(len(PRODUCTS)-1).wait_for(state="visible")
+            assert links.count() == len(PRODUCTS)
             for link in links.all():
                 link.focus()
                 assert 0 < link.bounding_box()["x"] + link.bounding_box()["width"]/2 < width

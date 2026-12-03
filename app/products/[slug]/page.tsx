@@ -6,6 +6,7 @@ import { ProductWorkflow } from './ProductWorkflow';
 import StackLogo from '../../../components/StackLogo';
 import ScrollMain from '../../../components/ScrollMain';
 import HoverIcon from '../../../components/HoverIcon';
+import ProductScreen from '../../../components/ProductScreen';
 import styles from './product.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -53,7 +54,7 @@ export default async function ProductPage({ params }: Props) {
           <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}><StackLogo name={tool} />{tool}</li>)}</ul>
         </div>
         <figure className={styles.visual}>
-        <img src={product.image} width={slug === 'erp' ? 1920 : 1586} height={slug === 'erp' ? 950 : 992} alt={`${product.name} interface`} />
+        <ProductScreen product={product} alt={`${product.name} dashboard in the Savtech showcase palette`} />
         <figcaption>{product.caption}</figcaption>
         </figure>
       </header>

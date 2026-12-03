@@ -6,9 +6,9 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { products } from '../lib/catalog';
 import HoverIcon from './HoverIcon';
+import ProductScreen from './ProductScreen';
 import styles from './PortfolioGallery.module.css';
 
-const cards = [...products, ...products];
 const beats = [
   { title: 'Keep work moving.', detail: 'Plan the task, submit a version, and review it in Trivio.' },
   { title: 'Answer in context.', detail: 'Carry a visitor conversation into the Sav Live team inbox.' },
@@ -16,154 +16,177 @@ const beats = [
   { title: 'Catch the moment.', detail: 'Review the frame behind an on-device detection event.' },
 ] as const;
 
+// Shared vertices keep each form reversible when scroll direction changes.
+const points = 64;
+function radius(index: number, angle: number) {
+  if (index === 0) return 1;
+  if (index === 2) return 0.89 + 0.12 * Math.cos(angle * 3 - Math.PI / 2);
+  if (index === 3) return 0.91 + 0.085 * Math.cos(angle * 12);
+  const exponent = 4.5;
+  const sum = Math.pow(Math.abs(Math.cos(angle)), exponent) + Math.pow(Math.abs(Math.sin(angle)), exponent);
+  return Math.pow(sum, -1 / exponent) * 0.89;
+}
+function outline(from: number, to: number, mix: number) {
+  const vertices = Array.from({ length: points }, (_, i) => {
+    const angle = i * Math.PI * 2 / points - Math.PI / 2;
+    const r = radius(from, angle) * (1 - mix) + radius(to, angle) * mix;
+    return [150 + Math.cos(angle) * r * 115, 150 + Math.sin(angle) * r * 115];
+  });
+  const mid = (a: number[], b: number[]) => `${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)}`;
+  return `M ${mid(vertices[points - 1], vertices[0])} ` + vertices.map((vertex, i) =>
+    `Q ${vertex[0].toFixed(2)} ${vertex[1].toFixed(2)} ${mid(vertex, vertices[(i + 1) % points])}`).join(' ') + ' Z';
+}
+
 export default function PortfolioGallery() {
   const story = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const position = useRef(0);
+  const scene = useRef<HTMLDivElement>(null);
   const step = useRef<(direction: number) => void>(() => {});
 
   useEffect(() => {
     const section = story.current;
-    const node = stage.current;
-    if (!section || !node) return;
-    const links = Array.from(node.querySelectorAll('a'));
-    const storyBeats = Array.from(section.querySelectorAll<HTMLElement>('[data-story-beat]'));
-    const signalDots = Array.from(section.querySelectorAll<HTMLElement>('[data-signal-dot]'));
+    const stage = scene.current;
+    if (!section || !stage) return;
+    const chapters = Array.from(stage.querySelectorAll<HTMLElement>('[data-product]'));
+    const links = chapters.map(chapter => chapter.querySelector('a')!);
+    const path = stage.querySelector<SVGPathElement>('[data-morph-path]')!;
+    const morphLabel = stage.querySelector<HTMLElement>('[data-morph-label]')!;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    let pitch = 0;
-    let cardWidth = 0;
+    const positions = [0, .25, .5, .75];
+    let active = -1;
+    let passage: ScrollTrigger | undefined;
     let dragging = false;
-    let dragged = false;
+    let moved = false;
     let startX = 0;
     let startY = 0;
-    let origin = 0;
-    let destination: number | null = null;
+    let pendingFocus = -1;
 
-    const setBeat = (index: number) => {
-      const selected = gsap.utils.wrap(0, products.length, index);
-      section.dataset.activeProduct = products[selected].slug;
-      storyBeats.forEach((beat, i) => { beat.dataset.active = String(i === selected); });
-      section.style.setProperty('--story-progress', String((selected + 1) / products.length));
-    };
-    const stopStep = () => {
-      gsap.killTweensOf(position);
-      destination = null;
-    };
-    const controlsFocused = () => node.querySelector('a:focus-visible');
-    function draw() {
-      links.forEach((card, i) => {
-        const u = gsap.utils.wrap(-cards.length / 2, cards.length / 2, i - position.current);
-        const depth = u * u;
-        const curve = .052;
-        const x = u * (pitch + curve * cardWidth * (depth / 3 + 1 / 6));
-        const yaw = -30 * Math.tanh(u * .57);
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px,${depth * 2}px,0) perspective(${cardWidth * 2}px) rotateY(${yaw}deg) scale(${1 + curve * depth})`;
-        card.style.zIndex = String(cards.length - Math.round(Math.abs(u)));
+    function select(index: number) {
+      if (active === index) return;
+      active = index;
+      section!.dataset.activeProduct = products[index].slug;
+      section!.style.setProperty('--story-progress', String((index + 1) / products.length));
+      chapters.forEach((chapter, i) => {
+        chapter.dataset.active = String(i === index);
+        chapter.setAttribute('aria-hidden', String(!preference.matches && i !== index));
+        links[i].tabIndex = preference.matches || i === index ? 0 : -1;
       });
+      if (pendingFocus === index) {
+        links[index].focus({ preventScroll: true });
+        pendingFocus = -1;
+      }
     }
-    function resize() {
-      cardWidth = links[0].offsetWidth;
-      pitch = cardWidth * .72;
-      draw();
+    function render(progress: number) {
+      const position = Math.min(products.length - 1, Math.max(0, progress * products.length));
+      const from = Math.min(products.length - 1, Math.floor(position));
+      const to = Math.min(products.length - 1, from + 1);
+      const phase = position - from;
+      const smooth = (value: number) => {
+        const x = Math.max(0, Math.min(1, value));
+        return x * x * (3 - 2 * x);
+      };
+      const morph = smooth((phase - .23) / .54);
+      const chosen = Math.min(products.length - 1, from + (phase >= .5 ? 1 : 0));
+      const visibility = from === to ? 1 : phase < .5
+        ? 1 - smooth((phase - .14) / .18)
+        : smooth((phase - .68) / .18);
+      select(chosen);
+      stage!.dataset.shapeOnly = String(visibility < .05);
+      links[chosen].tabIndex = visibility < .05 ? -1 : 0;
+      morphLabel.textContent = products[chosen].name;
+      stage!.style.setProperty('--chapter-opacity', String(visibility));
+      stage!.style.setProperty('--shape-focus', String(1 - visibility));
+      path.setAttribute('d', outline(from, to, morph));
+      path.style.fill = gsap.utils.interpolate(['#bff45e', '#e8eadf', '#242a1e', '#bff45e'][from], ['#bff45e', '#e8eadf', '#242a1e', '#bff45e'][to], morph);
+      stage!.style.setProperty('--morph-rotation', `${-9 + position * 42}deg`);
+      stage!.style.setProperty('--morph-scale', String(1 + .15 * Math.sin(phase * Math.PI)));
+    }
+    function scrollToIndex(index: number) {
+      if (preference.matches) {
+        const target = gsap.utils.wrap(0, products.length, index);
+        select(target);
+        chapters[target].scrollIntoView({ block: 'center' });
+        return;
+      }
+      const target = gsap.utils.wrap(0, products.length, index);
+      const top = section!.getBoundingClientRect().top + scrollY;
+      const travel = section!.offsetHeight - innerHeight;
+      window.scrollTo({ top: top + travel * positions[target], behavior: 'smooth' });
     }
     step.current = direction => {
-      destination = gsap.utils.wrap(0, products.length, Math.round(destination ?? position.current) + direction);
-      gsap.to(position, {
-        current: destination, duration: preference.matches ? 0 : .28,
-        ease: 'power2.inOut', overwrite: true,
-        onUpdate: () => { draw(); setBeat(Math.round(position.current)); },
-        onComplete: () => { destination = null; },
-      });
+      const focused = chapters.findIndex(chapter => chapter.contains(document.activeElement));
+      const nearest = preference.matches
+        ? chapters.map((chapter, i) => ({ i, distance: Math.abs(chapter.getBoundingClientRect().top + chapter.offsetHeight / 2 - innerHeight / 2) }))
+          .sort((a, b) => a.distance - b.distance)[0].i
+        : Math.max(0, active);
+      scrollToIndex((focused >= 0 ? focused : nearest) + direction);
     };
-    const onFocus = (event: FocusEvent) => {
-      const index = links.indexOf(event.target as HTMLAnchorElement);
-      if (index >= 0 && !dragging) {
-        stopStep();
-        position.current = index;
-        draw();
-        setBeat(index % products.length);
-      }
-    };
-    const key = (event: KeyboardEvent) => {
+    function onKey(event: KeyboardEvent) {
+      if (!links.includes(event.target as HTMLAnchorElement)) return;
       const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-      const index = links.indexOf(event.target as HTMLAnchorElement);
-      if (!direction || index < 0) return;
+      if (!direction) return;
       event.preventDefault();
-      links[gsap.utils.wrap(0, products.length, index + direction)].focus({ preventScroll: true });
-    };
-    const down = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0) return;
+      const index = gsap.utils.wrap(0, products.length, active + direction);
+      pendingFocus = index;
+      scrollToIndex(index);
+    }
+    function onDown(event: PointerEvent) {
+      if (!event.isPrimary || event.button !== 0 || preference.matches) return;
       dragging = true;
-      stopStep();
-      dragged = false;
-      origin = position.current;
+      moved = false;
       startX = event.clientX;
-      startY = event.clientY;
-    };
-    const move = (event: PointerEvent) => {
+      startY = scrollY;
+    }
+    function onMove(event: PointerEvent) {
       if (!dragging || !event.isPrimary) return;
       const dx = event.clientX - startX;
-      if (!dragged && Math.abs(dx) <= Math.max(6, Math.abs(event.clientY - startY))) return;
-      if (!dragged) node.setPointerCapture(event.pointerId);
-      dragged = true;
-      node.dataset.dragging = 'true';
-      position.current = origin - dx / pitch;
-      draw();
-      setBeat(Math.round(position.current));
-    };
-    const end = () => { dragging = false; delete node.dataset.dragging; };
-    const click = (event: MouseEvent) => {
-      if (dragged && event.detail) { event.preventDefault(); event.stopPropagation(); }
-      dragged = false;
-    };
-
-    section.dataset.ready = 'true';
-    node.dataset.ready = 'true';
-    setBeat(0);
-    resize();
-    const size = new ResizeObserver(resize);
-    size.observe(node);
-    gsap.registerPlugin(ScrollTrigger);
-    const syncScroll = (progress: number) => {
-      const assemble = Math.min(1, progress / .08);
-      signalDots.forEach((dot, i) => {
-        const angle = (i - 1) * Math.PI / 2;
-        dot.style.transform = `translate(${Math.cos(angle) * 44 * (1 - assemble)}px, ${Math.sin(angle) * 44 * (1 - assemble)}px)`;
+      if (!moved && Math.abs(dx) < 7) return;
+      if (!moved) stage!.setPointerCapture(event.pointerId);
+      moved = true;
+      stage!.dataset.dragging = 'true';
+      window.scrollTo({ top: startY - dx * (section!.offsetHeight - innerHeight) / Math.max(stage!.offsetWidth, 1), behavior: 'instant' });
+    }
+    function onUp() { dragging = false; delete stage!.dataset.dragging; }
+    function onClick(event: MouseEvent) {
+      if (moved && event.detail) { event.preventDefault(); event.stopPropagation(); }
+      moved = false;
+    }
+    function setup() {
+      passage?.kill();
+      active = -1;
+      select(0);
+      if (preference.matches) {
+        path.setAttribute('d', outline(0, 0, 0));
+        stage!.style.removeProperty('--chapter-opacity');
+        delete stage!.dataset.shapeOnly;
+        return;
+      }
+      gsap.registerPlugin(ScrollTrigger);
+      passage = ScrollTrigger.create({
+        trigger: section, start: 'top top', end: 'bottom bottom',
+        onUpdate: self => render(self.progress),
+        onRefresh: self => render(self.progress),
       });
-      if (dragging || preference.matches || destination !== null || controlsFocused()) return;
-      const chapter = Math.max(0, (progress - .08) / .92) * products.length;
-      const index = Math.min(products.length - 1, Math.floor(chapter));
-      const transition = Math.max(0, Math.min(1, ((chapter - index) - .72) / .28));
-      const eased = transition * transition * (3 - 2 * transition);
-      position.current = index + (index === products.length - 1 ? 0 : eased);
-      setBeat(Math.round(position.current));
-      draw();
-    };
-    const passage = ScrollTrigger.create({
-      trigger: section, start: 'top top', end: 'bottom bottom',
-      onUpdate: self => syncScroll(self.progress),
-      onRefresh: self => syncScroll(self.progress),
-    });
-    node.addEventListener('focusin', onFocus);
-    node.addEventListener('keydown', key);
-    node.addEventListener('pointerdown', down);
-    node.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', end);
-    window.addEventListener('pointercancel', end);
-    node.addEventListener('click', click, true);
+      render(passage.progress);
+    }
+    section.dataset.ready = 'true';
+    setup();
+    preference.addEventListener('change', setup);
+    stage.addEventListener('keydown', onKey);
+    stage.addEventListener('pointerdown', onDown);
+    stage.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    stage.addEventListener('click', onClick, true);
     return () => {
-      passage.kill();
-      stopStep();
+      passage?.kill();
       step.current = () => {};
-      size.disconnect();
-      node.removeEventListener('focusin', onFocus);
-      node.removeEventListener('keydown', key);
-      node.removeEventListener('pointerdown', down);
-      node.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', end);
-      node.removeEventListener('click', click, true);
-      delete node.dataset.ready;
+      preference.removeEventListener('change', setup);
+      stage.removeEventListener('keydown', onKey);
+      stage.removeEventListener('pointerdown', onDown);
+      stage.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      stage.removeEventListener('click', onClick, true);
       delete section.dataset.ready;
       delete section.dataset.activeProduct;
     };
@@ -178,23 +201,21 @@ export default function PortfolioGallery() {
           <button type="button" aria-label="Next project" aria-controls="project-track" onClick={() => step.current(1)}><HoverIcon name="right" /></button>
         </div>
       </div>
-      <div className={'wrap ' + styles.narrative}>
-        <div className={styles.signal} aria-hidden="true">{products.map(product => <i key={product.slug} data-signal-dot />)}</div>
-        <div className={styles.beats}>
-          {products.map((product, index) => <div key={product.slug} className={styles.beat} data-story-beat>
+      <div id="project-track" className={styles.scene} ref={scene}>
+        <div className={styles.guide} aria-hidden="true" />
+        <svg className={styles.morph} viewBox="0 0 300 300" aria-hidden="true"><path data-morph-path d={outline(0, 0, 0)} /></svg>
+        <p className={styles.morphLabel} data-morph-label aria-hidden="true">Trivio</p>
+        {products.map((product, index) => <article key={product.slug} className={styles.chapter} data-product={product.slug} data-active={index === 0}>
+          <div className={styles.copy}>
             <p className={styles.eyebrow}>0{index + 1} / 04 · {product.name}</p>
             <h3>{beats[index].title}</h3>
             <p className={styles.detail}>{beats[index].detail}</p>
-          </div>)}
-        </div>
-      </div>
-      <div id="project-track" className={styles.stage} ref={stage}>
-        {cards.map((product, index) => <Link key={index} href={'/products/' + product.slug}
-          aria-hidden={index >= products.length || undefined} tabIndex={index >= products.length ? -1 : undefined}
-          draggable={false} className={styles.card} data-product={product.slug}>
-          <div className={styles.frame}><img src={product.image} alt="" draggable={false} loading="lazy" /></div>
-          <span className={styles.caption}>{product.name}<span aria-hidden="true"><HoverIcon name="upRight" /></span></span>
-        </Link>)}
+            <Link href={'/products/' + product.slug} className={styles.open}>Explore {product.name} <HoverIcon name="upRight" /></Link>
+          </div>
+          <Link className={styles.screen} href={'/products/' + product.slug} aria-hidden="true" tabIndex={-1} draggable={false}>
+            <ProductScreen product={product} alt="" draggable={false} loading="lazy" />
+          </Link>
+        </article>)}
       </div>
       <div className={'wrap ' + styles.progress} aria-hidden="true"><span /></div>
     </div>

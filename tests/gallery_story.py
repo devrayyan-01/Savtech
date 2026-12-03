@@ -12,16 +12,36 @@ with sync_playwright() as playwright:
     page.goto(url, wait_until="load")
     gallery = page.locator("#work")
     gallery.scroll_into_view_if_needed()
-    assert gallery.locator("[data-story-beat]").count() == 4
-    assert gallery.locator("[data-signal-dot]").count() == 4
-    assert gallery.locator("a[href^='/products/']:not([aria-hidden])").count() == 4
+    assert gallery.locator("[data-product]").count() == 4
+    assert gallery.locator("[data-morph-path]").count() == 1
     assert gallery.evaluate("el => getComputedStyle(el.querySelector('[data-story-frame]')).position") == "sticky"
     top = gallery.evaluate("el => el.getBoundingClientRect().top + scrollY")
     height = gallery.evaluate("el => el.offsetHeight - innerHeight")
-    for fraction, product in ((0.18, "trivio"), (0.42, "sav-live"), (0.66, "erp"), (0.90, "vision")):
+    paths = []
+    for fraction, product in ((.02, "trivio"), (.27, "sav-live"), (.52, "erp"), (.77, "vision"), (.27, "sav-live")):
         page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + height * fraction)
         page.wait_for_function("slug => document.querySelector('#work').dataset.activeProduct === slug", arg=product)
-        assert gallery.locator(f"[data-product='{product}']").first.is_visible()
+        assert gallery.locator("[data-product][data-active='true']").count() == 1
+        assert gallery.locator(f"[data-product='{product}'] img").is_visible()
+        paths.append(gallery.locator("[data-morph-path]").get_attribute("d"))
+    assert len(set(paths[:4])) == 4
+    assert paths[1] == paths[4], "reverse scrolling should restore the same silhouette"
+    page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + height * .375)
+    page.wait_for_function("() => Number(getComputedStyle(document.querySelector('#project-track')).getPropertyValue('--shape-focus')) > .95")
+    assert gallery.locator("[data-morph-path]").is_visible()
+    assert gallery.locator("[data-morph-label]").is_visible()
+    assert gallery.locator("[data-product][data-active='true']").evaluate("el => Number(getComputedStyle(el).opacity)") < .05
+    page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + height * .27)
+    page.wait_for_function("() => document.querySelector('#work').dataset.activeProduct === 'sav-live'")
+    gallery.get_by_role("button", name="Next project").click()
+    page.wait_for_function("() => document.querySelector('#work').dataset.activeProduct === 'erp'")
     page.emulate_media(reduced_motion="reduce")
-    assert gallery.locator("[data-story-beat]").count() == 4
+    page.wait_for_function("""() => document.querySelectorAll(
+      '#work [data-product][aria-hidden="false"]').length === 4""")
+    assert gallery.locator("[data-product][aria-hidden='false']").count() == 4
+    assert gallery.locator("[data-product] img:visible").count() == 4
+    fallback = browser.new_page(java_script_enabled=False)
+    fallback.goto(url + "/#work")
+    assert fallback.locator("#work").get_by_role("link").count() == 4
+    assert fallback.locator("#work").get_by_role("button").count() == 0
     browser.close()
