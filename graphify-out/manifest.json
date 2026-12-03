@@ -6,15 +6,15 @@
     "semantic_hash": ""
   },
   "app/layout.tsx": {
-    "mtime": 1796336753.711724,
-    "seen": 1796336802.9290912,
-    "ast_hash": "0adb76471f6d2701604362a0fb5c1cb1",
+    "mtime": 1796341082.7907004,
+    "seen": 1796341185.9983866,
+    "ast_hash": "271a4a56d8e49c4da2ab94773ffe6ea1",
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796338904.3934205,
-    "seen": 1796338921.368275,
-    "ast_hash": "02cbc1167e91b29c746b6426f36ea2f6",
+    "mtime": 1796340713.0197647,
+    "seen": 1796340806.7428672,
+    "ast_hash": "c3e7bffcbbbb4052f026ab84fe088239",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "components/OpeningScreen.tsx": {
-    "mtime": 1796335863.0277681,
-    "seen": 1796335910.6428814,
-    "ast_hash": "9f320654600be3dd7777bb649357fa63",
+    "mtime": 1796341050.451,
+    "seen": 1796341068.863185,
+    "ast_hash": "213dade35e87e4172fe8b77e4a4bdcc1",
     "semantic_hash": ""
   },
   "components/OrbitMark.tsx": {
@@ -231,6 +231,12 @@
     "mtime": 1796339482.868046,
     "seen": 1796339641.528234,
     "ast_hash": "d3001a7948214b9d3b8e8ea62edd0843",
+    "semantic_hash": ""
+  },
+  "components/AgencyChapters.tsx": {
+    "mtime": 1796340796.1025136,
+    "seen": 1796340806.742922,
+    "ast_hash": "156a476069eca6502317fa51c1d72dd9",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -25,15 +25,19 @@ function Brand() {
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" data-theme="dark" suppressHydrationWarning><head>
-    <script dangerouslySetInnerHTML={{__html:`try {
+    <script dangerouslySetInnerHTML={{__html:`(() => {
       const key = 'savtech-intro';
-      const visited = localStorage.getItem(key) || sessionStorage.getItem(key);
-      localStorage.setItem(key, 'seen');
-      if (!visited && location.pathname === '/' && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        performance.mark(key);
-        document.documentElement.dataset.intro = 'open';
+      const shown = 'shown-v2';
+      for (const storage of ['localStorage','sessionStorage']) {
+        try { if (window[storage].getItem(key) === shown) return; } catch {}
       }
-    } catch {}`}} />
+      if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+      performance.mark(key);
+      document.documentElement.dataset.intro = 'open';
+      for (const storage of ['localStorage','sessionStorage']) {
+        try { window[storage].setItem(key,shown); } catch {}
+      }
+    })()`}} />
   </head><body>
     <OpeningScreen />
     <a className="skip" href="#main">Skip to content</a>

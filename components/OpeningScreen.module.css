@@ -3,4 +3,7 @@
 :global(html[data-intro=closing]) .screen {animation:open-page .18s ease-out both}
 .mark > div {position:relative;top:auto;left:auto;width:clamp(6.5rem,10vw,8.5rem);transform:none}
 @keyframes open-page {from {opacity:1;visibility:visible} to {opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){:global(html[data-intro]) .screen {display:none}}
+@media(prefers-reduced-motion:reduce){
+  :global(html[data-intro]) .screen {animation-timing-function:steps(1,end)}
+  .screen *,.screen *::before,.screen *::after {animation:none!important;transition:none!important}
+}

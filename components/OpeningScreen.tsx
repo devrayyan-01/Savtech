@@ -8,7 +8,11 @@ export default function OpeningScreen() {
   useEffect(() => {
     const root = document.documentElement;
     if (root.dataset.intro !== 'open') return;
-    const started = performance.getEntriesByName('savtech-intro')[0]?.startTime ?? 0;
+    const surface = document.querySelector<HTMLElement>('[data-opening-screen]');
+    const animation = surface?.getAnimations()[0];
+    // Measure visible screen time. A slow document can finish downloading long after navigation starts.
+    const paintedFor = Number(animation?.currentTime) || 0;
+    const started = performance.now() - paintedFor;
     const elapsed = () => performance.now() - started;
     if (elapsed() >= 2600) {
       delete root.dataset.intro;
@@ -44,5 +48,5 @@ export default function OpeningScreen() {
     };
   }, []);
 
-  return <div className={styles.screen} aria-hidden="true"><div className={styles.mark}><OrbitMark /></div></div>;
+  return <div className={styles.screen} data-opening-screen="" aria-hidden="true"><div className={styles.mark}><OrbitMark /></div></div>;
 }

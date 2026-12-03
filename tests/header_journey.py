@@ -35,7 +35,7 @@ def check(browser, base, mobile):
         return el && Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)) < 3
             && document.querySelector('#primary-links [aria-current]')?.textContent === 'Agency';
     }""")
-    assert page.locator("#agency > div").first.evaluate("e => getComputedStyle(e).opacity") == "1"
+    assert page.get_by_role("heading",name="Meet Savtech.").is_visible()
     page.go_back()
     page.wait_for_url("**/portfolio")
     assert page.locator("#primary-links [aria-current]").text_content() == "Portfolio"
@@ -48,11 +48,20 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(channel="msedge")
         for mobile in (False, True):
             check(browser, base, mobile)
-        first = browser.new_context()
-        page = first.new_page()
-        page.goto(base + "/#agency")
-        assert not intro_played(page)
-        page.goto(base)
-        assert not intro_played(page)
+        for path in ("/#agency","/portfolio","/#services"):
+            first = browser.new_context(reduced_motion="reduce" if path == "/#services" else "no-preference")
+            if path == "/#agency":
+                first.add_init_script("if (!localStorage.getItem('savtech-intro')) localStorage.setItem('savtech-intro','seen')")
+            page = first.new_page()
+            page.goto(base + path,wait_until="commit")
+            screen = page.locator("[data-opening-screen]")
+            screen.wait_for(state="visible",timeout=6000)
+            assert intro_played(page)
+            assert screen.locator("img").is_visible()
+            screen.wait_for(state="hidden",timeout=6000)
+            assert page.url.endswith(path)
+            page.goto(base)
+            assert not intro_played(page)
+            first.close()
         browser.close()
     print("First visit, new tabs, deep links, Portfolio to Agency and Back passed on desktop and mobile.")
