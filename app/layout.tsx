@@ -5,10 +5,12 @@ import SavLive from '../components/SavLive';
 import HeaderNav from '../components/HeaderNav';
 import ScrollHandles from '../components/ScrollHandles';
 import ThemeSwitch from '../components/ThemeSwitch';
+import HoverIcon from '../components/HoverIcon';
 import './globals.css';
 import './planner.css';
 import './motion.css';
 import './controls.css';
+import '../components/hover-icon.css';
 
 export const metadata: Metadata = {
   title: { default: 'Savtech — Digital agency for brands and products', template: '%s | Savtech' },
@@ -27,11 +29,11 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
       <Brand />
       <HeaderNav />
       <div className="header-actions"><ThemeSwitch />
-        <button className="contact" data-contact aria-label="Get in touch"><span className="contact-label">Get in touch</span><span aria-hidden="true">&#8599;</span></button>
+        <button className="contact" data-contact aria-label="Get in touch"><span className="contact-label">Get in touch</span><HoverIcon name="upRight" /></button>
       </div>
     </div></header>
     {children}
-    <footer className="wrap"><Brand /><a href="#main">Back to top ↑</a></footer>
+    <footer className="wrap"><Brand /><a href="#main">Back to top <HoverIcon name="up" /></a></footer>
     <Planner /><SavLive /><ScrollHandles />
   </body></html>;
 }

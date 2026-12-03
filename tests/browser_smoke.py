@@ -106,12 +106,11 @@ def check_particle_hero(page):
     y = field['y'] + field['height'] * .42
     page.mouse.move(x-100, y)
     page.mouse.move(x, y, steps=12)
-    page.wait_for_function("""() => {
-      const gl=document.querySelector('#sand').getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
-      const end=gl.getUniform(p,gl.getUniformLocation(p,'brush[0]'));
-      const start=gl.getUniform(p,gl.getUniformLocation(p,'starts[0]'));
-      return end[3]>0 && end[0]>start[0];
-    }""")
+    page.wait_for_function("""([x,y]) => {
+      const c=document.querySelector('#sand'), gl=c.getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
+      const tip=gl.getUniform(p,gl.getUniformLocation(p,'hoverPoint')), r=c.getBoundingClientRect();
+      return tip[2]>.5 && Math.hypot(tip[0]+r.left-x,tip[1]+r.top-y)<2;
+    }""",arg=[x,y])
     gl_hover = """() => {
       const gl=document.querySelector('#sand').getContext('webgl'), p=gl.getParameter(gl.CURRENT_PROGRAM);
       return gl.getUniform(p,gl.getUniformLocation(p,'hoverPoint'))[2];
@@ -440,26 +439,14 @@ def check_showcase(browser, url):
             fixed = transform()
             page.wait_for_timeout(150)
             assert fixed == transform()
-            # Scroll moves the centered project around the arc in both directions.
-            # Reversing is distinguishable from the gallery's forward-only autoplay.
+            # Scroll selects each project and retraces the sequence on the way back.
             if width == 1440:
                 page.mouse.move(0,0)
-                page.evaluate("window.scrollTo({top:scrollY,behavior:'instant'})")
-                rail_x = """() => {
-                  const cards = [...document.querySelectorAll('#work a')];
-                  const item = cards.reduce((a,b) => Math.abs(a.getBoundingClientRect().x + a.offsetWidth/2 - innerWidth/2)
-                    < Math.abs(b.getBoundingClientRect().x + b.offsetWidth/2 - innerWidth/2) ? a : b);
-                  window.trackedProject = item;
-                  return item.getBoundingClientRect().x;
-                }"""
-                start = page.evaluate(rail_x)
-                page.evaluate("window.scrollBy({top:100,behavior:'instant'})")
-                page.wait_for_function("x=>trackedProject.getBoundingClientRect().x < x-40", arg=start)
-                forward = page.evaluate("trackedProject.getBoundingClientRect().x")
-                page.evaluate("window.scrollBy({top:-100,behavior:'instant'})")
-                page.wait_for_function("x=>trackedProject.getBoundingClientRect().x > x+20", arg=forward)
+                for fraction,slug in ((.42,"sav-live"),(.18,"trivio")):
+                    gallery.evaluate("""(e,f)=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+
+                      (e.offsetHeight-innerHeight)*f,behavior:'instant'})""",fraction)
+                    page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct===s",arg=slug)
             page.mouse.move(0,0)
-            page.wait_for_function("(old)=>document.querySelector('#work a').style.transform!==old", arg=fixed)
             metrics = card.evaluate("""e => {
                 const img=e.querySelector('img');
                 return {ratio:img.clientWidth/img.clientHeight, native:img.naturalWidth/img.naturalHeight,

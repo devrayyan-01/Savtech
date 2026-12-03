@@ -5,6 +5,7 @@ import { products } from '../../../lib/catalog';
 import { ProductWorkflow } from './ProductWorkflow';
 import StackLogo from '../../../components/StackLogo';
 import ScrollMain from '../../../components/ScrollMain';
+import HoverIcon from '../../../components/HoverIcon';
 import styles from './product.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -47,7 +48,7 @@ export default async function ProductPage({ params }: Props) {
           </dl>
           <p className={styles.figureNote}>{product.figureNote}</p>
           <a className={styles.impactLink} href="#benefits-title"><span>Illustrative time saving</span>
-            <strong>{duration(benefit.beforeSeconds - benefit.afterSeconds)}</strong> {benefit.savingLabel} <span aria-hidden="true">↓</span></a>
+            <strong>{duration(benefit.beforeSeconds - benefit.afterSeconds)}</strong> {benefit.savingLabel} <HoverIcon name="down" /></a>
           <h2 className={styles.stackLabel}>Technology stack</h2>
           <ul className={styles.stack}>{product.stack.map(tool => <li key={tool}><StackLogo name={tool} />{tool}</li>)}</ul>
         </div>
@@ -73,11 +74,11 @@ export default async function ProductPage({ params }: Props) {
         <p className={styles.eyebrow}>Your next project</p>
         <h2 id="project-cta-title">Have a problem like this to solve<span>?</span></h2>
         <div className={styles.actions}>
-          <button type="button" data-plan={product.detail} className="action action-primary">Plan a project <span aria-hidden="true">↗</span></button>
-          <button type="button" data-contact className="action action-secondary">Contact the agency <span aria-hidden="true">↗</span></button>
+          <button type="button" data-plan={product.detail} className="action action-primary">Plan a project <HoverIcon name="upRight" /></button>
+          <button type="button" data-contact className="action action-secondary">Contact the agency <HoverIcon name="upRight" /></button>
         </div>
       </section>
-      <Link className={styles.next} href={`/products/${next.slug}`}><span>Next product</span><strong>{next.name} ↗</strong></Link>
+      <Link className={styles.next} href={`/products/${next.slug}`}><span>Next product</span><strong>{next.name} <HoverIcon name="upRight" /></strong></Link>
     </div>
   </ScrollMain>;
 }

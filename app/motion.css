@@ -1,7 +1,7 @@
 .menu-glyph {display:inline-grid;width:1em;place-items:center}
-.menu-glyph i {grid-area:1/1;font-style:normal;line-height:1}
-.menu-glyph i:last-child,.nav-trigger[aria-expanded=true] .menu-glyph i:first-child {opacity:0}
-.nav-trigger[aria-expanded=true] .menu-glyph i:last-child {opacity:1}
+.menu-glyph .hover-icon {grid-area:1/1}
+.menu-glyph .hover-icon:last-child,.nav-trigger[aria-expanded=true] .menu-glyph .hover-icon:first-child {opacity:0}
+.nav-trigger[aria-expanded=true] .menu-glyph .hover-icon:last-child {opacity:1}
 
 @media (prefers-reduced-motion:no-preference) {
   :where(button:not(.scroll-handle),.contact,.pill) {
@@ -10,9 +10,9 @@
   :where(button:not(.scroll-handle),.contact,.pill):active {
     scale:.97;transition-duration:0s;
   }
-  .menu-glyph i {transition:opacity 160ms ease-out,filter 160ms ease-out}
-  .menu-glyph i:last-child,.nav-trigger[aria-expanded=true] .menu-glyph i:first-child {filter:blur(2px)}
-  .nav-trigger[aria-expanded=true] .menu-glyph i:last-child {filter:none}
+  .menu-glyph .hover-icon {transition:opacity 160ms ease-out,filter 160ms ease-out}
+  .menu-glyph .hover-icon:last-child,.nav-trigger[aria-expanded=true] .menu-glyph .hover-icon:first-child {filter:blur(2px)}
+  .nav-trigger[aria-expanded=true] .menu-glyph .hover-icon:last-child {filter:none}
 
   .hero h1 {
     mask-image:linear-gradient(105deg,#000 40%,transparent 60%);

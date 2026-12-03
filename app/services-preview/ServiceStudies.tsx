@@ -5,6 +5,7 @@ import { services } from '../../lib/catalog';
 import s from './studies.module.css';
 import ServiceArtwork from '../../components/ServiceArtwork';
 import ServiceChapters from '../../components/ServiceChapters';
+import HoverIcon from '../../components/HoverIcon';
 
 export default function ServiceStudies({ initialChapters = false }: { initialChapters?: boolean }) {
   const [chapter, setChapter] = useState(initialChapters);
@@ -21,7 +22,7 @@ export default function ServiceStudies({ initialChapters = false }: { initialCha
         <div className={s.menu} role="group" aria-label="Choose a service">{services.map((service, i) =>
           <button key={service.name} aria-pressed={index===i} aria-controls="service-detail"
             onClick={() => setIndex(i)} onFocus={() => setIndex(i)} onPointerEnter={e => { if(e.pointerType==='mouse') setIndex(i); }}>
-            {service.name}<span aria-hidden="true">↗</span>
+            {service.name}<HoverIcon name="upRight" />
           </button>)}</div>
         <article className={s.detail} id="service-detail"><div key={index} className={s.reveal}><ServiceArtwork index={index} />
           <div className={s.detailCopy}><h2>{services[index].name}</h2><p>{services[index].description}</p><p>{services[index].deliverables}</p></div>

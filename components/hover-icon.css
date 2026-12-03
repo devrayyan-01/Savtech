@@ -1,0 +1,27 @@
+.hover-icon {display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.125em;overflow:visible}
+.hover-icon__shape {transform-box:fill-box;transform-origin:center}
+.hover-icon--left .hover-icon__shape {rotate:180deg}
+.hover-icon--up .hover-icon__shape {rotate:-90deg}
+.hover-icon--down .hover-icon__shape {rotate:90deg}
+.hover-icon--upRight .hover-icon__shape {rotate:-45deg}
+.hover-icon--downRight .hover-icon__shape {rotate:45deg}
+@media (prefers-reduced-motion:no-preference) {
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--right .hover-icon__shape {animation:hover-arrow-right .5s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--left .hover-icon__shape {animation:hover-arrow-left .5s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--up .hover-icon__shape {animation:hover-arrow-up .5s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--down .hover-icon__shape {animation:hover-arrow-down .5s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--upRight .hover-icon__shape {animation:hover-arrow-up-right .5s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--downRight .hover-icon__shape {animation:hover-arrow-down-right .5s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--chevronDown .hover-icon__shape {animation:hover-chevron .35s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--close .hover-icon__shape {animation:hover-close .35s ease-in-out}
+  :is(a,button,summary):is(:hover,:focus-visible) .hover-icon--check .hover-icon__shape {animation:hover-check .4s ease-in-out}
+}
+@keyframes hover-arrow-right {50%{translate:4px 0}}
+@keyframes hover-arrow-left {50%{translate:-4px 0}}
+@keyframes hover-arrow-up {50%{translate:0 -4px}}
+@keyframes hover-arrow-down {50%{translate:0 4px}}
+@keyframes hover-arrow-up-right {50%{translate:3px -3px}}
+@keyframes hover-arrow-down-right {50%{translate:3px 3px}}
+@keyframes hover-chevron {50%{translate:0 2px}}
+@keyframes hover-close {50%{rotate:90deg}}
+@keyframes hover-check {50%{scale:1.12}}

@@ -9,9 +9,9 @@
 .switcher button[aria-pressed=true]{background:var(--lime);color:#182005}
 .index{display:grid;grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);align-items:start;gap:clamp(1.5rem,5vw,6rem)}
 .menu button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:1rem;padding:clamp(.85rem,1.5vw,1.55rem) .5rem;border-bottom:1px solid var(--line);font-size:clamp(1.05rem,2vw,2.1rem);letter-spacing:-.04em}
-.menu button span{font-size:1.2rem;opacity:.38;transition:transform .18s ease-out}
+.menu button :global(.hover-icon){font-size:1.2rem;opacity:.38;transition:transform .18s ease-out}
 .menu button[aria-pressed=true]{box-shadow:inset .22rem 0 var(--lime);padding-left:1rem;background:color-mix(in srgb,var(--lime) 8%,transparent)}
-.menu button[aria-pressed=true] span{opacity:1;transform:rotate(45deg)}
+.menu button[aria-pressed=true] :global(.hover-icon){opacity:1;transform:rotate(45deg)}
 .detail{position:sticky;top:6rem}
 .reveal{animation:unfold .32s ease-out both}
 @keyframes unfold{from{clip-path:inset(0 0 8%);opacity:.5;transform:translateY(.45rem)}to{clip-path:inset(0);opacity:1;transform:none}}
@@ -20,6 +20,6 @@
 .preview .detailCopy h2,.preview .copy h2{font-size:clamp(1.65rem,3vw,3.8rem);letter-spacing:-.055em;line-height:1.07}
 .preview p{max-width:49ch;margin:.7rem 0;line-height:1.5;color:var(--ink)}
 .preview p+p{opacity:.74;font-size:.95rem}
-@media(max-width:720px){.index,.chapter{grid-template-columns:1fr}.menu{display:flex;overflow-x:auto;padding:.3rem 0;gap:.45rem}.menu button,.menu button[aria-pressed=true]{flex:none;width:auto;font-size:.96rem;padding:.65rem .9rem;border:1px solid var(--line);border-radius:2rem;box-shadow:none}.menu button span{display:none}.menu button[aria-pressed=true]{background:var(--lime);color:#182005}.detail{position:static}.switcher button{font-size:.875rem}}
+@media(max-width:720px){.index,.chapter{grid-template-columns:1fr}.menu{display:flex;overflow-x:auto;padding:.3rem 0;gap:.45rem}.menu button,.menu button[aria-pressed=true]{flex:none;width:auto;font-size:.96rem;padding:.65rem .9rem;border:1px solid var(--line);border-radius:2rem;box-shadow:none}.menu button :global(.hover-icon){display:none}.menu button[aria-pressed=true]{background:var(--lime);color:#182005}.detail{position:static}.switcher button{font-size:.875rem}}
 @media(max-height:650px),(prefers-reduced-motion:reduce){.chapter{position:relative;top:auto}}
-@media(prefers-reduced-motion:reduce){.reveal{animation:none}.menu button span{transition:none}}
+@media(prefers-reduced-motion:reduce){.reveal{animation:none}.menu button :global(.hover-icon){transition:none}}

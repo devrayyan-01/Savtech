@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import HoverIcon from './HoverIcon';
 
 const sections = ['Work', 'Services', 'Agency', 'Pricing', 'Contact Us'];
 
@@ -81,7 +82,7 @@ export default function HeaderNav() {
     };
   }, [open]);
   return <nav ref={nav} aria-label="Main" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-    <button className="nav-trigger" ref={trigger} aria-expanded={open} aria-controls="primary-links" onClick={()=>setOpen(!open)}>Menu <span className="menu-glyph" aria-hidden="true"><i>⌄</i><i>×</i></span></button>
+    <button className="nav-trigger" ref={trigger} aria-expanded={open} aria-controls="primary-links" onClick={()=>setOpen(!open)}>Menu <span className="menu-glyph" aria-hidden="true"><HoverIcon name="chevronDown" /><HoverIcon name="close" /></span></button>
     <div id="primary-links" ref={links} data-open={open}><span className="nav-pill" aria-hidden="true" />{['Home', ...sections].map(label =>
       <Link key={label} href={label === 'Home' ? '/#main' : '/#' + sectionId(label)}
         aria-current={active === label ? 'location' : undefined}

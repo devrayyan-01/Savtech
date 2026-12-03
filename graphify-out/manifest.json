@@ -6,33 +6,33 @@
     "semantic_hash": ""
   },
   "app/layout.tsx": {
-    "mtime": 1796165948.598565,
-    "seen": 1796166010.1320033,
-    "ast_hash": "53b94df2e14605b973a227b7443b78fc",
+    "mtime": 1796315841.8106058,
+    "seen": 1796316115.121203,
+    "ast_hash": "780eacd9f0b315c8cead9603b71f8096",
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796311515.781878,
-    "seen": 1796311665.4601266,
-    "ast_hash": "a6a0f237bedfd82d5994fe35c7f9a620",
+    "mtime": 1796315842.0141568,
+    "seen": 1796316115.1212134,
+    "ast_hash": "e7a45e72970648becef380c2e2b2c8ea",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
-    "mtime": 1796311515.7940137,
-    "seen": 1796311665.4601328,
-    "ast_hash": "76f1c1a70bb7f3d66c1b1196852132e0",
+    "mtime": 1796315884.0324175,
+    "seen": 1796316115.121232,
+    "ast_hash": "89a9693a66c07d5062d5c0f1c3f9c41c",
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
-    "mtime": 1796314700.77935,
-    "seen": 1796314718.1737788,
-    "ast_hash": "3396fdd229eafbe233e277cf7a53aced",
+    "mtime": 1796315973.1632242,
+    "seen": 1796316115.1212666,
+    "ast_hash": "779308522db5e3bed073e91042d9fc3b",
     "semantic_hash": ""
   },
   "components/Planner.tsx": {
-    "mtime": 1796162020.5367987,
-    "seen": 1796162115.6923437,
-    "ast_hash": "f000c9aeb3a786e3871cce51e5b84a70",
+    "mtime": 1796315919.6750922,
+    "seen": 1796316115.1212702,
+    "ast_hash": "d1592b82a0196bfc37cb3ad7deba4c35",
     "semantic_hash": ""
   },
   "components/SavLive.tsx": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "components/HeaderNav.tsx": {
-    "mtime": 1796313359.1250896,
-    "seen": 1796313369.5370293,
-    "ast_hash": "2e74b2a14d93a10fceab4ca074c68097",
+    "mtime": 1796315897.2389183,
+    "seen": 1796316115.1212554,
+    "ast_hash": "b61e497b4bef186119576360e8a5b545",
     "semantic_hash": ""
   },
   "components/ScrollHandles.tsx": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796170165.401023,
-    "seen": 1796170392.2769756,
-    "ast_hash": "83e6be0f2d280acd50052be119e32c7b",
+    "mtime": 1796316185.597447,
+    "seen": 1796316292.5004406,
+    "ast_hash": "3c37f68104d778dc6fc38870e536acc0",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "app/services-preview/ServiceStudies.tsx": {
-    "mtime": 1796172550.122422,
-    "seen": 1796172934.4832413,
-    "ast_hash": "d9a205cea8fecaf1049ac23a3515aa14",
+    "mtime": 1796315884.1935172,
+    "seen": 1796316115.12124,
+    "ast_hash": "803a065a1f4737988431d9461bb965b0",
     "semantic_hash": ""
   },
   "app/services-preview/chapters/page.tsx": {
@@ -147,6 +147,24 @@
     "mtime": 1796173205.1135054,
     "seen": 1796311450.1580145,
     "ast_hash": "94cd2d42473696bee884845c8a74b3e7",
+    "semantic_hash": ""
+  },
+  "components/HoverIcon.tsx": {
+    "mtime": 1796315815.9786837,
+    "seen": 1796316115.121261,
+    "ast_hash": "3e70bc4dc3b6c52654f5e0034b7d776f",
+    "semantic_hash": ""
+  },
+  "lib/grain-gesture.ts": {
+    "mtime": 1796315330.3837285,
+    "seen": 1796316115.1213458,
+    "ast_hash": "35081d5cd3cf3e99776257e47cf65b2f",
+    "semantic_hash": ""
+  },
+  "components/HOVER_ICONS_LICENSE.txt": {
+    "mtime": 1796315980.7128513,
+    "seen": 1796316115.1213555,
+    "ast_hash": "972c346ced5b3c70edf8e00b9b862375",
     "semantic_hash": ""
   },
   "package-lock.json": {
