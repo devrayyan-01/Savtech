@@ -8,10 +8,7 @@ import PreviewWall from './PreviewWall';
 import styles from './portfolio.module.css';
 
 function Cover({ entry }: { entry: PortfolioEntry }) {
-  return <div className={styles.cover} data-product-cover={entry.kind === 'Product' || undefined}>
-    {entry.kind === 'Product' && <img className={styles.backlight} src={entry.image} alt="" draggable="false"/>}
-    <img className={styles.art} src={entry.image} alt={entry.alt} draggable="false"/>
-  </div>;
+  return <img className={styles.art} src={entry.image} alt={entry.alt} draggable="false"/>;
 }
 
 export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }) {
@@ -50,7 +47,19 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
   const flipRef = useRef(flip);
   useEffect(() => { flipRef.current = flip; }, [flip]);
   useEffect(() => {
-    if (scene.current) return listenForSteps(scene.current, direction => flipRef.current(direction, false));
+    const main = scene.current?.closest('main');
+    const header = document.querySelector<HTMLElement>('.site-header');
+    if (!main || !header) return;
+    const measure = () => main.style.setProperty('--portfolio-header-height', header.offsetHeight + 'px');
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    const stop = listenForSteps(main, direction => {
+      // Below the gallery, native scrolling brings the full composition back into view.
+      if (main.getBoundingClientRect().top < header.offsetHeight - 2) return false;
+      return flipRef.current(direction, false);
+    });
+    return () => { observer.disconnect(); stop(); };
   }, []);
 
   const ordinal = (n: number) => String(n + 1).padStart(2, '0');
@@ -77,8 +86,8 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
       }}>
       {count > 1 && (turn ? [index, turn.to] : [index]).map(position =>
         <div className={styles.walls} key={position} data-incoming={position !== index || undefined}>
-          <PreviewWall entry={entries[wrap(position - 1)]} side="left"/>
-          <PreviewWall entry={entries[wrap(position + 1)]} side="right"/>
+          <PreviewWall entry={entries[wrap(position - 1)]} side="left" label={ordinal(position)}/>
+          <PreviewWall entry={entries[wrap(position + 1)]} side="right" label={entries[position].title}/>
         </div>
       )}
       <div className={styles.sheet}>

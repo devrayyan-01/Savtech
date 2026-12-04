@@ -261,8 +261,14 @@ def check_routes(browser, url, shots):
             const box = e.getBoundingClientRect();
             const wall = e.querySelector('canvas').getBoundingClientRect();
             const card = e.lastElementChild.getBoundingClientRect();
+            const image = e.lastElementChild.querySelector('img');
+            const caption = e.nextElementSibling.getBoundingClientRect();
+            const rendered = image.getBoundingClientRect();
             return Math.abs(box.left) < 1 && Math.abs(box.right - innerWidth) < 2 &&
-                getComputedStyle(e).backgroundImage === 'none' && card.left - wall.right < innerWidth * .035;
+                getComputedStyle(e).backgroundImage === 'none' && card.left - wall.right < innerWidth * .035 &&
+                getComputedStyle(image).objectFit === 'contain' && rendered.width > innerWidth * .5 &&
+                rendered.left >= card.left - 1 && rendered.right <= card.right + 1 &&
+                caption.top >= box.bottom - 1;
         }""")
         assert "01 / 10" in catalog.inner_text()
         motion_page.goto(url + "/portfolio?service=Web%20Development", wait_until="load")
@@ -270,7 +276,14 @@ def check_routes(browser, url, shots):
         assert "01 / 02" in catalog.inner_text()
         motion_page.get_by_role("link", name="See all projects").click()
         catalog.get_by_role("heading", name="Trivio", exact=True).wait_for()
-        catalog.get_by_role("button", name="Next", exact=True).click()
+        # Scroll from the caption, including the tail of a single trackpad gesture.
+        catalog.get_by_role("button", name="Next", exact=True).hover()
+        initial_y = motion_page.evaluate("scrollY")
+        for _ in range(3):
+            motion_page.mouse.wheel(0, 100)
+            motion_page.wait_for_timeout(30)
+        catalog.get_by_role("heading", name="Morrow Identity", exact=True).wait_for()
+        assert motion_page.evaluate("scrollY") == initial_y
         catalog.get_by_role("link", name="Morrow Identity", exact=True).click()
         motion_page.wait_for_url("**/portfolio/morrow-identity")
         assert motion_page.get_by_role("heading", level=1, name="Morrow Identity.").count() == 1

@@ -2,7 +2,7 @@
 import type { PortfolioEntry } from '../../lib/portfolio';
 import styles from './portfolio.module.css';
 
-export default function PreviewWall({ entry, side }: { entry: PortfolioEntry; side: 'left' | 'right' }) {
+export default function PreviewWall({ entry, side, label }: { entry: PortfolioEntry; side: 'left' | 'right'; label: string }) {
   const id = useId();
   const canvas = useRef<HTMLCanvasElement>(null);
   const left = side === 'left';
@@ -54,5 +54,6 @@ export default function PreviewWall({ entry, side }: { entry: PortfolioEntry; si
     </svg>
     <img src={entry.image} alt="" draggable="false"/>
     <canvas ref={canvas}/>
+    <span className={styles.wallLabel}>{label}</span>
   </div>;
 }
