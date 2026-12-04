@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "app/portfolio/page.tsx": {
-    "mtime": 1796341725.32481,
-    "seen": 1796341735.7784507,
-    "ast_hash": "515df1a5a1f17e4abe6aacf8abe5f5d3",
+    "mtime": 1796342150.0563788,
+    "seen": 1796342538.1096191,
+    "ast_hash": "61751f990571797b03b32336dbf2a834",
     "semantic_hash": ""
   },
   "lib/portfolio.ts": {
@@ -237,6 +237,18 @@
     "mtime": 1796341725.3285599,
     "seen": 1796341735.7784722,
     "ast_hash": "92a0e0154dadb37ea577386c0c677ca8",
+    "semantic_hash": ""
+  },
+  "app/portfolio/PortfolioDeck.tsx": {
+    "mtime": 1796342828.6146486,
+    "seen": 1796342856.1552744,
+    "ast_hash": "5225a89ac679bdfd94bd72ffc3bd9f6a",
+    "semantic_hash": ""
+  },
+  "app/portfolio/PreviewWall.tsx": {
+    "mtime": 1796342828.4484434,
+    "seen": 1796342856.1552792,
+    "ast_hash": "f891398670dd9ffbe2c57440aa458ae2",
     "semantic_hash": ""
   },
   "package-lock.json": {

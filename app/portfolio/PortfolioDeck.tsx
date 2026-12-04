@@ -1,0 +1,103 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { PortfolioEntry } from '../../lib/portfolio';
+import { listenForSteps } from '../../components/scroll-step-gestures';
+import PreviewWall from './PreviewWall';
+import styles from './portfolio.module.css';
+
+function Cover({ entry }: { entry: PortfolioEntry }) {
+  return <div className={styles.cover} data-product-cover={entry.kind === 'Product' || undefined}>
+    {entry.kind === 'Product' && <img className={styles.backlight} src={entry.image} alt="" draggable="false"/>}
+    <img className={styles.art} src={entry.image} alt={entry.alt} draggable="false"/>
+  </div>;
+}
+
+export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }) {
+  const [index, setIndex] = useState(0);
+  const [turn, setTurn] = useState<{ to: number; direction: number } | null>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const locked = useRef(false);
+  const count = entries.length;
+  const wrap = (i: number) => (i + count) % count;
+  const entry = entries[index];
+  const flip = useCallback((direction: number, loop = true) => {
+    if (count < 2) return false;
+    if (locked.current) return true;
+    const dest = index + direction;
+    if (!loop && (dest < 0 || dest >= count)) return false;
+    const to = (dest + count) % count;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIndex(to);
+    } else {
+      locked.current = true;
+      setTurn({ to, direction });
+    }
+    return true;
+  }, [index, count]);
+
+  useEffect(() => {
+    if (!turn) return;
+    // Also settle if motion preferences change or the tab is backgrounded mid-flip.
+    const timeout = window.setTimeout(() => {
+      setIndex(turn.to); setTurn(null); locked.current = false;
+    }, 580);
+    return () => window.clearTimeout(timeout);
+  }, [turn]);
+
+  const flipRef = useRef(flip);
+  useEffect(() => { flipRef.current = flip; }, [flip]);
+  useEffect(() => {
+    if (scene.current) return listenForSteps(scene.current, direction => flipRef.current(direction, false));
+  }, []);
+
+  const ordinal = (n: number) => String(n + 1).padStart(2, '0');
+  return <article className={styles.gallery} aria-label="Portfolio gallery"
+    onKeyDown={event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      if (!event.repeat) flip(event.key === 'ArrowRight' ? 1 : -1);
+    }}>
+    <div className={styles.scene} ref={scene} tabIndex={0} role="group" aria-label="Project previews"
+      data-direction={turn?.direction}
+      onPointerDown={event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        start.current = { x: event.clientX, y: event.clientY };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerCancel={() => { start.current = null; }}
+      onPointerUp={event => {
+        const origin = start.current;
+        start.current = null;
+        if (!origin) return;
+        const dx = event.clientX - origin.x;
+        if (Math.abs(dx) >= 30 && Math.abs(dx) > Math.abs(event.clientY - origin.y)) flip(dx < 0 ? 1 : -1);
+      }}>
+      {count > 1 && (turn ? [index, turn.to] : [index]).map(position =>
+        <div className={styles.walls} key={position} data-incoming={position !== index || undefined}>
+          <PreviewWall entry={entries[wrap(position - 1)]} side="left"/>
+          <PreviewWall entry={entries[wrap(position + 1)]} side="right"/>
+        </div>
+      )}
+      <div className={styles.sheet}>
+        <div className={styles.face}><Cover entry={entry}/></div>
+        {turn && <div className={styles.reverse} aria-hidden="true"><Cover entry={entries[turn.to]}/></div>}
+      </div>
+    </div>
+    <div className={styles.caption}>
+      <div aria-live="polite" aria-atomic="true">
+        <p className={styles.category}>{entry.service}</p>
+        <h2><Link href={entry.href}>{entry.title}</Link></h2>
+        <Link className={styles.open} href={entry.href}>{entry.kind === 'Product' ? 'Explore product' : 'View design'}</Link>
+      </div>
+      {count > 1 && <div className={styles.controls}>
+        <button type="button" onClick={() => flip(-1)}>Previous</button>
+        <span>{ordinal(index)} / {ordinal(count - 1)}</span>
+        <button type="button" onClick={() => flip(1)}>Next</button>
+      </div>}
+    </div>
+    <noscript><ul>{entries.map(item => <li key={item.id}><a href={item.href}>{item.title}</a></li>)}</ul></noscript>
+  </article>;
+}

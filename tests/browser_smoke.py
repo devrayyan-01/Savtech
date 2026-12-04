@@ -263,18 +263,22 @@ def check_routes(browser, url, shots):
         assert trigger.evaluate("e => e === document.activeElement && !e.parentElement.open")
         trigger.click()
         assert filters.get_by_role("link").count() == 9
-        total = catalog.count()
+        total = int(filters.get_by_role("status").inner_text().split()[0])
+        assert total == 10 and catalog.count() == 1
         labels = filters.get_by_role("link").all_inner_texts()[1:]
         for label in labels:
             if not filters.locator("details").evaluate("e => e.open"):
                 trigger.click()
             filters.get_by_role("link", name=label, exact=True).click()
             motion_page.wait_for_function("s=>document.querySelector('nav[aria-label*=Filter] [aria-current]').textContent===s",arg=label)
-            assert 0 < catalog.count() < total
-            assert filters.get_by_role("status").inner_text() == f"{catalog.count()} project{'s' if catalog.count() != 1 else ''}"
-            assert all(label in card.inner_text() for card in catalog.all())
+            count = int(filters.get_by_role("status").inner_text().split()[0])
+            assert 0 < count < total and catalog.count() == 1
+            assert label in catalog.inner_text()
+            assert catalog.get_by_role("button", name="Next", exact=True).count() == int(count > 1)
         motion_page.goto(url + "/portfolio", wait_until="load")
-        motion_page.locator('main a[href="/portfolio/morrow-identity"]').first.click()
+        catalog.get_by_role("heading", name="Trivio", exact=True).wait_for()
+        catalog.get_by_role("button", name="Next", exact=True).click()
+        catalog.get_by_role("link", name="Morrow Identity", exact=True).click()
         motion_page.wait_for_url("**/portfolio/morrow-identity")
         assert motion_page.get_by_role("heading", level=1, name="Morrow Identity.").count() == 1
         assert nav.locator('a[href="/portfolio"][aria-current]').count() == 1

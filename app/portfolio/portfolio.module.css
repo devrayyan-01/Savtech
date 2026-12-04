@@ -1,15 +1,8 @@
-.main {position:relative;isolation:isolate;width:min(calc(100% - var(--edge)*2),88rem);margin-inline:auto;padding-block:clamp(2.6rem,6vw,6rem)}
-.intro {display:flex;align-items:end;justify-content:space-between;gap:2rem;padding-block:1rem clamp(1.8rem,4vw,3.8rem)}
-.intro h1 {font-size:clamp(3.2rem,7.8vw,7.5rem);line-height:1;letter-spacing:-.07em}
+.main {position:relative;isolation:isolate;width:min(calc(100% - var(--edge)*2),88rem);margin-inline:auto;padding-block:clamp(1rem,3vw,2.5rem) 4rem}
+.intro {display:flex;align-items:end;justify-content:space-between;gap:2rem;padding-block:.5rem clamp(1.25rem,2vw,2rem)}
+.intro h1 {font-size:clamp(2.6rem,6.1vw,5.75rem);line-height:1;letter-spacing:-.07em}
 .intro h1 span {color:var(--lime)}
 .intro p {max-width:31ch;font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.55;color:var(--quiet)}
-.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,5vw,4.8rem) clamp(1.25rem,3vw,2.7rem)}
-.project {scroll-margin-top:6rem;overflow:hidden;padding:clamp(.65rem,1.3vw,1.25rem);border:1px solid color-mix(in srgb,var(--ink) 36%,transparent);border-radius:1.55rem;background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 9%,transparent),transparent 46%),color-mix(in srgb,var(--surface) 53%,transparent);backdrop-filter:blur(22px) saturate(135%);box-shadow:inset 0 1px color-mix(in srgb,var(--ink) 30%,transparent),0 8px 26px #0002}
-.details {padding:1.15rem .5rem .3rem}
-.details h2 {font-size:clamp(1.65rem,2.8vw,2.7rem);line-height:1.14;letter-spacing:-.045em;margin:.35rem 0}
-.details p {color:var(--quiet);max-width:56ch;line-height:1.55}
-.details .category {font-size:.84rem;font-weight:600;letter-spacing:.015em}
-.category span {margin-inline:.2em;color:var(--ink)}
 .open {display:inline-flex;align-items:center;gap:.55rem;min-height:2.75rem;font-size:.9rem;font-weight:650;text-decoration:underline;text-underline-offset:.32em}
 .filters {position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .875rem;margin:0 0 clamp(1.3rem,3vw,2.4rem)}
 .resultCount {color:var(--quiet);font-size:.875rem;font-variant-numeric:tabular-nums}
@@ -23,17 +16,7 @@
 .choices a:hover {background:var(--forest)}
 .choices a[aria-current] {background:var(--lime);color:#17220d}
 .choices a[aria-current]::after {content:"";width:.44rem;height:.24rem;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
-.filters :is(a,summary):focus-visible,.mount:focus-visible {outline:2px solid var(--lime);outline-offset:2px}
-.mount {
-  display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);aspect-ratio:1.55;
-  padding:clamp(.65rem,1.35vw,1.25rem);overflow:hidden;border-radius:.98rem;
-  background:linear-gradient(145deg,#2b3227,#1c221a 55%,#151b15);
-  box-shadow:inset 0 0 0 1px #ffffff12;
-}
-.mount picture {display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-.mount[data-design] picture {padding:var(--design-art-inset)}
-.mount img {display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:.32rem;box-shadow:0 .3rem .85rem #0004}
-@media(max-width:46rem){.intro {display:block}.intro p {margin-top:1rem;max-width:42ch}.grid {grid-template-columns:minmax(0,1fr)}}
+.filters :is(a,summary):focus-visible {outline:2px solid var(--lime);outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){
   .filters details::details-content {transition:content-visibility 160ms allow-discrete}
   .filters details[open]::details-content {transition-duration:0s}
@@ -41,5 +24,68 @@
   .filters details[open] .choices {opacity:1;transform:none;pointer-events:auto;transition-duration:200ms;transition-timing-function:ease-out}
   @starting-style {.filters details[open] .choices {opacity:0;transform:translateY(-.2rem) scale(.95)}}
 }
-@media(prefers-reduced-transparency:reduce){.project,.mount{background:var(--surface);backdrop-filter:none}}
-@media(forced-colors:active){.project,.mount,.choices,.filters summary{background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none;box-shadow:none}.choices a[aria-current]{background:Highlight;color:HighlightText}}
+
+.filters {margin-bottom:1rem}
+.gallery {min-width:0}
+.scene {
+  position:relative; isolation:isolate; display:grid;place-items:center;
+  height:clamp(15rem,51svh,32rem); perspective:84rem;
+  overflow:hidden; border-radius:1rem; user-select:none; touch-action:pan-y;
+  background:radial-gradient(ellipse at 50% 20%,#fffdfa 0%,#efeee8 62%,#dcded8 100%);
+}
+.scene:focus-visible {outline:2px solid var(--lime);outline-offset:3px}
+.walls {position:absolute;inset:0;pointer-events:none}
+.leftWall,.rightWall {position:absolute;top:0;height:100%;width:32.5%}
+.leftWall {left:0;transform-origin:left center}
+.rightWall {right:0;transform-origin:right center}
+.walls :is(img,canvas) {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.leftWall::after,.rightWall::after {content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent,#10161038)}
+.rightWall::after {transform:scaleX(-1)}
+.sheet {
+  position:relative;width:min(25%,29svh);aspect-ratio:0.76;
+  transform-style:preserve-3d; transform:rotateY(-10deg) rotateZ(-1.5deg);
+}
+.face,.reverse {position:absolute;inset:0;backface-visibility:hidden;border-radius:.65rem;overflow:hidden;
+  box-shadow:0 1.1rem 2rem -.8rem #19221c55,0 .15rem .35rem #13201130}
+.reverse {transform:rotateY(180deg)}
+.cover {position:relative;display:grid;place-items:center;width:100%;height:100%;isolation:isolate;background:#18191c}
+.art {display:block;width:100%;height:100%;object-fit:cover}
+.cover[data-product-cover] {background:linear-gradient(145deg,#322a39,#120f16 70%)}
+.backlight {position:absolute;inset:-12%;z-index:-1;width:124%;height:124%;object-fit:cover;filter:blur(.9rem) saturate(1.6);opacity:.7}
+.cover[data-product-cover] .art {width:94%;height:auto;max-height:88%;object-fit:contain;box-shadow:0 .6rem 1.2rem #0005;border-radius:.22rem}
+.scene[data-direction="1"] {--angle:170deg;--mid:78deg;--shift:-3%}
+.scene[data-direction="-1"] {--angle:-190deg;--mid:-98deg;--shift:3%}
+.scene[data-direction] .sheet {animation:turn 540ms cubic-bezier(.44,.03,.24,1) both}
+.scene[data-direction] .walls {animation:wallOut 540ms ease-in-out both}
+.scene[data-direction] .walls[data-incoming] {animation-name:wallIn}
+.scene[data-direction] :is(.leftWall,.rightWall) {animation:bend 540ms ease-in-out both}
+@keyframes wallOut {0%,15% {opacity:1} 67%,100% {opacity:0}}
+@keyframes wallIn {0%,28% {opacity:0} 85%,100% {opacity:1}}
+@keyframes turn {
+  0% {transform:rotateY(-10deg) rotateZ(-1.5deg)}
+  48% {transform:translateX(var(--shift)) translateZ(2.5rem) rotateY(var(--mid)) rotateZ(.5deg)}
+  100% {transform:rotateY(var(--angle)) rotateZ(1.5deg)}
+}
+@keyframes bend {50% {transform:scaleX(.88)}}
+.caption {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(1rem,2.2vw,2rem) .15rem;border-bottom:1px solid var(--line)}
+.category {font-size:.875rem;color:var(--quiet);margin-bottom:.3rem}
+.caption h2 {font-size:clamp(1.7rem,3.8vw,3.1rem);letter-spacing:-.05em;line-height:1.04}
+.caption h2 a:hover,.open:hover {color:var(--lime)}
+.controls {display:flex;align-items:center;gap:clamp(.65rem,1.4vw,1.3rem)}
+.controls button {font:inherit;font-size:.925rem;color:var(--ink);border:1px solid var(--line);border-radius:100vw;background:var(--surface);padding:.45rem 1rem;min-height:2.75rem;cursor:pointer}
+.controls button:hover {background:var(--forest)}
+.controls span {color:var(--quiet);font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:46rem){
+  .intro {display:block}.intro p {margin-top:.65rem;max-width:40ch}
+  .leftWall,.rightWall {width:27%}
+  .sheet {width:min(36%,27svh)}
+  .scene {height:clamp(13rem,65vw,24rem)}
+  .caption {flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene[data-direction] :is(.sheet,.walls,.leftWall,.rightWall) {animation:none}
+}
+@media(forced-colors:active){
+  .choices,.filters summary,.controls button {border:1px solid ButtonText}
+  .choices a[aria-current] {background:Highlight;color:HighlightText}
+}

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import PortfolioFilter from './PortfolioFilter';
 import { portfolioEntries } from '../../lib/portfolio';
 import { services } from '../../lib/catalog';
-import { ThemedPicture } from '../../components/ProductScreen';
+import PortfolioDeck from './PortfolioDeck';
 import styles from './portfolio.module.css';
 
 export const metadata: Metadata = {
@@ -20,32 +20,12 @@ export default async function PortfolioPage({ searchParams }: {
   return <main className={styles.main} id="main">
     <header className={styles.intro}>
       <h1>Our Portfolio<span>.</span></h1>
-      <p>Explore the interfaces, identities, and systems we design. Choose a service to see the work behind it.</p>
+      <p>Explore the interfaces, identities, and systems we design. Flip through the work or filter by service.</p>
     </header>
     <PortfolioFilter active={service} services={services.map(item => item.name)} count={entries.length} />
-    <div className={styles.grid}>
-      {!entries.length && <div className={styles.empty}>
-        <h2>No projects in this service yet.</h2>
-        <Link href="/portfolio" className={styles.open}>See all projects</Link>
-      </div>}
-      {entries.map((entry, index) => {
-        const product = entry.kind === 'Product';
-        return <article id={entry.id} key={entry.id} className={styles.project}>
-          <a className={styles.mount} href={entry.href} data-design={product ? undefined : ''}
-            aria-label={`Explore ${entry.title}`}>
-            <ThemedPicture image={entry.image} alt={entry.alt}
-              loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
-          </a>
-          <div className={styles.details}>
-            <p className={styles.category}>{entry.service} <span>·</span> {entry.kind}</p>
-            <h2>{entry.title}</h2>
-            <p>{entry.description}</p>
-            <a href={entry.href} className={styles.open}>
-              {product ? 'Explore product' : 'View design'}
-            </a>
-          </div>
-        </article>;
-      })}
-    </div>
+    {entries.length ? <PortfolioDeck key={service ?? 'all'} entries={entries}/> : <div className={styles.empty}>
+      <h2>No projects in this service yet.</h2>
+      <Link href="/portfolio" className={styles.open}>See all projects</Link>
+    </div>}
   </main>;
 }
