@@ -4,7 +4,6 @@ import Planner from '../components/Planner';
 import SavLive from '../components/SavLive';
 import HeaderNav from '../components/HeaderNav';
 import ScrollHandles from '../components/ScrollHandles';
-import HoverIcon from '../components/HoverIcon';
 import OpeningScreen from '../components/OpeningScreen';
 import './globals.css';
 import './planner.css';
@@ -45,11 +44,11 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
       <Brand />
       <HeaderNav />
       <div className="header-actions">
-        <button className="contact" data-contact aria-label="Get in touch"><span className="contact-label">Get in touch</span><HoverIcon name="upRight" /></button>
+        <button className="contact" data-contact aria-label="Get in touch">Get in touch</button>
       </div>
     </div></header>
     {children}
-    <footer className="wrap"><Brand /><a href="#main">Back to top <HoverIcon name="up" /></a></footer>
+    <footer className="wrap"><Brand /><a href="#main">Back to top</a></footer>
     <Planner /><SavLive /><ScrollHandles />
   </body></html>;
 }

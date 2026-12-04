@@ -5,7 +5,6 @@ import StackStrip from '../components/StackStrip';
 import ScrollMain from '../components/ScrollMain';
 import AgencyChapters from '../components/AgencyChapters';
 import ServiceReveal from '../components/ServiceReveal';
-import HoverIcon from '../components/HoverIcon';
 
 export default function Home() {
   return <ScrollMain>
@@ -14,8 +13,8 @@ export default function Home() {
       <div className="wrap hero-inner">
         <h1 id="hero-title">Your <em>digital agency</em><br />from brand to <em>launch.</em></h1>
         <p className="hero-proof">Brand strategy, websites, apps, growth marketing and AI automation.</p>
-        <div className="hero-links"><a className="action action-primary" href="#idea">Start a project <HoverIcon name="down" /></a>
-          <a href="#work" className="action action-secondary">View our work <HoverIcon name="downRight" /></a></div>
+        <div className="hero-links"><a className="action action-primary" href="#idea">Start a project</a>
+          <a href="#work" className="action action-secondary">View our work</a></div>
       </div>
     </section>
     <StackStrip />
@@ -24,10 +23,10 @@ export default function Home() {
         <form id="project-form">
           <label className="sr" htmlFor="idea">Describe your project</label>
           <input id="idea" name="idea" placeholder="Describe your project…" maxLength={2000} required />
-          <button type="submit" className="send" aria-label="Start the project planner"><HoverIcon name="right" /></button>
+          <button type="submit" className="send" aria-label="Start the project planner">Start</button>
         </form>
     </section>
-    <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><Link href="/portfolio" prefetch={true}>Browse our portfolio <HoverIcon name="upRight" /></Link></div>
+    <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><Link href="/portfolio" prefetch={true}>Browse our portfolio</Link></div>
     <div id="products"><PortfolioGallery /></div>
     <ServiceReveal />
     <div id="studio" aria-hidden="true" />

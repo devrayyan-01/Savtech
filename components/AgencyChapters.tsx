@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { listenForSteps } from './scroll-step-gestures';
-import HoverIcon from './HoverIcon';
 import s from './AgencyChapters.module.css';
 
 const chapters = [
@@ -107,7 +106,7 @@ export default function AgencyChapters() {
         </div>)}
       </div></div>
       <nav aria-label="Agency information" className={s.index}>{chapters.map((item,k) =>
-        <a key={item.id} href={'#'+item.id}><span>0{k+1}</span>{item.label}<HoverIcon name="upRight" /></a>
+        <a key={item.id} href={'#'+item.id}><span>0{k+1}</span>{item.label}</a>
       )}</nav>
       <div className={s.rightWindow}><div data-track="right" className={s.track}>
         {chapters.map((chapter,i) => <div key={chapter.id} className={s.detail} data-detail="" tabIndex={-1} style={{order:3*i+2}}>
@@ -119,8 +118,8 @@ export default function AgencyChapters() {
             <li>Your launch date and first-release priorities</li>
           </ul>}
           <div className="agency-actions">
-            {chapter.id!=='contact' && <button className="action action-primary" data-plan>{i===0?'Plan a project':'Build my quote brief'} <HoverIcon name="upRight" /></button>}
-            {chapter.id!=='pricing' && <button className={'action '+(i===0?'action-secondary':'action-primary')} data-contact>{i===0?'Contact the agency':'Send an inquiry'} <HoverIcon name="upRight" /></button>}
+            {chapter.id!=='contact' && <button className="action action-primary" data-plan>{i===0?'Plan a project':'Build my quote brief'}</button>}
+            {chapter.id!=='pricing' && <button className={'action '+(i===0?'action-secondary':'action-primary')} data-contact>{i===0?'Contact the agency':'Send an inquiry'}</button>}
           </div>
         </div>)}
       </div></div>

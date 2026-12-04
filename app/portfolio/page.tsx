@@ -4,7 +4,6 @@ import PortfolioFilter from './PortfolioFilter';
 import { portfolioEntries } from '../../lib/portfolio';
 import { services } from '../../lib/catalog';
 import { ThemedPicture } from '../../components/ProductScreen';
-import HoverIcon from '../../components/HoverIcon';
 import styles from './portfolio.module.css';
 
 export const metadata: Metadata = {
@@ -27,7 +26,7 @@ export default async function PortfolioPage({ searchParams }: {
     <div className={styles.grid}>
       {!entries.length && <div className={styles.empty}>
         <h2>No projects in this service yet.</h2>
-        <Link href="/portfolio" className={styles.open}>See all projects <HoverIcon name="right" /></Link>
+        <Link href="/portfolio" className={styles.open}>See all projects</Link>
       </div>}
       {entries.map((entry, index) => {
         const product = entry.kind === 'Product';
@@ -42,7 +41,7 @@ export default async function PortfolioPage({ searchParams }: {
             <h2>{entry.title}</h2>
             <p>{entry.description}</p>
             <a href={entry.href} className={styles.open}>
-              {product ? 'Explore product' : 'View design'} <HoverIcon name="upRight" />
+              {product ? 'Explore product' : 'View design'}
             </a>
           </div>
         </article>;

@@ -149,9 +149,9 @@ body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;b
 .project-intake #project-form {width:100%;max-width:35rem;padding:.4rem;margin:0;justify-self:end}
 @media(max-width:599px){
   .hero {min-height:clamp(29rem,78svh,43rem)}
-  .project-intake {grid-template-columns:1fr;gap:20px}
+  .project-intake {grid-template-columns:minmax(0,1fr);gap:20px}
 }
-@media(max-width:460px){.contact-label{display:none}.top .contact{width:34px;padding:0;justify-content:center}.top .brand{font-size:0.8125rem;gap:5px;letter-spacing:.08em}.top .brand img{width:17px;height:17px}}
+@media(max-width:460px){.top .contact{padding-inline:.6rem;white-space:nowrap}.top .brand{font-size:0.8125rem;gap:5px;letter-spacing:.08em}.top .brand img{width:17px;height:17px}}
 .light {color:var(--ink);background:transparent;border-block:1px solid var(--line)}
 .service-list details {border-color:var(--line)}
 .service-icon {width:24px;height:24px;flex-shrink:0;fill:none;stroke:currentColor}

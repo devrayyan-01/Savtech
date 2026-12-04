@@ -241,7 +241,7 @@ export default function PortfolioGallery() {
             <p className={styles.eyebrow}>{number(index)} / {total} <span>·</span> {entry.service}</p>
             <h3>{entry.title}</h3>
             <p className={styles.detail}>{entry.description}</p>
-            <Link href={entry.href} className={styles.open}>{entry.kind === 'Product' ? 'Explore product' : 'View work'} <HoverIcon name="upRight" /></Link>
+            <Link href={entry.href} className={styles.open}>{entry.kind === 'Product' ? 'Explore product' : 'View work'}</Link>
           </div>
           <div className={styles.previewSlot}>
             <div className={styles.glassFrame} data-design={entry.kind === 'Product' ? undefined : ''}>
@@ -253,7 +253,7 @@ export default function PortfolioGallery() {
       </div>
       <div className={'wrap ' + styles.footer}>
         <div className={styles.progress} aria-hidden="true"><span /></div>
-        <Link href="/portfolio" className={styles.allWork}>Explore all work <HoverIcon name="upRight" /></Link>
+        <Link href="/portfolio" className={styles.allWork}>Explore all work</Link>
       </div>
     </div>
   </section>;

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { portfolioEntries } from '../../../lib/portfolio';
 import { ThemedPicture } from '../../../components/ProductScreen';
-import HoverIcon from '../../../components/HoverIcon';
 import productStyles from '../../products/[slug]/product.module.css';
 import styles from './detail.module.css';
 
@@ -31,7 +30,7 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
   if (!design?.detail) notFound();
 
   return <main className={styles.main} id="main">
-    <Link href="/portfolio" className={styles.back}><HoverIcon name="left" /> All work</Link>
+    <Link href="/portfolio" className={styles.back}>All work</Link>
     <article>
       <div className={productStyles.hero}>
         <header>
@@ -56,7 +55,7 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
           {design.detail.notes.map(note => <p key={note}>{note}</p>)}
         </section>
       </div>
-      <Link href="/portfolio" className={styles.more}>Explore more work <HoverIcon name="upRight" /></Link>
+      <Link href="/portfolio" className={styles.more}>Explore more work</Link>
     </article>
   </main>;
 }

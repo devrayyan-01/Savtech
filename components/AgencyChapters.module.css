@@ -15,7 +15,6 @@
 .index {display:none;max-width:28rem;margin-top:clamp(1.5rem,4svh,3rem)}
 .index a {display:flex;align-items:center;gap:1rem;min-height:2.9rem;border-bottom:1px solid var(--line);color:var(--quiet)}
 .index a span:first-child {font-variant-numeric:tabular-nums;font-size:.875rem}
-.index a svg {margin-left:auto}
 .index a[aria-current],.index a:hover {color:var(--lime)}
 .top {display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .top > span {color:var(--lime);font-size:clamp(3.35rem,6vw,6rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.07em}
@@ -23,7 +22,7 @@
 .detail h3 {max-width:17ch;margin-top:clamp(1.5rem,3.8svh,3rem);font-size:clamp(2.2rem,3.6vw,4rem);line-height:1.05;font-weight:520;letter-spacing:-.055em}
 .detail ul {list-style:none;padding:0;margin:0 0 1.5rem}
 .detail li {display:flex;gap:.8rem;margin-block:.4rem}
-.detail li::before {content:"✓";color:var(--lime)}
+.detail li::before {content:"âœ“";color:var(--lime)}
 .book[data-split] {height:calc(100svh - var(--offset) + 4 * var(--beat))}
 .book[data-split] .anchor {position:absolute;top:calc(var(--beat)*var(--step,0));width:100%}
 .book[data-split] .anchor:nth-child(2) {--step:2}
@@ -54,7 +53,6 @@
   .rightWindow {grid-area:3/1;border:0;padding:0}
   .book[data-split] .index {grid-area:2/1;display:flex;gap:1rem;margin:0;border-bottom:1px solid var(--line)}
   .index a {border:0;gap:.35rem;font-size:.85rem}
-  .index svg {display:none}
   .intro h2 {max-width:none;font-size:clamp(2rem,7vw,3rem)}
   .book p {font-size:1rem;line-height:1.45;margin-block:.75rem}
   .top > span {font-size:2.75rem}

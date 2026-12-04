@@ -149,11 +149,11 @@ export default function Planner() {
         <h2 id="sv-planner-title">{heading}</h2><p className="sv-planner__intro">{intro}</p>
         {step === 'idea' && <form className="sv-planner__form" onSubmit={event => { event.preventDefault(); if (idea.trim()) setStep('question'); }}>
           <label className="sv-planner__field"><span>Your idea</span><textarea name="idea" placeholder="What would you like to build or improve?" rows={3} maxLength={2000} required value={idea} onChange={event => setIdea(event.target.value)} autoFocus /></label>
-          <button className="sv-planner__button sv-planner__button--primary" type="submit">Add project details <HoverIcon name="right" /></button>
+          <button className="sv-planner__button sv-planner__button--primary" type="submit">Add project details</button>
         </form>}
         {step === 'question' && <form className="sv-planner__form" onSubmit={event => { event.preventDefault(); showPlan(); }}>
           <label className="sv-planner__field"><span>Your answer (optional)</span><textarea name="answer" placeholder="Add a little context" rows={3} maxLength={1000} value={answer} onChange={event => setAnswer(event.target.value)} autoFocus /></label>
-          <div className="sv-planner__actions"><button className="sv-planner__button" type="button" onClick={() => setStep('idea')}><HoverIcon name="left" /> Back</button><button className="sv-planner__button sv-planner__button--primary" type="submit">See your plan <HoverIcon name="right" /></button></div>
+          <div className="sv-planner__actions"><button className="sv-planner__button" type="button" onClick={() => setStep('idea')}>Back</button><button className="sv-planner__button sv-planner__button--primary" type="submit">See your plan</button></div>
         </form>}
         {step === 'plan' && <div className="sv-planner__plan">
           {!services.length && <p className="sv-planner__match">We’ll discuss which services fit your brief.</p>}
@@ -161,13 +161,13 @@ export default function Planner() {
           <div className="sv-planner__services">{SERVICES.map(service => <label className="sv-planner__service" key={service}><input type="checkbox" value={service} checked={services.includes(service)} onChange={event => setServices(current => event.target.checked ? [...current, service] : current.filter(item => item !== service))} /><span>{service}</span></label>)}</div>
           {project && <p className="sv-planner__match">Related work: <a href={`/products/${project}`} onClick={close}>{PROJECTS[project].title}</a> — {PROJECTS[project].reason}</p>}
           <label className="sv-planner__field"><span>Project brief — edit freely</span><textarea name="brief" rows={3} maxLength={3500} required value={brief} onChange={event => setBrief(event.target.value)} /></label>
-          <div className="sv-planner__actions"><button className="sv-planner__button" type="button" onClick={() => setStep('question')}><HoverIcon name="left" /> Back</button><button className="sv-planner__button" type="button" onClick={download}>Download draft</button><button className="sv-planner__button sv-planner__button--primary" type="button" onClick={() => { if (brief.trim()) setStep('contact'); }}>Send to Savtech <HoverIcon name="right" /></button></div>
+          <div className="sv-planner__actions"><button className="sv-planner__button" type="button" onClick={() => setStep('question')}>Back</button><button className="sv-planner__button" type="button" onClick={download}>Download draft</button><button className="sv-planner__button sv-planner__button--primary" type="button" onClick={() => { if (brief.trim()) setStep('contact'); }}>Send to Savtech</button></div>
         </div>}
         {step === 'contact' && <form className="sv-planner__form sv-planner__contact-fields" onSubmit={send}>
           <label className="sv-planner__field"><span>Your name</span><input name="name" autoComplete="name" placeholder="First and last name" type="text" maxLength={120} required value={name} onChange={event => setName(event.target.value)} disabled={sent} autoFocus /></label>
           <label className="sv-planner__field"><span>Email address</span><input name="email" autoComplete="email" placeholder="you@company.com" type="email" maxLength={254} required value={email} onChange={event => setEmail(event.target.value)} disabled={sent} /></label>
           {mode === 'contact' ? <label className="sv-planner__field"><span>What can we help with?</span><textarea name="brief" placeholder="Tell us what you have in mind" rows={3} maxLength={4000} required value={brief} onChange={event => setBrief(event.target.value)} disabled={sent} /></label> : <p className="sv-planner__contact-summary">{brief}</p>}
-          <div className="sv-planner__actions">{mode === 'plan' && <button className="sv-planner__button" type="button" onClick={() => setStep('plan')} disabled={sending || sent}><HoverIcon name="left" /> Edit plan</button>}<button className="sv-planner__button sv-planner__button--primary" type="submit" disabled={sending || sent}>Send inquiry <HoverIcon name="right" /></button></div>
+          <div className="sv-planner__actions">{mode === 'plan' && <button className="sv-planner__button" type="button" onClick={() => setStep('plan')} disabled={sending || sent}>Edit plan</button>}<button className="sv-planner__button sv-planner__button--primary" type="submit" disabled={sending || sent}>Send inquiry</button></div>
           <p className="sv-planner__status" data-success={sent} role="status">{status}</p>
         </form>}
       </div>
