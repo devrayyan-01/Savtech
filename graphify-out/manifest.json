@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "app/portfolio/page.tsx": {
-    "mtime": 1796342150.0563788,
-    "seen": 1796342538.1096191,
-    "ast_hash": "61751f990571797b03b32336dbf2a834",
+    "mtime": 1796343905.2043176,
+    "seen": 1796343955.9564886,
+    "ast_hash": "ba3d85a986ddda9351dd976fbf68dc9a",
     "semantic_hash": ""
   },
   "lib/portfolio.ts": {
@@ -189,12 +189,6 @@
     "mtime": 1796341725.328001,
     "seen": 1796341735.7784476,
     "ast_hash": "5fee077c526a031c782167ae428109df",
-    "semantic_hash": ""
-  },
-  "app/portfolio/PortfolioFilter.tsx": {
-    "mtime": 1796336568.1829922,
-    "seen": 1796336802.9291003,
-    "ast_hash": "4010f6a215b876220a30aaf54f680d06",
     "semantic_hash": ""
   },
   "scripts/generate-hero-grains.py": {
@@ -246,9 +240,9 @@
     "semantic_hash": ""
   },
   "app/portfolio/PreviewWall.tsx": {
-    "mtime": 1796342828.4484434,
-    "seen": 1796342856.1552792,
-    "ast_hash": "f891398670dd9ffbe2c57440aa458ae2",
+    "mtime": 1796343921.8621876,
+    "seen": 1796343955.9564836,
+    "ast_hash": "1ded37c72783aa07730e0d1c883e5577",
     "semantic_hash": ""
   },
   "package-lock.json": {

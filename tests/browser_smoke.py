@@ -254,28 +254,21 @@ def check_routes(browser, url, shots):
             return Math.abs(nav.querySelector('.nav-pill').getBoundingClientRect().left-
                 nav.querySelector('a[aria-current]').getBoundingClientRect().left)<1;
         }""")
-        filters = motion_page.get_by_role("navigation", name="Filter portfolio by service")
         catalog = motion_page.locator("main article")
-        trigger = filters.locator("summary")
-        assert trigger.inner_text() == "Filter" and filters.get_by_role("link").count() == 0
-        trigger.click()
-        motion_page.keyboard.press("Escape")
-        assert trigger.evaluate("e => e === document.activeElement && !e.parentElement.open")
-        trigger.click()
-        assert filters.get_by_role("link").count() == 9
-        total = int(filters.get_by_role("status").inner_text().split()[0])
-        assert total == 10 and catalog.count() == 1
-        labels = filters.get_by_role("link").all_inner_texts()[1:]
-        for label in labels:
-            if not filters.locator("details").evaluate("e => e.open"):
-                trigger.click()
-            filters.get_by_role("link", name=label, exact=True).click()
-            motion_page.wait_for_function("s=>document.querySelector('nav[aria-label*=Filter] [aria-current]').textContent===s",arg=label)
-            count = int(filters.get_by_role("status").inner_text().split()[0])
-            assert 0 < count < total and catalog.count() == 1
-            assert label in catalog.inner_text()
-            assert catalog.get_by_role("button", name="Next", exact=True).count() == int(count > 1)
-        motion_page.goto(url + "/portfolio", wait_until="load")
+        assert motion_page.get_by_role("navigation", name="Filter portfolio by service").count() == 0
+        scene = catalog.get_by_role("group", name="Project previews")
+        assert scene.evaluate("""e => {
+            const box = e.getBoundingClientRect();
+            const wall = e.querySelector('canvas').getBoundingClientRect();
+            const card = e.lastElementChild.getBoundingClientRect();
+            return Math.abs(box.left) < 1 && Math.abs(box.right - innerWidth) < 2 &&
+                getComputedStyle(e).backgroundImage === 'none' && card.left - wall.right < innerWidth * .035;
+        }""")
+        assert "01 / 10" in catalog.inner_text()
+        motion_page.goto(url + "/portfolio?service=Web%20Development", wait_until="load")
+        catalog.get_by_role("heading", name="Sav Live").wait_for()
+        assert "01 / 02" in catalog.inner_text()
+        motion_page.get_by_role("link", name="See all projects").click()
         catalog.get_by_role("heading", name="Trivio", exact=True).wait_for()
         catalog.get_by_role("button", name="Next", exact=True).click()
         catalog.get_by_role("link", name="Morrow Identity", exact=True).click()

@@ -28,8 +28,12 @@ export default function PreviewWall({ entry, side }: { entry: PortfolioEntry; si
       // Render once per size. Each pixel column follows the curvature of the wall.
       for (let x = 0; x < width; x++) {
         const depth = left ? x / width : 1 - x / width;
-        const inset = height * .30 * depth * depth * (3 - 2 * depth);
-        context.drawImage(image, sx + x * crop, sy, crop, crop * height,
+        const curve = Math.min(1, depth / .8);
+        const inset = height * .31 * curve * curve * (3 - 2 * curve);
+        const u = x / width;
+        const sample = left ? u * u : 1 - (1 - u) ** 2;
+        const sampleWidth = (left ? 2 * u : 2 * (1 - u)) + 1 / width;
+        context.drawImage(image, sx + sample * width * crop, sy, sampleWidth * crop, crop * height,
           x, inset - height * .025, 1, height * 1.05 - 2 * inset);
       }
     }
@@ -44,8 +48,8 @@ export default function PreviewWall({ entry, side }: { entry: PortfolioEntry; si
     style={{clipPath:`url(#${id})`}}>
     <svg width="0" height="0" focusable="false">
       <defs><clipPath id={id} clipPathUnits="objectBoundingBox">
-        <path d={left ? 'M0 0 C.35 0 .55 .31 1 .31 V.69 C.55 .69 .35 1 0 1Z'
-          : 'M1 0 C.65 0 .45 .31 0 .31 V.69 C.45 .69 .65 1 1 1Z'}/>
+        <path d={left ? 'M0 0 C.28 0 .46 .31 .8 .31 H1 V.69 H.8 C.46 .69 .28 1 0 1Z'
+          : 'M1 0 C.72 0 .54 .31 .2 .31 H0 V.69 H.2 C.54 .69 .72 1 1 1Z'}/>
       </clipPath></defs>
     </svg>
     <img src={entry.image} alt="" draggable="false"/>
