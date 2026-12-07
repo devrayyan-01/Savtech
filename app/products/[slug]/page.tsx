@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
         </div>
         <figure className={styles.visual}>
           <ProductScreen product={product} alt={`${product.name} dashboard. ${product.caption}.`} />
-          <figcaption>{product.caption}</figcaption>
+          <figcaption><span>{product.caption}</span><a href={product.image}>View full-size image</a></figcaption>
         </figure>
       </header>
       <section className={styles.workflow} aria-labelledby="benefits-title">

@@ -85,7 +85,7 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
       if (!event.repeat) flip(event.key === 'ArrowRight' ? 1 : -1);
     }}>
     <div className={styles.scene} ref={scene} tabIndex={0} role="group" aria-label="Project previews"
-      data-direction={turn?.direction}
+      data-project={entry.id} data-direction={turn?.direction}
       onPointerDown={event => {
         if (event.button !== 0 || !event.isPrimary) return;
         start.current = { x: event.clientX, y: event.clientY };

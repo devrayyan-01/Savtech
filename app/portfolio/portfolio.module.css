@@ -1,6 +1,7 @@
 .main {
   position:relative; isolation:isolate; display:flex; flex-direction:column;height:calc(100svh - var(--portfolio-header-height,3.75rem));min-height:0;
-  --card-width:min(66cqw,calc((100cqh - 1.5rem) * 1.5),88rem);
+  --card-span:66cqw;
+  --card-clearance:1.5rem;
   --card-gap:clamp(.65rem,1.3vw,1.5rem);
 }
 .intro {
@@ -16,9 +17,12 @@
   grid-template-rows:minmax(0,1fr) auto;
 }
 .scene {
+  --card-ratio:1.5;
+  --card-width:min(var(--card-span),calc((100cqh - var(--card-clearance)) * var(--card-ratio)),88rem);
   position:relative;isolation:isolate;display:grid;place-items:center;container-type:size;
   perspective:85rem;overflow:clip;user-select:none;touch-action:pan-y;
 }
+.scene[data-project="erp"] {--card-ratio:calc(1920 / 950)}
 .scene:focus-visible {outline:2px solid var(--lime);outline-offset:-3px}
 .walls {position:absolute;inset:0;pointer-events:none}
 .leftWall,.rightWall {
@@ -39,7 +43,7 @@
 .leftWall .wallLabel {font-variant-numeric:tabular-nums;color:var(--lime)}
 .scene[data-direction] .wallLabel {opacity:0}
 .sheet {
-  position:relative;width:var(--card-width);aspect-ratio:1.5;
+  position:relative;width:var(--card-width);aspect-ratio:var(--card-ratio);
   transform-style:preserve-3d;
 }
 .face,.reverse {position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden}
@@ -75,12 +79,12 @@
   .compactTitle {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media(max-width:46rem){
-  .main {--card-width:min(85cqw,calc((100cqh - 1.5rem) * 1.5));--card-gap:clamp(.3rem,1.4vw,.65rem)}
+  .main {--card-span:85cqw;--card-gap:clamp(.3rem,1.4vw,.65rem)}
   .wallLabel {display:none}
   .caption h2 {font-size:clamp(1.5rem,6.8vw,2.4rem)}
 }
 @media(max-height:32rem) and (min-aspect-ratio:3/2){
-  .main {--card-width:min(67cqw,calc((100cqh - 1rem) * 1.5))}
+  .main {--card-span:67cqw;--card-clearance:1rem}
   .caption {display:flex;align-items:center;gap:1.75rem;padding-block:.3rem;text-align:left}
   .caption h2 {font-size:1.4rem}
   .category {display:none}

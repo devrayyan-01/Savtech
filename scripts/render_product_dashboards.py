@@ -43,7 +43,65 @@ footer{padding:14px 0;font-size:12px;border-top:1px solid var(--line);margin-top
 .links .grid{grid-template-columns:1fr 2.45fr}
 .links .stats{background:transparent}
 .links .stat:first-child strong{color:var(--brand)}
+.workspace{display:grid;grid-template-columns:198px minmax(0,1fr);min-height:100vh}
+.rail{display:flex;flex-direction:column;padding:23px 13px 15px;background:var(--panel);border-right:1px solid var(--line)}
+.rail-brand,.rail-user,.rail-item{display:flex;align-items:center;gap:10px}
+.rail-brand{margin:0 6px 36px;font-size:17px;font-weight:650;line-height:1.15;letter-spacing:-.4px}
+.rail-brand .monogram{flex:none;margin:0;background:var(--brand);color:var(--panel)}
+.rail .cap{margin:0 10px 8px;font-size:10px}
+.rail nav{display:grid;gap:4px;margin-bottom:26px}
+.rail-item{padding:9px 10px;border-radius:6px;color:var(--muted);font-size:14px;font-weight:550}
+.rail-item svg{width:17px;height:17px;flex:none}
+.rail-item.active{color:var(--brand);background:var(--wash);box-shadow:inset 3px 0 var(--brand)}
+.rail-item small{margin-left:auto;font-size:11px;font-weight:650}
+.rail-user{margin-top:auto;border-top:1px solid var(--line);padding:16px 5px 0}
+.rail-user .avatar{margin:0;background:var(--wash);color:var(--brand)}
+.rail-user b,.rail-user small{display:block}.rail-user small{color:var(--muted)}
+.workspace header{height:51px;padding:0 22px;font-size:13px}
+.workspace main{padding:23px 22px 0}
+.workspace th,.workspace td{padding-inline:10px}
+.workspace .grid{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+.links .grid{grid-template-columns:minmax(0,.82fr) minmax(0,2fr)}
+.recruit tbody tr:first-child{background:#f1f8f2;box-shadow:inset 3px 0 var(--brand)}
+.recruit .pending{color:#785616;background:#fbefd2}.recruit .new{color:#4d6272;background:#ebf1f4}
+.links .pending{color:#f3c781;background:#3a3127}.links .done{color:#8edac0;background:#213b38}
 """
+
+ICONS = {
+    'grid': '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    'search': '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+    'people': '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>',
+    'bookmark': '<path d="M5 4h14v17l-7-5-7 5z"/>',
+    'mail': '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>',
+    'export': '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+    'layers': '<path d="m12 3 10 5-10 5L2 8zm-9 10 9 5 9-5M3 17l9 5 9-5"/>',
+    'check': '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3.5 3.5L17 9"/>',
+}
+
+
+def sidebar(theme, mark, name):
+    if theme == 'recruit':
+        groups = [('Recruiting', [('search', 'Searches', ''), ('people', 'Candidates', '96'),
+                                  ('bookmark', 'Shortlists', '17')]),
+                  ('Outreach', [('mail', 'Message drafts', ''), ('export', 'Exports', '')])]
+        active, user, role = 'Candidates', 'Alex Reed', 'Recruiter'
+    else:
+        groups = [('Outreach', [('grid', 'Campaigns', ''), ('layers', 'Publishers', '58'),
+                                ('mail', 'Pitch review', '9')]),
+                  ('Monitoring', [('check', 'Verified links', '18'), ('export', 'Reports', '')])]
+        active, user, role = 'Campaigns', 'Jo Ellis', 'Campaign editor'
+    navigation = ''
+    for label, items in groups:
+        navigation += f'<div class="cap">{label}</div><nav>'
+        for icon, title, count in items:
+            svg = f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[icon]}</svg>'
+            state = ' active' if title == active else ''
+            navigation += f'<div class="rail-item{state}">{svg}{title}<small>{count}</small></div>'
+        navigation += '</nav>'
+    initials = ''.join(word[0] for word in user.split())
+    return (f'<aside class="rail"><div class="rail-brand"><span class="monogram">{mark}</span>{name.removesuffix(" System")}</div>'
+            f'{navigation}<div class="rail-user"><span class="avatar">{initials}</span>'
+            f'<div><b>{user}</b><small>{role}</small></div></div></aside>')
 
 
 def stats(items):
@@ -64,6 +122,11 @@ def avatar(name, color):
     return f'<span class="avatar" style="background:{color};color:#24372c">{initials}</span>'
 
 
+def status_pill(label):
+    tone = {'In review': 'pending', 'Verified': 'done', 'New lead': 'new'}.get(label, '')
+    return f'<span class="pill {tone}">{label}</span>'
+
+
 def recruiting():
     candidates = [
         ('Nora Vale','Senior frontend engineer','Bristol',94,'Reviewed','#cee8d8'),
@@ -74,7 +137,7 @@ def recruiting():
         ('Leah Day','Web platform engineer','London',83,'New lead','#e4d7ed'),
     ]
     rows = [(avatar(n,c)+f'<span class="person"><b>{n}</b><small>{role}</small></span>',
-             location, f'<span class="score">{score}</span> / 100', f'<span class="pill">{status}</span>')
+             location, f'<span class="score">{score}</span> / 100', status_pill(status))
             for n,role,location,score,status,c in candidates]
     return ('recruit', 'CS', 'Candidate Sourcing System', 'Recruiting operations',
             '<div class="kicker">Search workspace &nbsp; / &nbsp; Engineering</div>'
@@ -101,7 +164,7 @@ def backlinks():
         ('Foundry Review','B2B software','Custom','In review'),
         ('Interface Journal','Design systems','Ghost','Verified'),
     ]
-    rows = [(f'<b>{name}</b>', niche, cms, f'<span class="pill">{state}</span>') for name,niche,cms,state in publications]
+    rows = [(f'<b>{name}</b>', niche, cms, status_pill(state)) for name,niche,cms,state in publications]
     stages = [('Research',16),('In review',9),('Ready to pitch',8),('Published',7),('Verified',18)]
     bars = ''.join(f'<div class="barrow"><span>{label}</span><b>{n}</b><i><b style="width:{n/18*100:.1f}%"></b></i></div>' for label,n in stages)
     return ('links','↗','Backlink Automation System','Publisher operations',
@@ -122,8 +185,11 @@ if __name__ == '__main__':
         for filename, artwork in [('candidate-sourcing-dashboard',recruiting()),('backlink-automation-dashboard',backlinks())]:
             theme,mark,name,area,content,foot_left,foot_right = artwork
             page.set_content(f'<!doctype html><meta charset="utf-8"><style>{STYLES}</style><body class="{theme}">'
-                             f'<header><b><span class="monogram">{mark}</span>{name}</b><small>{area}</small></header>'
-                             f'<main>{content}<footer><span>{foot_left}</span><span>{foot_right}</span></footer></main></body>')
+                             f'<div class="workspace">{sidebar(theme, mark, name)}<div>'
+                             f'<header><span>{name}</span><small>{area}</small></header>'
+                             f'<main>{content}<footer><span>{foot_left}</span><span>{foot_right}</span></footer></main></div></div></body>')
+            assert page.locator('.rail-item.active').count() == 1
+            assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
             footer = page.locator('footer').bounding_box()
             assert footer['y'] + footer['height'] <= 832, footer
             image = Image.open(BytesIO(page.screenshot()))

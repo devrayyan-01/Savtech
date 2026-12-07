@@ -51,3 +51,5 @@ The header prefetches Portfolio and selects the requested tab on activation. Age
 The product heroes lead with potential time savings for their own workflows. The percentage uses time saved divided by assumed original time. Weekly staff hours use the stated scenario volume. Each hero links to its before-and-after assumptions. These estimates supersede the former headline capacity counters.
 
 The Candidate Sourcing and Backlink Automation artwork uses fictional candidate and publisher records inside the dashboard previews. Source product documentation informed the workflows and technology stacks. The render source is scripts/render_product_dashboards.py.
+
+The two rendered dashboards include their workspace sidebars and active destinations. The ERP image uses its native wide proportions in the homepage and portfolio. The restore point before the five December 8 portfolio usability upgrades is tagged `before-portfolio-usability-upgrades`.
