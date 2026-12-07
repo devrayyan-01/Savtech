@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { services } from '../lib/catalog';
+import { watchHomepageScene } from './homepage-motion';
 import { listenForSteps } from './scroll-step-gestures';
 import s from './ServiceReveal.module.css';
 
@@ -25,8 +26,7 @@ export default function ServiceReveal() {
     const caption = context.current, number = counter.current;
     if (!root || !track || !title || !caption || !number) return;
     gsap.registerPlugin(ScrollTrigger);
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference) and (min-height: 31rem)', () => {
+    return watchHomepageScene(root, () => {
       root.dataset.animated = '';
       let active = -1;
       const lastStop = services.length * 2;
@@ -90,8 +90,7 @@ export default function ServiceReveal() {
         return true;
       });
       return () => { release(); motion?.kill(); delete root.dataset.animated; root.style.removeProperty('--service-light'); };
-    }, root);
-    return () => media.revert();
+    });
   }, []);
 
   return <section id="services" ref={section} className={s.section} aria-labelledby="services-title">

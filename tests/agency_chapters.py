@@ -70,9 +70,17 @@ def verify(base, browser):
     mobile.get_by_role("button",name="Send an inquiry").click()
     assert mobile.get_by_role("dialog").is_visible()
     mobile.keyboard.press("Escape")
-    mobile.set_viewport_size({"width":390,"height":600})
-    mobile.locator("[data-split]").wait_for(state="detached")
-    assert mobile.locator("[data-detail]:visible").count() == 3
+    for width,height in ((390,600),(320,568),(740,390),(1366,550)):
+        mobile.set_viewport_size({"width":width,"height":height})
+        for fragment in ("agency","pricing","contact"):
+            mobile.locator(f'[data-split] nav a[href="#{fragment}"]').click()
+            mobile.wait_for_function("""id => {
+                const panel = document.getElementById(id+'-title').parentElement;
+                return !panel.inert && Math.abs(panel.getBoundingClientRect().top -
+                    panel.closest('[data-track]').parentElement.getBoundingClientRect().top)<1;
+            }""",arg=fragment)
+            for panel in mobile.locator('[data-split] [tabindex="-1"]:not([inert])').all():
+                assert panel.evaluate("e => e.scrollHeight <= e.clientHeight + 1"), (width,height,fragment)
     mobile.close()
 
 

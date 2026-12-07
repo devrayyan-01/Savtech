@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { watchHomepageScene } from './homepage-motion';
 import { listenForSteps } from './scroll-step-gestures';
 import s from './AgencyChapters.module.css';
 
@@ -21,9 +22,7 @@ export default function AgencyChapters() {
     const root = book.current;
     if (!root) return;
     gsap.registerPlugin(ScrollTrigger);
-    const media = gsap.matchMedia();
-    const motion = '(prefers-reduced-motion: no-preference)';
-    media.add(`${motion} and (min-width: 48rem) and (min-height: 35rem), ${motion} and (max-width: 47.99rem) and (min-height: 46rem)`, () => {
+    return watchHomepageScene(root, () => {
       const tracks = Array.from(root.querySelectorAll<HTMLElement>('[data-track]'));
       const panels = tracks.map(track => Array.from(track.children) as HTMLElement[]);
       const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('nav a'));
@@ -92,11 +91,10 @@ export default function AgencyChapters() {
         delete root.dataset.split;
         panels.flat().forEach(panel => { panel.inert = false; });
       };
-    },root);
-    return () => media.revert();
+    });
   }, []);
 
-  return <section ref={book} className={s.book} aria-label="Agency, pricing and contact">
+  return <section id="agency-information" ref={book} className={s.book} aria-label="Agency, pricing and contact">
     {chapters.map(({id},i) => <div key={id} id={id} data-stop="" className={s.anchor} style={{order:3*i}} />)}
     <div className={s.stage}>
       <div className={s.leftWindow}><div data-track="left" className={s.track}>

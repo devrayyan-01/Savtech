@@ -71,7 +71,7 @@ with sync_playwright() as playwright:
     page.emulate_media(reduced_motion="reduce")
     page.locator("#work[data-motion=off]").wait_for()
     assert dots.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'none')")
-    for width, height, motion in [(390, 844, "reduce"), (1366, 550, "no-preference"), (740, 390, "no-preference")]:
+    for width, height, motion in [(390, 844, "reduce"), (320, 568, "no-preference"), (1366, 550, "no-preference"), (740, 390, "no-preference")]:
         page.close()
         page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
         page.goto(url + "/#work", wait_until="load")
@@ -84,7 +84,9 @@ with sync_playwright() as playwright:
         frame = gallery.locator("[data-story-frame]")
         if motion == "reduce":
             assert frame.evaluate("el => getComputedStyle(el).position") != "sticky"
-            gallery.get_by_role("button", name="Enable portfolio motion").click(timeout=1500)
+            gallery.get_by_role("button", name="Enable homepage motion").click(timeout=1500)
+        assert page.locator("#services[data-animated]").count() == 1
+        assert page.locator("section[data-split]").count() == 1
         assert frame.evaluate("el => getComputedStyle(el).position") == "sticky"
         gallery.evaluate("e => e.scrollIntoView({block:'start', behavior:'instant'})")
         page.wait_for_function("document.querySelector('#work').dataset.activeProduct === 'trivio'")
@@ -104,8 +106,18 @@ with sync_playwright() as playwright:
         page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=ids[1])
         page.wait_for_function("""id => Math.abs(parseFloat(document.querySelector(
             '#work [data-product="' + id + '"]').style.getPropertyValue('--orbit-x'))) < .15""", arg=ids[1])
+        spacing = incoming.evaluate("""card => {
+            const frame = card.querySelector('picture').parentElement;
+            const copy = card.firstElementChild.getBoundingClientRect();
+            const logo = card.parentElement.querySelector('img').getBoundingClientRect();
+            const overlaps = rect => copy.left < rect.right && copy.right > rect.left &&
+                copy.top < rect.bottom && copy.bottom > rect.top;
+            return !overlaps(logo) && !overlaps(frame.getBoundingClientRect()) &&
+                [...frame.firstElementChild.children].every(label => label.scrollWidth <= label.clientWidth + 1);
+        }""")
+        assert spacing, (width, height, "The project text, frame labels and orbit must each have space")
         if motion == "reduce":
-            gallery.get_by_role("button", name="Disable portfolio motion").click()
+            gallery.get_by_role("button", name="Disable homepage motion").click()
         gallery.get_by_role("button", name="Previous work").click()
         gallery.get_by_role("button", name="Next work").click()
         active = gallery.locator("[data-product][aria-hidden=false]")

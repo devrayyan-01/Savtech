@@ -91,7 +91,7 @@ def verify(browser, base, width, height):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="msedge")
-    for width,height in ((1440,850),(768,600),(390,850),(320,568)):
+    for width,height in ((1440,850),(768,600),(740,390),(390,850),(320,568)):
         verify(browser, sys.argv[1].rstrip("/"), width, height)
     page = browser.new_page(viewport={"width":1280,"height":800})
     for path, target in (("/products/sav-live","[data-segment]"),("/services-preview/chapters","[data-artwork]")):
@@ -107,4 +107,4 @@ with sync_playwright() as pw:
         }""",arg=target)
     page.close()
     browser.close()
-print("All eight service names, alternating exits, synchronized glow, reverse gestures and reduced motion passed at four viewport sizes.")
+print("All eight service names, alternating exits, synchronized glow, reverse gestures and reduced motion passed at five viewport sizes.")

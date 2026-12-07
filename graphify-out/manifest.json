@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796670012.7054844,
-    "seen": 1796670054.1625934,
-    "ast_hash": "c5ac86fcc5b01f3521b9a23534c691eb",
+    "mtime": 1796670952.2734804,
+    "seen": 1796670962.0020018,
+    "ast_hash": "add257f5d0483240dc3c50ea6a172814",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "components/ServiceReveal.tsx": {
-    "mtime": 1796339632.0750287,
-    "seen": 1796339641.5282269,
-    "ast_hash": "87f3e20a275fe81b909cd54a67c84f88",
+    "mtime": 1796670952.2707946,
+    "seen": 1796670962.002014,
+    "ast_hash": "776a71d4d19217ca5882a7e72ffdc3c7",
     "semantic_hash": ""
   },
   "components/scroll-step-gestures.ts": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "components/AgencyChapters.tsx": {
-    "mtime": 1796341725.3285599,
-    "seen": 1796341735.7784722,
-    "ast_hash": "92a0e0154dadb37ea577386c0c677ca8",
+    "mtime": 1796670952.293357,
+    "seen": 1796670962.001989,
+    "ast_hash": "6aaaa4037dc08c8a09522f70206ded88",
     "semantic_hash": ""
   },
   "app/portfolio/PortfolioDeck.tsx": {
@@ -243,6 +243,12 @@
     "mtime": 1796344665.2555683,
     "seen": 1796344677.6738458,
     "ast_hash": "5afac5f24a8c114622385fd3f2fb4d47",
+    "semantic_hash": ""
+  },
+  "components/homepage-motion.ts": {
+    "mtime": 1796670952.2702038,
+    "seen": 1796670962.0020194,
+    "ast_hash": "85e6ef27974b604582498c4f9adc5721",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -22,7 +22,7 @@
 .detail h3 {max-width:17ch;margin-top:clamp(1.5rem,3.8svh,3rem);font-size:clamp(2.2rem,3.6vw,4rem);line-height:1.05;font-weight:520;letter-spacing:-.055em}
 .detail ul {list-style:none;padding:0;margin:0 0 1.5rem}
 .detail li {display:flex;gap:.8rem;margin-block:.4rem}
-.detail li::before {content:"âœ“";color:var(--lime)}
+.detail li::before {content:"\2713";color:var(--lime)}
 .book[data-split] {height:calc(100svh - var(--offset) + 4 * var(--beat))}
 .book[data-split] .anchor {position:absolute;top:calc(var(--beat)*var(--step,0));width:100%}
 .book[data-split] .anchor:nth-child(2) {--step:2}
@@ -44,7 +44,7 @@
   .detail h3 {margin-top:1rem}
   .book p {margin-block:1rem}
 }
-@media(max-width:47.99rem) {
+@media(max-width:47.99rem) and (orientation:portrait), (max-width:35rem) and (orientation:landscape) {
   .book[data-split] .stage {
     grid-template-columns:1fr;grid-template-rows:minmax(0,32fr) auto minmax(0,68fr);
     gap:.75rem;padding-block:1rem;
@@ -57,4 +57,20 @@
   .book p {font-size:1rem;line-height:1.45;margin-block:.75rem}
   .top > span {font-size:2.75rem}
   .detail h3 {margin-top:1rem;font-size:2rem}
+}
+
+@media (max-height:40rem) {
+  .book {--gap:clamp(1rem,3vw,2rem);--offset:3.85rem}
+  .book[data-split] .stage {padding-block:.65rem;row-gap:.4rem}
+  .book[data-split] .intro h2 {font-size:clamp(1.7rem,4.2vw,3rem)}
+  .book[data-split] .detail h3 {margin-top:.55rem;font-size:clamp(1.45rem,3vw,2.25rem)}
+  .book[data-split] p,.book[data-split] li {font-size:.94rem;line-height:1.35}
+  .book[data-split] p {margin-block:.4rem}
+  .book[data-split] .top > span {font-size:2rem}
+  .book[data-split] .detail ul {margin-bottom:.65rem}
+  .book[data-split] .detail li {margin-block:.25rem}
+  .book[data-split] .index a {min-height:2.5rem}
+}
+@media (max-width:35rem) and (max-height:40rem) and (orientation:portrait) {
+  .book[data-split] .stage {grid-template-rows:minmax(0,29fr) auto minmax(0,71fr)}
 }
