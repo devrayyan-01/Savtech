@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "lib/catalog.ts": {
-    "mtime": 1796338331.552062,
-    "seen": 1796338408.725698,
-    "ast_hash": "75906c9da1378910de7aeddaed38eaeb",
+    "mtime": 1796677196.6957881,
+    "seen": 1796677218.2866476,
+    "ast_hash": "896fdf9c424ab3c2610ec356e7135c89",
     "semantic_hash": ""
   },
   "compose.yaml": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "lib/portfolio.ts": {
-    "mtime": 1796337927.6476855,
-    "seen": 1796337938.0902493,
-    "ast_hash": "b71adc45ed759c1cf4b3b5484207fc1b",
+    "mtime": 1796677183.3328857,
+    "seen": 1796677218.2866514,
+    "ast_hash": "ac7c90184c48db63c781c6b6b63876e8",
     "semantic_hash": ""
   },
   "app/portfolio/[slug]/page.tsx": {
@@ -249,6 +249,12 @@
     "mtime": 1796670952.2702038,
     "seen": 1796670962.0020194,
     "ast_hash": "85e6ef27974b604582498c4f9adc5721",
+    "semantic_hash": ""
+  },
+  "scripts/render_product_dashboards.py": {
+    "mtime": 1796677196.6862442,
+    "seen": 1796677218.2866628,
+    "ast_hash": "046930b3f4664b285e2cb0d598c9a788",
     "semantic_hash": ""
   },
   "package-lock.json": {

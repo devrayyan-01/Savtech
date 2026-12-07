@@ -32,6 +32,8 @@ PRODUCTS = {
     "sav-live": "Sav Live",
     "erp": "Sav Tech ERP",
     "vision": "Object Detection System",
+    "candidate-sourcing": "Candidate Sourcing System",
+    "backlink-automation": "Backlink Automation System",
 }
 
 
@@ -205,7 +207,7 @@ def check_routes(browser, url, shots):
             preview = page.locator("main figure picture img")
             page.wait_for_function("document.querySelector('main figure picture img')?.naturalWidth > 0")
             first_image = preview.evaluate("img=>img.currentSrc")
-            expected_asset = {"vision": "object-detection-showcase.webp", "erp": "savtech-erp-dashboard.webp"}.get(slug, f"{slug}-native-dark.webp")
+            expected_asset = {"vision": "object-detection-showcase.webp", "erp": "savtech-erp-dashboard.webp", "candidate-sourcing": "candidate-sourcing-dashboard.webp", "backlink-automation": "backlink-automation-dashboard.webp"}.get(slug, f"{slug}-native-dark.webp")
             assert "/assets/" + expected_asset in first_image, first_image
             assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
                 && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
@@ -275,7 +277,7 @@ def check_routes(browser, url, shots):
                 rendered.left >= card.left - 1 && rendered.right <= card.right + 1 &&
                 caption.top >= box.bottom - 1;
         }""")
-        assert "01 / 10" not in catalog.inner_text()
+        assert "01 / 12" not in catalog.inner_text()
         assert scene.get_by_role("link", name="Open Trivio").get_attribute("href") == "/products/trivio"
         assert catalog.get_by_role("link", name="Explore product").count() == 0
         motion_page.goto(url + "/portfolio?service=Web%20Development", wait_until="load")

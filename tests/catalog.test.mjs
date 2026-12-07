@@ -4,8 +4,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { products, services } from '../lib/catalog.ts';
 
-test('four verified systems have unique shareable routes and local images', () => {
-  assert.deepEqual(products.map(item => item.slug), ['trivio', 'sav-live', 'erp', 'vision']);
+test('six products have unique shareable routes and local images', () => {
+  assert.deepEqual(products.map(item => item.slug), ['trivio', 'sav-live', 'erp', 'vision', 'candidate-sourcing', 'backlink-automation']);
   for (const product of products) {
     assert.ok(product.overview && product.detail && product.summary);
     assert.ok(product.stack.every(tool => typeof tool === 'string' && tool.length));

@@ -18,8 +18,8 @@ with sync_playwright() as playwright:
     page.wait_for_url("**/#work")
     assert page.get_by_role("group", name="Project previews").count() == 0
     assert gallery.get_by_role("heading", name="Our Products").count() == 1
-    assert gallery.locator("[data-product]").count() == 4
-    assert gallery.locator("[data-product] img[src]").count() == 4
+    assert gallery.locator("[data-product]").count() == 6
+    assert gallery.locator("[data-product] img[src]").count() == 6
     mark = gallery.locator("img[src='/assets/mark.svg']")
     assert mark.count() == 1
     assert "drop-shadow" in mark.evaluate("el => getComputedStyle(el).filter")
@@ -37,7 +37,7 @@ with sync_playwright() as playwright:
     travel = gallery.evaluate("el => el.offsetHeight - innerHeight")
     top = gallery.evaluate("el => el.getBoundingClientRect().top + scrollY")
     ids = gallery.locator("[data-product]").evaluate_all("els => els.map(el => el.dataset.product)")
-    assert ids == ["trivio", "sav-live", "erp", "vision"]
+    assert ids == ["trivio", "sav-live", "erp", "vision", "candidate-sourcing", "backlink-automation"]
     assert gallery.locator('article a[href^="/products/"]').count() == len(ids)
     for index, entry_id in enumerate(ids):
         page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + travel * index / (len(ids) - 1))
@@ -133,19 +133,19 @@ with sync_playwright() as playwright:
     preview = page.get_by_role("group", name="Project previews")
     card_link = preview.get_by_role("link")
     destinations = set()
-    for _ in range(10):
+    for _ in range(12):
         href = card_link.get_attribute("href")
         assert href not in destinations
         destinations.add(href)
         page.get_by_role("button", name="Next project").click()
         page.wait_for_function("""old => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') !== old""",arg=href)
-    assert sum(href.startswith("/products/") for href in destinations) == 4
+    assert sum(href.startswith("/products/") for href in destinations) == 6
     assert sum(href.startswith("/portfolio/") for href in destinations) == 6
     assert card_link.get_attribute("href") == "/products/trivio"
 
     static = browser.new_page(java_script_enabled=False)
     static.goto(url + "/#work")
-    assert static.locator("#work [data-product]").count() == 4
-    assert static.locator("#work [data-product] a:visible").count() == 4
+    assert static.locator("#work [data-product]").count() == 6
+    assert static.locator("#work [data-product] a:visible").count() == 6
     assert static.locator("#work button:visible").count() == 0
     browser.close()
