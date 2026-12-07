@@ -270,21 +270,23 @@ def check_routes(browser, url, shots):
                 rendered.left >= card.left - 1 && rendered.right <= card.right + 1 &&
                 caption.top >= box.bottom - 1;
         }""")
-        assert "01 / 10" in catalog.inner_text()
+        assert "01 / 10" not in catalog.inner_text()
+        assert scene.get_by_role("link", name="Open Trivio").get_attribute("href") == "/products/trivio"
+        assert catalog.get_by_role("link", name="Explore product").count() == 0
         motion_page.goto(url + "/portfolio?service=Web%20Development", wait_until="load")
         catalog.get_by_role("heading", name="Sav Live").wait_for()
-        assert "01 / 02" in catalog.inner_text()
+        assert scene.get_by_role("link", name="Open Sav Live").get_attribute("href") == "/products/sav-live"
         motion_page.get_by_role("link", name="See all projects").click()
         catalog.get_by_role("heading", name="Trivio", exact=True).wait_for()
         # Scroll from the caption, including the tail of a single trackpad gesture.
-        catalog.get_by_role("button", name="Next", exact=True).hover()
+        catalog.get_by_role("button", name="Next project", exact=True).hover()
         initial_y = motion_page.evaluate("scrollY")
         for _ in range(3):
             motion_page.mouse.wheel(0, 100)
             motion_page.wait_for_timeout(30)
         catalog.get_by_role("heading", name="Morrow Identity", exact=True).wait_for()
         assert motion_page.evaluate("scrollY") == initial_y
-        catalog.get_by_role("link", name="Morrow Identity", exact=True).click()
+        scene.get_by_role("link", name="Open Morrow Identity", exact=True).click()
         motion_page.wait_for_url("**/portfolio/morrow-identity")
         assert motion_page.get_by_role("heading", level=1, name="Morrow Identity.").count() == 1
         assert nav.locator('a[href="/portfolio"][aria-current]').count() == 1
@@ -524,6 +526,16 @@ def check_mobile(browser, url, shots):
                 assert menu.get_attribute("aria-expanded") == "false"
             assert_no_horizontal_overflow(page, slug or "home")
             screenshot(page, shots, f"mobile-{slug or 'home'}")
+        page.goto(url + "/portfolio", wait_until="load")
+        project = page.get_by_role("link", name="Open Trivio")
+        box = project.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        touch = page.context.new_cdp_session(page)
+        touch.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[{"x":x,"y":y}]})
+        touch.send("Input.dispatchTouchEvent", {"type":"touchMove","touchPoints":[{"x":x-60,"y":y}]})
+        touch.send("Input.dispatchTouchEvent", {"type":"touchEnd","touchPoints":[]})
+        page.get_by_role("link", name="Open Morrow Identity").tap()
+        page.wait_for_url("**/portfolio/morrow-identity")
     finally:
         page.close()
 

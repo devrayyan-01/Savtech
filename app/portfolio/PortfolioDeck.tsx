@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PortfolioEntry } from '../../lib/portfolio';
 import { listenForSteps } from '../../components/scroll-step-gestures';
+import HoverIcon from '../../components/HoverIcon';
 import PreviewWall from './PreviewWall';
 import styles from './portfolio.module.css';
 
@@ -17,6 +18,7 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
   const scene = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const locked = useRef(false);
+  const dragged = useRef(false);
   const count = entries.length;
   const wrap = (i: number) => (i + count) % count;
   const entry = entries[index];
@@ -47,9 +49,18 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
   const flipRef = useRef(flip);
   useEffect(() => { flipRef.current = flip; }, [flip]);
   useEffect(() => {
-    const main = scene.current?.closest('main');
+    const previews = scene.current;
+    const main = previews?.closest('main');
     const header = document.querySelector<HTMLElement>('.site-header');
-    if (!main || !header) return;
+    if (!previews || !main || !header) return;
+    // Claim a horizontal drag so native scroll inertia cannot consume the next tap.
+    function claimSwipe(event: TouchEvent) {
+      if (!start.current || !event.cancelable || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const dx = Math.abs(touch.clientX - start.current.x);
+      if (dx > 8 && dx > Math.abs(touch.clientY - start.current.y)) event.preventDefault();
+    }
+    previews.addEventListener('touchmove', claimSwipe, { passive: false });
     const measure = () => main.style.setProperty('--portfolio-header-height', header.offsetHeight + 'px');
     measure();
     const observer = new ResizeObserver(measure);
@@ -59,7 +70,11 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
       if (main.getBoundingClientRect().top < header.offsetHeight - 2) return false;
       return flipRef.current(direction, false);
     });
-    return () => { observer.disconnect(); stop(); };
+    return () => {
+      previews.removeEventListener('touchmove', claimSwipe);
+      observer.disconnect();
+      stop();
+    };
   }, []);
 
   const ordinal = (n: number) => String(n + 1).padStart(2, '0');
@@ -74,9 +89,14 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
       onPointerDown={event => {
         if (event.button !== 0 || !event.isPrimary) return;
         start.current = { x: event.clientX, y: event.clientY };
-        event.currentTarget.setPointerCapture(event.pointerId);
+        dragged.current = false;
+        const target = event.target instanceof Element ? event.target.closest('a') : null;
+        (target ?? event.currentTarget).setPointerCapture(event.pointerId);
       }}
-      onPointerCancel={() => { start.current = null; }}
+      onPointerMove={event => {
+        if (start.current && Math.hypot(event.clientX - start.current.x, event.clientY - start.current.y) > 8) dragged.current = true;
+      }}
+      onPointerCancel={() => { start.current = null; dragged.current = true; }}
       onPointerUp={event => {
         const origin = start.current;
         start.current = null;
@@ -91,20 +111,23 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
         </div>
       )}
       <div className={styles.sheet}>
-        <div className={styles.face}><Cover entry={entry}/></div>
+        <Link className={styles.face} href={entry.href} aria-label={`Open ${entry.title}`} draggable={false}
+          onClick={event => {
+            if (locked.current || (event.detail > 0 && dragged.current)) event.preventDefault();
+          }}>
+          <Cover entry={entry}/>
+        </Link>
         {turn && <div className={styles.reverse} aria-hidden="true"><Cover entry={entries[turn.to]}/></div>}
       </div>
     </div>
     <div className={styles.caption}>
       <div aria-live="polite" aria-atomic="true">
         <p className={styles.category}>{entry.service}</p>
-        <h2><Link href={entry.href}>{entry.title}</Link></h2>
-        <Link className={styles.open} href={entry.href}>{entry.kind === 'Product' ? 'Explore product' : 'View design'}</Link>
+        <h2 className={count > 1 ? styles.compactTitle : undefined}>{entry.title}</h2>
       </div>
       {count > 1 && <div className={styles.controls}>
-        <button type="button" onClick={() => flip(-1)}>Previous</button>
-        <span>{ordinal(index)} / {ordinal(count - 1)}</span>
-        <button type="button" onClick={() => flip(1)}>Next</button>
+        <button type="button" className="action action-primary" aria-label="Previous project" onClick={() => flip(-1)}><HoverIcon name="left"/></button>
+        <button type="button" className="action action-primary" aria-label="Next project" onClick={() => flip(1)}><HoverIcon name="right"/></button>
       </div>}
     </div>
     <noscript><ul>{entries.map(item => <li key={item.id}><a href={item.href}>{item.title}</a></li>)}</ul></noscript>
