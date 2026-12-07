@@ -5,7 +5,7 @@ import styles from './ProductScreen.module.css';
 
 type ProductImage = { slug: string; name: string; image: string; imageWidth: number; imageHeight: number };
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet'> & { alt: string; product: ProductImage };
-type ThemedPictureProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet'> & { image: string; alt: string };
+type ThemedPictureProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & { image: string; alt: string };
 
 const focusDetails: Record<string, { label: string; className: string }[]> = {
   trivio: [{ label: 'The task board includes client onboarding, website launch and performance work', className: styles.trivio }],

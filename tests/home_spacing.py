@@ -39,7 +39,22 @@ with sync_playwright() as pw:
     page = browser.new_page(reduced_motion="reduce")
     page.goto(sys.argv[1].rstrip("/") + "/")
     page.wait_for_function("document.querySelector('#work')?.dataset.ready && !document.documentElement.dataset.intro")
+    assert page.locator("#work [data-product] img[srcset]").count() == 6
     for size in [(320,568),(390,844),(740,390),(768,1024),(1440,900),(1920,1080)]:
         verify(page, *size)
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_selector("#work[data-motion=on]")
+    for width,height in [(320,568),(390,844),(740,390),(844,390),(1024,600),(1280,600),(1366,550),(1440,900),(1920,720)]:
+        page.set_viewport_size({"width":width,"height":height})
+        gaps = page.locator("#work").evaluate("""section => {
+            const heading = section.querySelector('h2').getBoundingClientRect();
+            const footer = section.querySelector('[data-story-frame]').lastElementChild.getBoundingClientRect();
+            return [...section.querySelectorAll('[data-product]')].map(card => {
+                const copy = card.firstElementChild.getBoundingClientRect();
+                return [card.dataset.product, copy.top - heading.bottom, footer.top - copy.bottom];
+            });
+        }""")
+        for product,above,below in gaps:
+            assert min(above,below) >= 15, (width,height,product,above,below)
     browser.close()
-print("Homepage gutters, glass padding, form alignment and overflow passed at six viewport sizes.")
+print("Homepage gutters, glass padding, form alignment and overflow passed at six sizes. All six product titles cleared the heading and footer at nine sizes.")

@@ -40,20 +40,23 @@
   transition:opacity 180ms ease-out;
 }
 .leftWall .wallLabel {font-variant-numeric:tabular-nums;color:var(--lime)}
-.scene[data-direction] .wallLabel {opacity:0}
+.scene[data-direction] .walls:not([data-incoming]) .wallLabel {opacity:0}
 .sheet {
   position:relative;width:var(--card-width);aspect-ratio:var(--card-ratio);
   transform-style:preserve-3d;
 }
-.face,.reverse {position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden}
-.reverse {transform:rotateY(180deg)}
-.art {display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;padding:clamp(.15rem,.34vw,.35rem);border:1px solid var(--showcase-edge);border-radius:.55rem;background:var(--showcase-glass);box-shadow:var(--showcase-reflection)}
+.face,.cardFaces,.arriving,.departing {position:absolute;inset:0;display:grid;place-items:center}
+.face {perspective:85rem}
+.cardFaces {transform-style:preserve-3d;pointer-events:none}
+.arriving,.departing {backface-visibility:hidden}
+.scene[data-direction] .arriving {transform:rotateY(180deg)}
+.art {display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;padding:clamp(.15rem,.34vw,.35rem);border:1px solid var(--showcase-edge);border-radius:.55rem;background:var(--art-thumbnail) center/contain no-repeat content-box,var(--showcase-glass);box-shadow:var(--showcase-reflection)}
 .scene[data-direction="1"] {--angle:180deg;--mid:78deg;--shift:-3%}
 .scene[data-direction="-1"] {--angle:-180deg;--mid:-78deg;--shift:3%}
-.scene[data-direction] .sheet {animation:turn 360ms cubic-bezier(.44,.03,.24,1) both}
-.scene[data-direction] .walls {animation:wallOut 360ms ease-in-out both}
+.scene[data-direction] .cardFaces {animation:turn 160ms cubic-bezier(.44,.03,.24,1) both}
+.scene[data-direction] .walls {animation:wallOut 160ms ease-in-out both}
 .scene[data-direction] .walls[data-incoming] {animation-name:wallIn}
-.scene[data-direction] :is(.leftWall,.rightWall) {animation:bend 360ms ease-in-out both}
+.scene[data-direction] :is(.leftWall,.rightWall) {animation:bend 160ms ease-in-out both}
 @keyframes wallOut {0%,15% {opacity:1} 67%,100% {opacity:0}}
 @keyframes wallIn {0%,28% {opacity:0} 85%,100% {opacity:1}}
 @keyframes turn {
@@ -89,7 +92,9 @@
   .category {display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  .scene[data-direction] :is(.sheet,.walls,.leftWall,.rightWall) {animation:none}
+  .scene[data-direction] .arriving {transform:none}
+  .scene[data-direction] .departing {display:none}
+  .scene[data-direction] :is(.cardFaces,.walls,.leftWall,.rightWall) {animation:none}
 }
 @media(forced-colors:active){
   .art {border-color:CanvasText;background:Canvas;box-shadow:none}

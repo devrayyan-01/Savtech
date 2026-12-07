@@ -6,7 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { listenForSteps } from './scroll-step-gestures';
-import { portfolioEntries } from '../lib/portfolio';
+import { portfolioEntries, portfolioImageSources } from '../lib/portfolio';
 import { ThemedPicture } from './ProductScreen';
 import HoverIcon from './HoverIcon';
 import { setHomepageMotion, watchHomepageMotion } from './homepage-motion';
@@ -109,12 +109,12 @@ export default function PortfolioGallery() {
       transition?.kill();
       transition = gsap.to(window, {
         scrollTo: { y: top + travel * target / Math.max(1, count - 1), autoKill: true },
-        duration: .8,
+        duration: .36,
         ease: 'power2.inOut',
       });
     }
 
-    step.current = direction => scrollToIndex(active + direction);
+    step.current = direction => scrollToIndex((transition?.isActive() ? targetIndex : active) + direction);
     function onGesture(direction: number) {
       if (!motionEnabled || (dragging && moved)) return false;
       const bounds = section!.getBoundingClientRect();
@@ -259,7 +259,8 @@ export default function PortfolioGallery() {
           <div className={styles.previewSlot}>
             <div className={styles.glassFrame}>
               <div className={styles.frameTop}><span className={styles.frameDots}><i /><i /><i /></span><span>{entry.kind}</span><span>{entry.service}</span></div>
-              <ThemedPicture image={entry.image} alt={entry.alt} loading="lazy" draggable={false} />
+              <ThemedPicture image={entry.image} alt={entry.alt} srcSet={portfolioImageSources(entry)}
+                sizes="(max-width: 800px) 85vw, min(42vw, 42rem)" loading="lazy" draggable={false} />
             </div>
           </div>
         </article>)}

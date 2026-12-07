@@ -1,50 +1,65 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PortfolioEntry } from '../../lib/portfolio';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { portfolioImageSources, type PortfolioEntry } from '../../lib/portfolio';
 import { listenForSteps } from '../../components/scroll-step-gestures';
 import HoverIcon from '../../components/HoverIcon';
 import PreviewWall from './PreviewWall';
 import styles from './portfolio.module.css';
 
+const coverSizes = '(max-width: 46rem) 85vw, min(66vw, 88rem)';
+
 function Cover({ entry }: { entry: PortfolioEntry }) {
-  return <img className={styles.art} src={entry.image} alt={entry.alt} fetchPriority="high" draggable="false"/>;
+  const thumbnail = '/assets/walls/' + entry.image.split('/').pop();
+  return <img className={styles.art} src={entry.image} srcSet={portfolioImageSources(entry)} sizes={coverSizes} alt={entry.alt} decoding="async" fetchPriority="high"
+    style={{ '--art-thumbnail': `url("${thumbnail}")` } as CSSProperties} draggable="false"/>;
 }
 
 export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }) {
   const [index, setIndex] = useState(0);
-  const [turn, setTurn] = useState<{ to: number; direction: number } | null>(null);
+  const [turn, setTurn] = useState<{ from: number; direction: number } | null>(null);
   const scene = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
-  const locked = useRef(false);
+  const selected = useRef(0);
   const dragged = useRef(false);
   const count = entries.length;
   const wrap = (i: number) => (i + count) % count;
   const entry = entries[index];
   const flip = useCallback((direction: number, loop = true) => {
     if (count < 2) return false;
-    if (locked.current) return true;
-    const dest = index + direction;
+    const from = selected.current;
+    const dest = from + direction;
     if (!loop && (dest < 0 || dest >= count)) return false;
-    const to = (dest + count) % count;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setIndex(to);
-    } else {
-      locked.current = true;
-      setTurn({ to, direction });
-    }
+    const next = (dest + count) % count;
+    selected.current = next;
+    setIndex(next);
+    setTurn(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? null : { from, direction });
     return true;
-  }, [index, count]);
+  }, [count]);
 
   useEffect(() => {
     if (!turn) return;
-    // Also settle if motion preferences change or the tab is backgrounded mid-flip.
-    const timeout = window.setTimeout(() => {
-      setIndex(turn.to); setTurn(null); locked.current = false;
-    }, 390);
+    // Only the decorative outgoing face depends on the animation.
+    const timeout = window.setTimeout(() => setTurn(null), 210);
     return () => window.clearTimeout(timeout);
   }, [turn]);
+
+  useEffect(() => {
+    if (count < 2) return;
+    const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
+    if (network?.saveData || /2g/.test(network?.effectiveType ?? '')) return;
+    const timer = window.setTimeout(() => {
+      const next = new Image();
+      next.fetchPriority = 'low';
+      const upcoming = entries[(index + 1) % count];
+      next.sizes = coverSizes;
+      next.srcset = portfolioImageSources(upcoming);
+      next.src = upcoming.image;
+      void next.decode().catch(() => {});
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [entries, index, count]);
 
   const flipRef = useRef(flip);
   useEffect(() => { flipRef.current = flip; }, [flip]);
@@ -104,8 +119,8 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
         const dx = event.clientX - origin.x;
         if (Math.abs(dx) >= 30 && Math.abs(dx) > Math.abs(event.clientY - origin.y)) flip(dx < 0 ? 1 : -1);
       }}>
-      {count > 1 && (turn ? [index, turn.to] : [index]).map(position =>
-        <div className={styles.walls} key={position} data-incoming={position !== index || undefined}>
+      {count > 1 && (turn && turn.from !== index ? [turn.from, index] : [index]).map(position =>
+        <div className={styles.walls} key={position} data-incoming={position === index || undefined}>
           <PreviewWall entry={entries[wrap(position - 1)]} side="left" label={ordinal(position)}/>
           <PreviewWall entry={entries[wrap(position + 1)]} side="right" label={entries[position].title}/>
         </div>
@@ -113,11 +128,13 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
       <div className={styles.sheet}>
         <Link className={styles.face} href={entry.href} aria-label={`Open ${entry.title}`} draggable={false}
           onClick={event => {
-            if (locked.current || (event.detail > 0 && dragged.current)) event.preventDefault();
+            if (event.detail > 0 && dragged.current) event.preventDefault();
           }}>
-          <Cover entry={entry}/>
+          <span key={entry.id} className={styles.cardFaces}>
+            {turn && <span className={styles.departing} aria-hidden="true"><Cover entry={entries[turn.from]}/></span>}
+            <span className={styles.arriving}><Cover entry={entry}/></span>
+          </span>
         </Link>
-        {turn && <div className={styles.reverse} aria-hidden="true"><Cover entry={entries[turn.to]}/></div>}
       </div>
     </div>
     <div className={styles.caption}>

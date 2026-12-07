@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796681218.8216715,
-    "seen": 1796682822.2592385,
-    "ast_hash": "bb9372d2f49433d72cb8d338f4961880",
+    "mtime": 1796686280.874955,
+    "seen": 1796686292.6935606,
+    "ast_hash": "788fc1af6a4a36dcee95eb7b1535579c",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "components/ProductScreen.tsx": {
-    "mtime": 1796681324.5263436,
-    "seen": 1796682822.2592402,
-    "ast_hash": "b7b516aa90a6cfc14b354c506e515f58",
+    "mtime": 1796686280.87549,
+    "seen": 1796686292.693564,
+    "ast_hash": "e748004b267b20f856d87aca6fc827c6",
     "semantic_hash": ""
   },
   "app/project-previews/page.tsx": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "lib/portfolio.ts": {
-    "mtime": 1796681405.8273342,
-    "seen": 1796682822.259273,
-    "ast_hash": "a3f0d5119a717c8c087d2acb9b9b8e08",
+    "mtime": 1796686280.8738966,
+    "seen": 1796686292.6936238,
+    "ast_hash": "96e5edfecfe308fa30d8b35eb2bd9840",
     "semantic_hash": ""
   },
   "app/portfolio/[slug]/page.tsx": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "app/portfolio/PortfolioDeck.tsx": {
-    "mtime": 1796681218.8199236,
-    "seen": 1796682822.2591977,
-    "ast_hash": "f1f882158f5eef61a686f017134a7ebf",
+    "mtime": 1796686280.87339,
+    "seen": 1796686292.693501,
+    "ast_hash": "1bdcc6db8c663e1175b7d0bbcb94a560",
     "semantic_hash": ""
   },
   "app/portfolio/PreviewWall.tsx": {

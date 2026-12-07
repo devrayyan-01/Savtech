@@ -151,6 +151,17 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name="Next project").click()
     page.wait_for_function("""() => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') === '/portfolio/morrow-identity'""")
 
+    # Every deliberate activation counts, including a reversal before the first turn finishes.
+    catalog = page.get_by_role("article", name="Portfolio gallery")
+    catalog.evaluate("""el => {
+        const next = el.querySelector('[aria-label="Next project"]');
+        const prev = el.querySelector('[aria-label="Previous project"]');
+        next.click(); next.click(); prev.click();
+    }""")
+    page.wait_for_function("""() => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') === '/portfolio/object-store'""")
+    page.wait_for_timeout(250)
+    assert card_link.get_attribute("href") == "/portfolio/object-store"
+
     static = browser.new_page(java_script_enabled=False)
     static.goto(url + "/#work")
     assert static.locator("#work [data-product]").count() == 6
