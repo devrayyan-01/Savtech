@@ -109,7 +109,7 @@ export default function PortfolioGallery() {
       transition?.kill();
       transition = gsap.to(window, {
         scrollTo: { y: top + travel * target / Math.max(1, count - 1), autoKill: true },
-        duration: .36,
+        duration: .8,
         ease: 'power2.inOut',
       });
     }

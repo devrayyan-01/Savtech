@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { portfolioImageSources, type PortfolioEntry } from '../../lib/portfolio';
 import { listenForSteps } from '../../components/scroll-step-gestures';
 import HoverIcon from '../../components/HoverIcon';
@@ -12,8 +12,11 @@ const coverSizes = '(max-width: 46rem) 85vw, min(66vw, 88rem)';
 
 function Cover({ entry }: { entry: PortfolioEntry }) {
   const thumbnail = '/assets/walls/' + entry.image.split('/').pop();
-  return <img className={styles.art} src={entry.image} srcSet={portfolioImageSources(entry)} sizes={coverSizes} alt={entry.alt} decoding="async" fetchPriority="high"
-    style={{ '--art-thumbnail': `url("${thumbnail}")` } as CSSProperties} draggable="false"/>;
+  return <span className={styles.art}>
+    <img src={thumbnail} alt="" aria-hidden="true" draggable={false}/>
+    <img src={entry.image} srcSet={portfolioImageSources(entry)} sizes={coverSizes}
+      alt={entry.alt} decoding="async" fetchPriority="high" draggable={false}/>
+  </span>;
 }
 
 export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }) {
@@ -41,7 +44,7 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
   useEffect(() => {
     if (!turn) return;
     // Only the decorative outgoing face depends on the animation.
-    const timeout = window.setTimeout(() => setTurn(null), 210);
+    const timeout = window.setTimeout(() => setTurn(null), 390);
     return () => window.clearTimeout(timeout);
   }, [turn]);
 
@@ -49,16 +52,16 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
     if (count < 2) return;
     const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
     if (network?.saveData || /2g/.test(network?.effectiveType ?? '')) return;
-    const timer = window.setTimeout(() => {
-      const next = new Image();
-      next.fetchPriority = 'low';
-      const upcoming = entries[(index + 1) % count];
-      next.sizes = coverSizes;
-      next.srcset = portfolioImageSources(upcoming);
-      next.src = upcoming.image;
-      void next.decode().catch(() => {});
-    }, 220);
-    return () => window.clearTimeout(timer);
+    const neighbors = new Set([(index + 1) % count, (index + count - 1) % count]);
+    for (const neighbor of neighbors) {
+      const cover = new Image();
+      const upcoming = entries[neighbor];
+      cover.fetchPriority = 'low';
+      cover.sizes = coverSizes;
+      cover.srcset = portfolioImageSources(upcoming);
+      cover.src = upcoming.image;
+      void cover.decode().catch(() => {});
+    }
   }, [entries, index, count]);
 
   const flipRef = useRef(flip);

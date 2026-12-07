@@ -53,7 +53,7 @@ export default function ServiceReveal() {
       list.inert = true;
       root.dataset.animated = '';
       let active = -1;
-      const lastStop = services.length * 2;
+      const lastStop = services.length + 1;
       const playhead = { stop: 0 };
       let destination = -1;
       let motion: gsap.core.Tween | undefined;
@@ -78,26 +78,21 @@ export default function ServiceReveal() {
         title!.style.transform = `translateX(${shift * 100}%)`;
         caption!.style.opacity = String(smooth((phase - .29) / .16) * (1 - smooth((phase - .5) / .13)));
       }
-      function playNext() {
-        const remaining = destination - playhead.stop;
-        if (!remaining) return;
-        const next = playhead.stop + Math.sign(remaining);
-        motion = gsap.to(playhead, {
-          stop:next, duration:next % 2 ? .62 : .5, ease:'sine.inOut', onUpdate:render,
-          onComplete: () => { motion = undefined; render(); playNext(); },
-        });
-      }
       function settle(self: ScrollTrigger) {
         const next = Math.round(self.progress * lastStop);
         if (next === destination) return;
         const adjacent = Math.abs(next - destination) === 1 && destination >= 0;
         destination = next;
+        // Only the entry and exit of the section can rest on an empty lane.
+        const pose = Math.max(0, Math.min(services.length * 2, next * 2 - 1));
+        motion?.kill();
         if (adjacent && scrollY >= self.start - 2 && scrollY <= self.end + 2) {
-          if (!motion) playNext();
+          motion = gsap.to(playhead, {
+            stop: pose, duration: next === 0 || next === lastStop ? .5 : .72,
+            ease: 'sine.inOut', onUpdate: render,
+          });
         } else {
-          motion?.kill();
-          motion = undefined;
-          playhead.stop = next;
+          playhead.stop = pose;
           render();
         }
       }

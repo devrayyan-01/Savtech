@@ -15,7 +15,7 @@
 .list dd {margin:.4rem 0 0;max-width:52ch}
 .list a {text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.2em}
 .list a:is(:hover,:focus-visible) {color:var(--lime);text-decoration-color:currentColor}
-.section[data-animated] {height:calc(100svh + 380svh);padding:0}
+.section[data-animated] {height:calc(100svh + 214svh);padding:0}
 .section[data-animated] .stage {
   position:sticky;top:3.85rem;height:calc(100svh - 3.85rem);
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-block:clamp(1rem,3.8svh,2.5rem);

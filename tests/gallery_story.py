@@ -162,6 +162,38 @@ with sync_playwright() as playwright:
     page.wait_for_timeout(250)
     assert card_link.get_attribute("href") == "/portfolio/object-store"
 
+    # Delay the detailed cover indefinitely. The incoming face must already have
+    # its real preview when the original 360 ms turn exposes the new project.
+    cold = browser.new_page(viewport={"width": 1280, "height": 800})
+    pending = []
+    cold.route("**/assets/gallery/brand-work-study.webp", lambda route: pending.append(route))
+    cold.goto(url + "/portfolio", wait_until="domcontentloaded")
+    next_project = cold.get_by_role("button", name="Next project")
+    cold.wait_for_function("""() => [...document.querySelectorAll('canvas')].some(c => c.width !== 300)""")
+    next_project.click()
+    cold.wait_for_function("""() => document.querySelector('[data-project]').dataset.project === 'brand-work-study'""")
+    durations = cold.locator("[data-project]").evaluate("""s => s.getAnimations({subtree:true})
+        .filter(a => a.animationName?.includes('turn')).map(a => a.effect.getTiming().duration)""")
+    assert durations == [360], durations
+    preview = cold.locator('a[aria-label="Open Morrow Identity"] img[src="/assets/walls/brand-work-study.webp"]')
+    preview.wait_for()
+    assert preview.evaluate("img => img.complete && img.naturalWidth > 0")
+    cold.wait_for_function("() => !document.querySelector('[data-project]').hasAttribute('data-direction')")
+    assert pending, "The detailed image should still be waiting on the network"
+    assert preview.is_visible()
+    # Hide the waiting full image and compare the actual painted card. The
+    # thumbnail should already own these pixels even with that layer present.
+    face = cold.get_by_role("link", name="Open Morrow Identity")
+    before = face.screenshot()
+    face.locator("img[srcset]").evaluate("img => img.style.visibility = 'hidden'")
+    assert face.screenshot() == before, "The pending cover obscured its preview"
+    face.locator("img[srcset]").evaluate("img => img.style.removeProperty('visibility')")
+    for request in pending:
+        request.continue_()
+    cold.wait_for_function("""() => [...document.querySelectorAll('a[aria-label="Open Morrow Identity"] img[srcset]')]
+        .some(img => img.complete && img.naturalWidth > 480)""")
+    cold.close()
+
     static = browser.new_page(java_script_enabled=False)
     static.goto(url + "/#work")
     assert static.locator("#work [data-product]").count() == 6

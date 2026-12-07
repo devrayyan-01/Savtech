@@ -40,8 +40,8 @@ def verify(browser, base, width, height):
                 touch.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":[{"x":120,"y":y}] if y else []})
 
     def check(stop):
-        visible = stop % 2 == 1
-        index = min(stop // 2, len(names)-1)
+        visible = 1 <= stop <= len(names)
+        index = max(0, min(stop - 1, len(names)-1))
         expected_glow = .56 if visible else 0
         page.wait_for_function("""([opacity,label,shown]) => {
             const scene = document.querySelector('[data-service-mark]');
@@ -78,7 +78,7 @@ def verify(browser, base, width, height):
         assert layout["clearance"] >= 5 and layout["fits"], (width,height,names[index],layout)
 
     check(0)
-    for stop in range(1,2*len(names)+1):
+    for stop in range(1,len(names)+2):
         gesture(1)
         check(stop)
     if width == 1440:
@@ -88,13 +88,13 @@ def verify(browser, base, width, height):
         page.wait_for_function("y => scrollY > y",arg=at_end)
         page.evaluate("y => scrollTo({top:y,behavior:'instant'})",at_end)
     gesture(-1)
-    check(2*len(names)-1)
+    check(len(names))
     # Native scrollbar or keyboard movement between stops must also produce a settled title.
     section.evaluate("""e => {
         const rect = e.getBoundingClientRect();
         const start = scrollY + rect.top - parseFloat(getComputedStyle(e).scrollMarginTop);
         const end = scrollY + rect.bottom - innerHeight;
-        scrollTo({top:start + (end-start)*3.29/16,behavior:'instant'});
+        scrollTo({top:start + (end-start)*3.29/9,behavior:'instant'});
     }""")
     check(3)
     if width == 1440:
