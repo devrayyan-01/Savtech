@@ -69,12 +69,43 @@ with sync_playwright() as playwright:
         assert gallery.locator("[data-product][data-active='true'] a").is_visible()
 
     page.emulate_media(reduced_motion="reduce")
+    page.locator("#work[data-motion=off]").wait_for()
     assert dots.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'none')")
     for width, height, motion in [(390, 844, "reduce"), (1366, 550, "no-preference"), (740, 390, "no-preference")]:
-        page.set_viewport_size({"width": width, "height": height})
-        page.emulate_media(reduced_motion=motion)
+        page.close()
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+        page.goto(url + "/#work", wait_until="load")
+        gallery = page.locator("#work")
+        mark = gallery.locator("img[src='/assets/mark.svg']")
+        expected_mode = "off" if motion == "reduce" else "on"
+        page.locator(f"#work[data-motion={expected_mode}]").wait_for()
+        page.wait_for_function("!document.documentElement.dataset.intro")
         assert mark.is_visible(), "The homepage S disappeared in the compact or reduced-motion layout"
-        assert gallery.locator("[data-story-frame]").evaluate("el => getComputedStyle(el).position") != "sticky"
+        frame = gallery.locator("[data-story-frame]")
+        if motion == "reduce":
+            assert frame.evaluate("el => getComputedStyle(el).position") != "sticky"
+            gallery.get_by_role("button", name="Enable portfolio motion").click(timeout=1500)
+        assert frame.evaluate("el => getComputedStyle(el).position") == "sticky"
+        gallery.evaluate("e => e.scrollIntoView({block:'start', behavior:'instant'})")
+        page.wait_for_function("document.querySelector('#work').dataset.activeProduct === 'trivio'")
+        page.mouse.move(width * .55, height * .58)
+        incoming = gallery.locator("[data-product]").nth(1)
+        page.mouse.wheel(0, 100)
+        incoming.evaluate("""e => new Promise((resolve,reject) => {
+            const samples = new Set(), start = performance.now();
+            function sample() {
+                samples.add(getComputedStyle(e.querySelector('picture').parentElement.parentElement).transform);
+                if (samples.size >= 3) return resolve();
+                if (performance.now() - start > 2400) return reject(Error('Preview did not travel between projects'));
+                requestAnimationFrame(sample);
+            }
+            sample();
+        })""")
+        page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=ids[1])
+        page.wait_for_function("""id => Math.abs(parseFloat(document.querySelector(
+            '#work [data-product="' + id + '"]').style.getPropertyValue('--orbit-x'))) < .15""", arg=ids[1])
+        if motion == "reduce":
+            gallery.get_by_role("button", name="Disable portfolio motion").click()
         gallery.get_by_role("button", name="Previous work").click()
         gallery.get_by_role("button", name="Next work").click()
         active = gallery.locator("[data-product][aria-hidden=false]")

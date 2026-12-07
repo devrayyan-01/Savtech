@@ -22,8 +22,9 @@
 .orbitTrack i::after {content:'';position:absolute;top:50%;right:0;width:.3rem;aspect-ratio:1;border-radius:50%;background:var(--lime);transform:translate(50%,-50%)}
 @media(prefers-reduced-motion:no-preference) {
   .orbitTrack i {animation:orbit-lap var(--lap) linear var(--phase) infinite}
-  @keyframes orbit-lap {to {transform:rotate(1turn)}}
 }
+.story[data-motion=on] .orbitTrack i { animation:orbit-lap var(--lap) linear var(--phase) infinite; }
+@keyframes orbit-lap {to {transform:rotate(1turn)}}
 .orbitCore img { display:block; width:57%; height:auto; filter:drop-shadow(0 0 .28rem #bff05280) drop-shadow(0 0 .85rem #bff05248); }
 .chapter { position:absolute; inset:0; z-index:var(--orbit-order,1); pointer-events:none; }
 @media(prefers-reduced-motion:no-preference) {
@@ -55,12 +56,14 @@
 .progress { flex:1; height:2px; background:var(--line); }
 .progress span { display:block; width:calc(var(--story-progress,.125) * 100%); height:100%; background:var(--lime); }
 .allWork { flex:none; }
-@media (prefers-reduced-motion:no-preference) and (height > 36rem) and ((width > 50rem) or (height > 40rem)) {
-  .story[data-ready] { height:calc((var(--portfolio-count,8) + .4) * 100vh); }
-  .story[data-ready] .storyFrame { position:sticky; top:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:1rem; height:100svh; padding-block:clamp(4.5rem,9svh,6rem) clamp(1.25rem,3svh,2rem); }
-  .story[data-ready] .scene { height:100%; min-height:0; container-type:size; }
-  .story[data-ready] .glassFrame img { max-height:calc(100svh - 17rem); }
+.motionToggle { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .story[data-ready] .motionToggle { display:inline-flex; align-items:center; min-height:2.75rem; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:2rem; padding-inline:1rem; cursor:pointer; }
 }
+.story[data-motion=on] { height:calc((var(--portfolio-count,8) + .4) * 100vh); scroll-margin-top:0; }
+.story[data-motion=on] .storyFrame { position:sticky; top:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:1rem; height:100svh; padding-block:clamp(4.5rem,9svh,6rem) clamp(1.25rem,3svh,2rem); }
+.story[data-motion=on] .scene { height:100%; min-height:0; container-type:size; }
+.story[data-motion=on] .glassFrame img { max-height:calc(100svh - 17rem); }
 @media (max-width:800px) {
   .scene { perspective-origin:50% 55%; }
   .orbitCore { left:50%; top:45%; width:clamp(5rem,15vw,7rem); }
@@ -69,9 +72,18 @@
   .detail { max-width:48ch; margin-inline:auto; font-size:.9rem; }
   .open { margin-top:.5rem; }
   .previewSlot { top:74%; left:7%; width:86%; }
-  @media (prefers-reduced-motion:no-preference) and (height > 40rem) {
-    .story[data-ready] .glassFrame img { max-height:calc(50cqh - 4.5rem); }
-  }
+  .story[data-motion=on] .glassFrame img { max-height:max(4rem,calc(50cqh - 4.5rem)); }
+}
+@media (orientation:landscape) and (max-height:36rem) {
+  .story[data-motion=on] .storyFrame { gap:.4rem; padding-block:3.75rem .5rem; }
+  .story[data-motion=on] .heading h2 { font-size:clamp(1.6rem,4vw,2.4rem); }
+  .story[data-motion=on] .copy { width:38%; top:50%; text-align:left; transform:translateY(-50%); }
+  .story[data-motion=on] .copy h3 { font-size:clamp(1.4rem,3vw,2.5rem); margin:.35rem 0; }
+  .story[data-motion=on] .open { margin-top:.4rem; }
+  .story[data-motion=on] .previewSlot { left:56%; width:42%; top:50%; }
+  .story[data-motion=on] .glassFrame img { max-height:calc(100cqh - 4rem); }
+  .story[data-motion=on] .orbitCore { left:47%; top:50%; width:clamp(3.5rem,9vw,7.5rem); }
+  .story[data-motion=on] .footer { padding-top:0; }
 }
 @media (max-width:550px) {
   .heading { align-items:start; }
@@ -81,13 +93,11 @@
   .footer { flex-direction:column; align-items:stretch; }
   .allWork { align-self:flex-start; }
 }
-@media (prefers-reduced-motion:reduce), (max-height:36rem), (max-width:50rem) and (max-height:40rem) {
-  .story[data-ready] .scene { height:clamp(23rem,42vw,43rem); }
-  .story[data-ready] .previewSlot { will-change:auto; }
-  @media (max-width:800px) {
-    .story[data-ready] .scene { height:max(38rem,95vw); }
-    .story[data-ready] .glassFrame img { max-height:18rem; }
-  }
+.story[data-motion=off] .scene { height:clamp(23rem,42vw,43rem); }
+.story[data-motion=off] .previewSlot { will-change:auto; }
+@media (max-width:800px) {
+  .story[data-motion=off] .scene { height:max(38rem,95vw); }
+  .story[data-motion=off] .glassFrame img { max-height:18rem; }
 }
 /* Server rendered cards stay available without script or before hydration. */
 .story:not([data-ready]) .scene { height:auto; display:grid; gap:2.5rem; padding-block:2rem; perspective:none; }

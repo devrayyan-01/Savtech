@@ -19,6 +19,7 @@ const total = String(count).padStart(2, '0');
 export default function PortfolioGallery() {
   const story = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const motionButton = useRef<HTMLButtonElement>(null);
   const step = useRef<(direction: number) => void>(() => {});
 
   useLayoutEffect(() => {
@@ -28,7 +29,9 @@ export default function PortfolioGallery() {
     const chapters = Array.from(stage.querySelectorAll<HTMLElement>('[data-product]'));
     const links = chapters.map(chapter => chapter.querySelector<HTMLAnchorElement>('a')!);
     const counter = section.querySelector<HTMLElement>('[data-portfolio-counter]')!;
-    const preference = matchMedia('(prefers-reduced-motion: reduce), (max-height: 36rem), (max-width: 50rem) and (max-height: 40rem)');
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const toggle = motionButton.current!;
+    let motionEnabled = !preference.matches;
     let passage: ScrollTrigger | undefined;
     let transition: gsap.core.Tween | undefined;
     let active = -1;
@@ -96,7 +99,7 @@ export default function PortfolioGallery() {
     function scrollToIndex(index: number) {
       const target = Math.max(0, Math.min(count - 1, index));
       targetIndex = target;
-      if (preference.matches) {
+      if (!motionEnabled) {
         render(target / Math.max(1, count - 1));
         return;
       }
@@ -112,7 +115,7 @@ export default function PortfolioGallery() {
 
     step.current = direction => scrollToIndex(active + direction);
     function onGesture(direction: number) {
-      if (preference.matches || (dragging && moved)) return false;
+      if (!motionEnabled || (dragging && moved)) return false;
       const bounds = section!.getBoundingClientRect();
       if (bounds.top > 1 || bounds.bottom < innerHeight - 1) return false;
       const next = (transition?.isActive() ? targetIndex : active) + direction;
@@ -121,7 +124,7 @@ export default function PortfolioGallery() {
       return true;
     }
     function onDown(event: PointerEvent) {
-      if (preference.matches || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      if (!motionEnabled || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
       transition?.kill();
       dragging = true;
       moved = false;
@@ -171,7 +174,9 @@ export default function PortfolioGallery() {
     function setup() {
       transition?.kill();
       passage?.kill();
-      if (preference.matches) {
+      section!.dataset.motion = motionEnabled ? 'on' : 'off';
+      toggle.textContent = motionEnabled ? 'Disable portfolio motion' : 'Enable portfolio motion';
+      if (!motionEnabled) {
         render(Math.max(0, active) / Math.max(1, count - 1));
         return;
       }
@@ -187,10 +192,24 @@ export default function PortfolioGallery() {
       });
       render(passage.progress);
     }
+    function syncPreference() {
+      motionEnabled = !preference.matches;
+      setup();
+    }
+    function toggleMotion() {
+      const index = Math.max(0, active);
+      motionEnabled = !motionEnabled;
+      setup();
+      const sectionTop = section!.getBoundingClientRect().top + scrollY;
+      const travel = motionEnabled ? section!.offsetHeight - innerHeight : 0;
+      window.scrollTo({top: sectionTop + travel * index / Math.max(1, count - 1), behavior:'instant'});
+      render(index / Math.max(1, count - 1));
+    }
 
     section.dataset.ready = 'true';
     setup();
-    preference.addEventListener('change', setup);
+    preference.addEventListener('change', syncPreference);
+    toggle.addEventListener('click', toggleMotion);
     const releaseGestures = listenForSteps(section, onGesture);
     stage.addEventListener('keydown', onKey);
     stage.addEventListener('pointerdown', onDown);
@@ -201,7 +220,8 @@ export default function PortfolioGallery() {
     return () => {
       transition?.kill();
       passage?.kill();
-      preference.removeEventListener('change', setup);
+      preference.removeEventListener('change', syncPreference);
+      toggle.removeEventListener('click', toggleMotion);
       releaseGestures();
       stage.removeEventListener('keydown', onKey);
       stage.removeEventListener('pointerdown', onDown);
@@ -211,6 +231,7 @@ export default function PortfolioGallery() {
       stage.removeEventListener('click', onClick, true);
       step.current = () => {};
       delete section.dataset.ready;
+      delete section.dataset.motion;
       delete section.dataset.activeProduct;
     };
   }, []);
@@ -249,6 +270,7 @@ export default function PortfolioGallery() {
       </div>
       <div className={'wrap ' + styles.footer}>
         <div className={styles.progress} aria-hidden="true"><span /></div>
+        <button ref={motionButton} className={styles.motionToggle} type="button" aria-controls="project-track">Enable portfolio motion</button>
         <Link href="/portfolio" className={styles.allWork}>Explore all work</Link>
       </div>
     </div>

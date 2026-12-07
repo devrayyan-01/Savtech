@@ -481,6 +481,7 @@ def check_showcase(browser, url):
                 gallery.get_by_role("button",name=name).click()
                 page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct!==s",arg=before)
             page.emulate_media(reduced_motion="reduce")
+            page.locator("#work[data-motion=off]").wait_for()
             active_link = gallery.locator("[data-active=true] a")
             active_link.focus()
             last_link = gallery.locator("[data-product] a").last
