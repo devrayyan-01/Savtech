@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796668329.616249,
-    "seen": 1796668367.6414115,
-    "ast_hash": "00f71400126aae733d74091ae891cb13",
+    "mtime": 1796676739.3777087,
+    "seen": 1796676750.7136629,
+    "ast_hash": "08bc53f639bf9e657985a82ffcc3c34f",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "components/HeaderNav.tsx": {
-    "mtime": 1796336495.613384,
-    "seen": 1796336802.9291294,
-    "ast_hash": "201c1fe2044f9f74af8902a7ed5c3609",
+    "mtime": 1796676726.370401,
+    "seen": 1796676750.7137094,
+    "ast_hash": "680c502bff75d8b193a2c51248c833bd",
     "semantic_hash": ""
   },
   "components/ScrollHandles.tsx": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "components/PortfolioGallery.tsx": {
-    "mtime": 1796670952.2734804,
-    "seen": 1796670962.0020018,
-    "ast_hash": "add257f5d0483240dc3c50ea6a172814",
+    "mtime": 1796676726.3676484,
+    "seen": 1796676750.7137291,
+    "ast_hash": "ab356e24b3b4a1767bcbad2c288261fc",
     "semantic_hash": ""
   },
   "components/StackStrip.tsx": {

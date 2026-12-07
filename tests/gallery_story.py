@@ -1,4 +1,4 @@
-"""Check homepage portfolio stops, navigation, and static fallbacks."""
+"""Check homepage product stops, navigation, and static fallbacks."""
 
 import sys
 from playwright.sync_api import sync_playwright
@@ -17,9 +17,9 @@ with sync_playwright() as playwright:
     intro_link.click()
     page.wait_for_url("**/#work")
     assert page.get_by_role("group", name="Project previews").count() == 0
-    assert gallery.get_by_role("heading", name="Our Portfolio").count() == 1
-    assert gallery.locator("[data-product]").count() == 10
-    assert gallery.locator("[data-product] img[src]").count() >= 10
+    assert gallery.get_by_role("heading", name="Our Products").count() == 1
+    assert gallery.locator("[data-product]").count() == 4
+    assert gallery.locator("[data-product] img[src]").count() == 4
     mark = gallery.locator("img[src='/assets/mark.svg']")
     assert mark.count() == 1
     assert "drop-shadow" in mark.evaluate("el => getComputedStyle(el).filter")
@@ -31,20 +31,21 @@ with sync_playwright() as playwright:
     page.wait_for_function("""before => [...document.querySelector('#work img[src$="mark.svg"]').parentElement.querySelectorAll('i')]
         .every((dot, i) => getComputedStyle(dot).transform !== before[i])""", arg=before)
     assert mark.evaluate("el => el.getAnimations().length") == 0
-    assert gallery.get_by_role("link", name="Explore all work").get_attribute("href") == "/portfolio"
+    assert gallery.get_by_role("link", name="Explore more").get_attribute("href") == "/portfolio"
     assert gallery.evaluate("el => getComputedStyle(el.querySelector('[data-story-frame]')).position") == "sticky"
 
     travel = gallery.evaluate("el => el.offsetHeight - innerHeight")
     top = gallery.evaluate("el => el.getBoundingClientRect().top + scrollY")
     ids = gallery.locator("[data-product]").evaluate_all("els => els.map(el => el.dataset.product)")
-    assert len(set(gallery.locator("[data-product]").evaluate_all("els => els.map(el => el.dataset.service)"))) == 8
+    assert ids == ["trivio", "sav-live", "erp", "vision"]
+    assert gallery.locator('article a[href^="/products/"]').count() == len(ids)
     for index, entry_id in enumerate(ids):
         page.evaluate("y => scrollTo({top:y,behavior:'instant'})", top + travel * index / (len(ids) - 1))
         page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=entry_id)
         assert gallery.locator("[data-product][data-active='true']").count() == 1
         assert gallery.locator(f"[data-product='{entry_id}'] a").is_visible()
 
-    gallery.get_by_role("button", name="Previous work").click()
+    gallery.get_by_role("button", name="Previous product").click()
     page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=ids[-2])
     gallery.locator("[data-product][data-active='true'] a").focus()
     page.keyboard.press("ArrowLeft")
@@ -63,8 +64,8 @@ with sync_playwright() as playwright:
     page.set_viewport_size({"width": 390, "height": 844})
     page.wait_for_timeout(250)
     assert gallery.locator("[data-story-frame]").evaluate("el => getComputedStyle(el).position") == "sticky"
-    for index in (0, 4, 9):
-        gallery.evaluate("(el,i) => scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-innerHeight)*i/9,behavior:'instant'})", index)
+    for index in range(len(ids)):
+        gallery.evaluate("(el,i) => scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-innerHeight)*i/(el.querySelectorAll('[data-product]').length-1),behavior:'instant'})", index)
         page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=ids[index])
         assert gallery.locator("[data-product][data-active='true'] a").is_visible()
 
@@ -118,15 +119,33 @@ with sync_playwright() as playwright:
         assert spacing, (width, height, "The project text, frame labels and orbit must each have space")
         if motion == "reduce":
             gallery.get_by_role("button", name="Disable homepage motion").click()
-        gallery.get_by_role("button", name="Previous work").click()
-        gallery.get_by_role("button", name="Next work").click()
+        gallery.get_by_role("button", name="Previous product").click()
+        gallery.get_by_role("button", name="Next product").click()
         active = gallery.locator("[data-product][aria-hidden=false]")
         assert active.count() == 1 and active.locator("a").is_visible()
         assert active.locator("picture img").is_visible()
 
+    gallery.get_by_role("link", name="Explore more").click()
+    page.wait_for_url("**/portfolio")
+    assert page.get_by_role("group", name="Project previews").is_visible()
+    assert page.locator("#project-track").count() == 0
+    page.emulate_media(reduced_motion="reduce")
+    preview = page.get_by_role("group", name="Project previews")
+    card_link = preview.get_by_role("link")
+    destinations = set()
+    for _ in range(10):
+        href = card_link.get_attribute("href")
+        assert href not in destinations
+        destinations.add(href)
+        page.get_by_role("button", name="Next project").click()
+        page.wait_for_function("""old => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') !== old""",arg=href)
+    assert sum(href.startswith("/products/") for href in destinations) == 4
+    assert sum(href.startswith("/portfolio/") for href in destinations) == 6
+    assert card_link.get_attribute("href") == "/products/trivio"
+
     static = browser.new_page(java_script_enabled=False)
     static.goto(url + "/#work")
-    assert static.locator("#work [data-product]").count() == 10
-    assert static.locator("#work [data-product] a:visible").count() == 10
+    assert static.locator("#work [data-product]").count() == 4
+    assert static.locator("#work [data-product] a:visible").count() == 4
     assert static.locator("#work button:visible").count() == 0
     browser.close()

@@ -50,7 +50,7 @@ h1 span,h2 span,.meta { color:var(--lime) }
 #idea { flex:1; min-width:0; border:0; background:transparent; color:var(--ink); padding:10px 12px; font-size:1.04rem }
 #idea::placeholder { color:var(--quiet) }
 .send { border:0; background:var(--lime); border-radius:7px; color:#162007; width:49px; height:45px; font:1.6875rem/1 Arial }
-.bridge { display:flex; align-items:center; justify-content:space-between; color:var(--quiet); font-size:.85rem; padding:21px 0; border-block:1px solid var(--line) }
+.bridge { display:flex; align-items:center; justify-content:space-between; color:var(--quiet); font-size:.85rem; gap:var(--group-space); padding:var(--text-space) 0; border-block:1px solid var(--line) }
 .bridge b { color:#68725c; margin:0 10px; font-weight:400 }
 .bridge a { color:var(--ink) }
 .block { padding-block:clamp(70px,8vw,130px) }
@@ -137,19 +137,29 @@ body::before {content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;b
 .hero-art::before{content:'';background:url('/assets/black-hole-poster.webp') center / max(100%,150cqh) 100% no-repeat}
 #sand:not([data-ready=true]){opacity:0}
 .hero-art:has(canvas[data-ready=true])::before{display:none}
-.hero-inner {position:relative;isolation:isolate;width:min(calc(100% - 2rem),60rem);padding:0;text-shadow:0 1px 5px var(--ground)}
+.homepage,.homepage + footer {
+  --edge:max(clamp(1.25rem,4.75vw,5rem),env(safe-area-inset-left),env(safe-area-inset-right));
+  --section-space:clamp(2.5rem,5vw,5rem);
+  --group-space:clamp(1.25rem,2vw,2rem);
+  --text-space:clamp(.75rem,1.15vw,1.125rem);
+}
+.homepage + footer {padding-block:var(--group-space) max(var(--group-space),env(safe-area-inset-bottom))}
+.hero-inner {position:relative;isolation:isolate;width:min(calc(100% - var(--edge)*2),60rem);padding:0;text-shadow:0 1px 5px var(--ground)}
 .hero-inner::before {content:'';position:absolute;inset:-16% 2%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--ground) 68%,transparent),transparent 72%)}
 .hero-inner {align-self:center;translate:0 -1.3svh}
 .hero h1 {font:560 clamp(2.375rem,5.45vw,5rem)/1.1 Orbitron,Space,sans-serif;letter-spacing:-.049em}
 .hero h1 em {color:var(--lime);font-style:normal;font-weight:690}
-.hero-proof {max-width:48ch;margin:1.1rem auto 0;color:var(--ink);font-size:clamp(.95rem,1.3vw,1.125rem);text-wrap:balance;line-height:1.45}
+.hero-proof {max-width:48ch;margin:var(--text-space) auto 0;color:var(--ink);font-size:clamp(.95rem,1.3vw,1.125rem);text-wrap:balance;line-height:1.45}
 .hero-links {display:flex;align-items:center;justify-content:center;gap:24px}
-.project-intake {border-top:1px solid var(--line);display:grid;grid-template-columns:47% 47%;align-items:center;gap:6%;padding-block:clamp(35px,5vw,76px)}
+.project-intake {border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;column-gap:var(--section-space);row-gap:var(--group-space);padding-block:var(--section-space)}
 .project-intake h2 {max-width:22ch;font-size:clamp(1.6875rem,3.2vw,2.875rem);letter-spacing:-.05em}
-.project-intake #project-form {width:100%;max-width:35rem;padding:.4rem;margin:0;justify-self:end}
+.project-intake #project-form {width:100%;max-width:35rem;padding:.375rem .375rem .375rem .625rem;margin:0;justify-self:end}
 @media(max-width:599px){
   .hero {min-height:clamp(29rem,78svh,43rem)}
-  .project-intake {grid-template-columns:minmax(0,1fr);gap:20px}
+}
+@media(max-width:47.99rem){
+  .project-intake {grid-template-columns:minmax(0,1fr)}
+  .project-intake #project-form {justify-self:start}
 }
 @media(max-width:460px){.top .contact{padding-inline:.6rem;white-space:nowrap}.top .brand{font-size:0.8125rem;gap:5px;letter-spacing:.08em}.top .brand img{width:17px;height:17px}}
 .light {color:var(--ink);background:transparent;border-block:1px solid var(--line)}

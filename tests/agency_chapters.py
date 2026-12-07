@@ -41,7 +41,7 @@ def verify(base, browser):
     page.mouse.wheel(0,30)
     page.wait_for_function("""() => {
         const [left,right] = document.querySelectorAll('[data-track]');
-        const y = node => new DOMMatrix(getComputedStyle(node).transform).m42 / node.clientHeight;
+        const y = node => new DOMMatrix(getComputedStyle(node).transform).m42 / node.getBoundingClientRect().height;
         if (y(right)>-1.998 && y(left)<-1.01) throw Error('Columns moved together');
         return Math.abs(y(left)+2)<.002 && Math.abs(y(right)+2)<.002;
     }""")
@@ -70,7 +70,7 @@ def verify(base, browser):
     mobile.get_by_role("button",name="Send an inquiry").click()
     assert mobile.get_by_role("dialog").is_visible()
     mobile.keyboard.press("Escape")
-    for width,height in ((390,600),(320,568),(740,390),(1366,550)):
+    for width,height in ((390,600),(320,568),(740,390),(768,600),(1366,550)):
         mobile.set_viewport_size({"width":width,"height":height})
         for fragment in ("agency","pricing","contact"):
             mobile.locator(f'[data-split] nav a[href="#{fragment}"]').click()

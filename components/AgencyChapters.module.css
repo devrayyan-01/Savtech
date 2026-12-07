@@ -11,7 +11,7 @@
 .detail {padding-bottom:2.5rem}
 .intro h2 {max-width:12ch;font-size:clamp(3rem,5.8vw,6.15rem);line-height:1}
 .book p,.detail li {line-height:1.55;color:var(--quiet)}
-.book p {max-width:42ch;font-size:clamp(1rem,1.35vw,1.35rem);margin-block:1.35rem}
+.book p {max-width:42ch;font-size:clamp(1rem,1.35vw,1.35rem);margin-block:var(--text-space) var(--group-space)}
 .index {display:none;max-width:28rem;margin-top:clamp(1.5rem,4svh,3rem)}
 .index a {display:flex;align-items:center;gap:1rem;min-height:2.9rem;border-bottom:1px solid var(--line);color:var(--quiet)}
 .index a span:first-child {font-variant-numeric:tabular-nums;font-size:.875rem}
@@ -19,7 +19,7 @@
 .top {display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .top > span {color:var(--lime);font-size:clamp(3.35rem,6vw,6rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.07em}
 .top small {border:1px solid var(--line);border-radius:100px;padding:.4rem .8rem;font-size:.875rem;color:var(--quiet)}
-.detail h3 {max-width:17ch;margin-top:clamp(1.5rem,3.8svh,3rem);font-size:clamp(2.2rem,3.6vw,4rem);line-height:1.05;font-weight:520;letter-spacing:-.055em}
+.detail h3 {max-width:17ch;margin-top:var(--group-space);font-size:clamp(2.2rem,3.6vw,4rem);line-height:1.05;font-weight:520;letter-spacing:-.055em}
 .detail ul {list-style:none;padding:0;margin:0 0 1.5rem}
 .detail li {display:flex;gap:.8rem;margin-block:.4rem}
 .detail li::before {content:"\2713";color:var(--lime)}
@@ -29,8 +29,8 @@
 .book[data-split] .anchor:nth-child(3) {--step:4}
 .book[data-split] .stage {
   position:sticky;top:var(--offset);height:calc(100svh - var(--offset));
-  padding-block:clamp(1rem,5svh,3.8rem);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,3fr) minmax(0,2fr);
+  padding-block:clamp(1.25rem,4svh,3rem);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,min(55%,clamp(13rem,37svh,21rem))) minmax(0,1fr);
 }
 .book[data-split] .leftWindow,.book[data-split] .rightWindow {display:block;min-height:0;overflow:clip}
 .leftWindow {grid-area:1/1;padding-right:var(--gap)}
@@ -46,7 +46,7 @@
 }
 @media(max-width:47.99rem) and (orientation:portrait), (max-width:35rem) and (orientation:landscape) {
   .book[data-split] .stage {
-    grid-template-columns:1fr;grid-template-rows:minmax(0,32fr) auto minmax(0,68fr);
+    grid-template-columns:1fr;grid-template-rows:minmax(0,min(30%,11.5rem)) auto minmax(0,1fr);
     gap:.75rem;padding-block:1rem;
   }
   .leftWindow {grid-area:1/1;padding:0}
@@ -61,7 +61,7 @@
 
 @media (max-height:40rem) {
   .book {--gap:clamp(1rem,3vw,2rem);--offset:3.85rem}
-  .book[data-split] .stage {padding-block:.65rem;row-gap:.4rem}
+  .book[data-split] .stage {padding-block:clamp(.65rem,2.6svh,1rem);row-gap:.4rem}
   .book[data-split] .intro h2 {font-size:clamp(1.7rem,4.2vw,3rem)}
   .book[data-split] .detail h3 {margin-top:.55rem;font-size:clamp(1.45rem,3vw,2.25rem)}
   .book[data-split] p,.book[data-split] li {font-size:.94rem;line-height:1.35}
@@ -72,5 +72,5 @@
   .book[data-split] .index a {min-height:2.5rem}
 }
 @media (max-width:35rem) and (max-height:40rem) and (orientation:portrait) {
-  .book[data-split] .stage {grid-template-rows:minmax(0,29fr) auto minmax(0,71fr)}
+  .book[data-split] .stage {grid-template-rows:minmax(0,29fr) auto minmax(0,71fr);padding-block:.625rem}
 }

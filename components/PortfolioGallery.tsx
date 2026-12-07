@@ -13,7 +13,8 @@ import { setHomepageMotion, watchHomepageMotion } from './homepage-motion';
 import OrbitMark from './OrbitMark';
 import styles from './PortfolioGallery.module.css';
 
-const count = portfolioEntries.length;
+const productEntries = portfolioEntries.filter(entry => entry.kind === 'Product');
+const count = productEntries.length;
 const number = (index: number) => String(index + 1).padStart(2, '0');
 const total = String(count).padStart(2, '0');
 
@@ -49,7 +50,7 @@ export default function PortfolioGallery() {
     function select(index: number) {
       if (active === index) return;
       active = index;
-      section!.dataset.activeProduct = portfolioEntries[index].id;
+      section!.dataset.activeProduct = productEntries[index].id;
       section!.style.setProperty('--story-progress', String((index + 1) / count));
       counter.textContent = `${number(index)} / ${total}`;
       chapters.forEach((chapter, i) => {
@@ -235,28 +236,28 @@ export default function PortfolioGallery() {
     <div className={styles.storyFrame} data-story-frame>
       <div className={'wrap ' + styles.heading}>
         <div>
-          <h2 id="work-heading">Our Portfolio<span>.</span></h2>
+          <h2 id="work-heading">Our Products<span>.</span></h2>
         </div>
         <div className={styles.navigation}>
           <span className={styles.counter} data-portfolio-counter aria-live="polite">01 / {total}</span>
           <div className={styles.controls}>
-            <button type="button" aria-label="Previous work" aria-controls="project-track" onClick={() => step.current(-1)}><HoverIcon name="left" /></button>
-            <button type="button" aria-label="Next work" aria-controls="project-track" onClick={() => step.current(1)}><HoverIcon name="right" /></button>
+            <button type="button" aria-label="Previous product" aria-controls="project-track" onClick={() => step.current(-1)}><HoverIcon name="left" /></button>
+            <button type="button" aria-label="Next product" aria-controls="project-track" onClick={() => step.current(1)}><HoverIcon name="right" /></button>
           </div>
         </div>
       </div>
       <div id="project-track" className={styles.scene} ref={scene}>
         <OrbitMark />
-        {portfolioEntries.map((entry, index) => <article key={entry.id} className={styles.chapter} data-product={entry.id} data-service={entry.service} data-active={index === 0}
+        {productEntries.map((entry, index) => <article key={entry.id} className={styles.chapter} data-product={entry.id} data-service={entry.service} data-active={index === 0}
           style={{ '--orbit-order': 100 - index * 10 } as CSSProperties}>
           <div className={styles.copy}>
             <p className={styles.eyebrow}>{number(index)} / {total} <span>·</span> {entry.service}</p>
             <h3>{entry.title}</h3>
             <p className={styles.detail}>{entry.description}</p>
-            <Link href={entry.href} className={styles.open}>{entry.kind === 'Product' ? 'Explore product' : 'View work'}</Link>
+            <Link href={entry.href} className={styles.open}>Explore product</Link>
           </div>
           <div className={styles.previewSlot}>
-            <div className={styles.glassFrame} data-design={entry.kind === 'Product' ? undefined : ''}>
+            <div className={styles.glassFrame}>
               <div className={styles.frameTop}><span className={styles.frameDots}><i /><i /><i /></span><span>{entry.kind}</span><span>{entry.service}</span></div>
               <ThemedPicture image={entry.image} alt={entry.alt} loading="lazy" draggable={false} />
             </div>
@@ -266,7 +267,7 @@ export default function PortfolioGallery() {
       <div className={'wrap ' + styles.footer}>
         <div className={styles.progress} aria-hidden="true"><span /></div>
         <button ref={motionButton} className={styles.motionToggle} type="button" aria-controls="work services agency-information">Enable homepage motion</button>
-        <Link href="/portfolio" className={styles.allWork}>Explore all work</Link>
+        <Link href="/portfolio" className={styles.allWork}>Explore more</Link>
       </div>
     </div>
   </section>;

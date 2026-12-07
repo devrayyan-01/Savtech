@@ -6,14 +6,14 @@ import AgencyChapters from '../components/AgencyChapters';
 import ServiceReveal from '../components/ServiceReveal';
 
 export default function Home() {
-  return <ScrollMain>
+  return <ScrollMain className="homepage">
     <section className="hero" aria-labelledby="hero-title">
       <ParticleHero />
       <div className="wrap hero-inner">
         <h1 id="hero-title">Your <em>digital agency</em><br />from brand to <em>launch.</em></h1>
         <p className="hero-proof">Brand strategy, websites, apps, growth marketing and AI automation.</p>
         <div className="hero-links"><a className="action action-primary" href="#idea">Start a project</a>
-          <a href="#work" className="action action-secondary">View our work</a></div>
+          <a href="#work" className="action action-secondary">View our products</a></div>
       </div>
     </section>
     <StackStrip />
@@ -25,7 +25,7 @@ export default function Home() {
           <button type="submit" className="send" aria-label="Start the project planner">Start</button>
         </form>
     </section>
-    <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><a href="#work">View the showcase</a></div>
+    <div className="wrap bridge"><span>Design <b>/</b> Development <b>/</b> Operations</span><a href="#work">Browse products</a></div>
     <div id="products"><PortfolioGallery /></div>
     <ServiceReveal />
     <div id="studio" aria-hidden="true" />

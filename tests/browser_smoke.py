@@ -228,7 +228,7 @@ def check_routes(browser, url, shots):
         for _ in range(gallery.locator("[data-product]").count()):
             if gallery_link.is_visible():
                 break
-            gallery.get_by_role("button", name="Next work").click()
+            gallery.get_by_role("button", name="Next product").click()
         gallery_link.focus()
         page.keyboard.press("Enter")
         page.wait_for_url("**/products/sav-live")
@@ -450,7 +450,7 @@ def check_showcase(browser, url):
         try:
             page.goto(url, wait_until="load")
             primary = page.get_by_role("link", name="Start a project", exact=True)
-            secondary = page.get_by_role("link", name="View our work", exact=True)
+            secondary = page.get_by_role("link", name="View our products", exact=True)
             for link in (primary, secondary):
                 assert link.bounding_box()["height"] >= 44
                 assert link.evaluate("e=>getComputedStyle(e).textShadow") == "none"
@@ -465,7 +465,7 @@ def check_showcase(browser, url):
             assert page.locator("#project-form").evaluate("e => getComputedStyle(e).outlineStyle === 'solid'")
             secondary.click()
             assert page.url.endswith("#work")
-            gallery = page.get_by_role("region", name="Our Portfolio.")
+            gallery = page.get_by_role("region", name="Our Products.")
             assert gallery.get_by_role("button").count() == 2
             # Scroll selects each project and retraces the sequence on the way back.
             if width == 1440:
@@ -476,7 +476,7 @@ def check_showcase(browser, url):
                       (e.offsetHeight-innerHeight)*f,behavior:'instant'})""",fraction)
                     page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct===s",arg=slug)
             page.mouse.move(0,0)
-            for name in ("Next work","Previous work"):
+            for name in ("Next product","Previous product"):
                 before=gallery.get_attribute("data-active-product")
                 gallery.get_by_role("button",name=name).click()
                 page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct!==s",arg=before)

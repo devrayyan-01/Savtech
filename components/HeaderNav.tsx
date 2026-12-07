@@ -7,7 +7,7 @@ import HoverIcon from './HoverIcon';
 
 const sections = ['Portfolio', 'Services', 'Agency', 'Pricing', 'Contact Us'];
 
-const sectionId = (label: string) => label === 'Portfolio' ? 'work' : label === 'Contact Us' ? 'contact' : label.toLowerCase();
+const sectionId = (label: string) => label === 'Contact Us' ? 'contact' : label.toLowerCase();
 
 export default function HeaderNav() {
   const [open, setOpen] = useState(false);
@@ -45,7 +45,7 @@ export default function HeaderNav() {
   useLayoutEffect(() => {
     setDestination(null);
     if (pathname !== '/') return;
-    const anchors = sections.map(label => ({ label, element: document.getElementById(sectionId(label)) }));
+    const anchors = sections.filter(label => label !== 'Portfolio').map(label => ({ label, element: document.getElementById(sectionId(label)) }));
     let starts: number[] = [];
     let bottom = Infinity;
     let frame = 0;
