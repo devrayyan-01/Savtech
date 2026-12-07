@@ -5,6 +5,9 @@ import { portfolioEntries } from '../../../lib/portfolio';
 import { ThemedPicture } from '../../../components/ProductScreen';
 import productStyles from '../../products/[slug]/product.module.css';
 import styles from './detail.module.css';
+import ScrollMain from '../../../components/ScrollMain';
+import ProjectInquiryCTA from '../../../components/ProjectInquiryCTA';
+import { ProductWorkflow } from '../../products/[slug]/ProductWorkflow';
 
 const designs = portfolioEntries.filter(entry => entry.detail);
 
@@ -29,34 +32,31 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
   const design = findDesign(slug);
   if (!design?.detail) notFound();
 
-  return <main className={styles.main} id="main">
-    <Link href="/portfolio" className={styles.back}>All work</Link>
-    <article>
-      <div className={productStyles.hero}>
-        <header>
-          <p className={productStyles.eyebrow}>{design.service} · {design.kind}</p>
+  const next = designs[(designs.indexOf(design) + 1) % designs.length];
+  return <ScrollMain key={design.id} className={productStyles.main}>
+    <div className={productStyles.wrap}>
+      <nav className={productStyles.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/portfolio">Portfolio</Link><span aria-hidden="true">/</span><span>{design.title}</span></nav>
+      <header className={productStyles.hero}>
+        <div>
+          <p className={productStyles.eyebrow}>{design.service} &middot; {design.kind}</p>
           <h1>{design.title}<span>.</span></h1>
           <p className={productStyles.lead}>{design.detail.lead}</p>
-        </header>
-        <figure className={styles.preview}>
-          <ThemedPicture image={design.image} alt={design.alt} />
-          <figcaption>{design.title} <span aria-hidden="true">·</span> {design.kind}</figcaption>
+        </div>
+        <figure className={productStyles.visual}>
+          <div className={styles.preview}><ThemedPicture image={design.image} alt={design.alt} /></div>
+          <figcaption>{design.title} &middot; {design.kind}</figcaption>
         </figure>
-      </div>
-      <div className={styles.information}>
-        <section aria-labelledby="details-heading">
-          <h2 id="details-heading">Project details</h2>
-          <dl className={styles.facts}>
-            {design.detail.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-          </dl>
-        </section>
-        <section aria-labelledby="design-heading" className={styles.notes}>
-          <h2 id="design-heading">The design</h2>
-          {design.detail.notes.map(note => <p key={note}>{note}</p>)}
-        </section>
-      </div>
-      <button type="button" data-plan="" data-plan-reference={design.title} data-plan-service={design.service} className="action action-primary">Plan a similar project</button>
-      <Link href="/portfolio" className={styles.more}>Explore more work</Link>
-    </article>
-  </main>;
+      </header>
+      <section className={productStyles.workflow} aria-labelledby="details-heading">
+        <h2 id="details-heading">Project details<span>.</span></h2>
+        <dl className={styles.facts}>{design.detail.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
+      </section>
+      <section className={productStyles.workflow} aria-labelledby="design-heading">
+        <h2 id="design-heading">The design<span>.</span></h2>
+        <ProductWorkflow steps={design.detail.steps} />
+      </section>
+      <ProjectInquiryCTA title={design.title} service={design.service} />
+      <Link className={productStyles.next} href={next.href}><span>Next project</span><strong>{next.title}</strong></Link>
+    </div>
+  </ScrollMain>;
 }

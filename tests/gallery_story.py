@@ -133,26 +133,23 @@ with sync_playwright() as playwright:
     preview = page.get_by_role("group", name="Project previews")
     card_link = preview.get_by_role("link")
     destinations = set()
+    first_box = card_link.bounding_box()
     for _ in range(12):
         href = card_link.get_attribute("href")
         assert href not in destinations
         destinations.add(href)
+        box = card_link.bounding_box()
+        assert abs(box["width"] - first_box["width"]) <= 1
+        assert abs(box["height"] - first_box["height"]) <= 1
         page.get_by_role("button", name="Next project").click()
         page.wait_for_function("""old => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') !== old""",arg=href)
     assert sum(href.startswith("/products/") for href in destinations) == 6
     assert sum(href.startswith("/portfolio/") for href in destinations) == 6
     assert card_link.get_attribute("href") == "/products/trivio"
-    jump = page.get_by_role("combobox", name="Jump to project")
-    assert jump.locator("option").count() == len(destinations)
-    jump.select_option(label="Sav Tech ERP")
-    assert card_link.get_attribute("href") == "/products/erp"
-    page.get_by_role("button", name="Next project").click()
-    assert jump.input_value() != "erp"
+    assert page.get_by_role("combobox", name="Jump to project").count() == 0
     page.emulate_media(reduced_motion="no-preference")
-    page.get_by_role("button", name="Previous project").click()
-    jump.select_option(label="Candidate Sourcing System")
-    page.wait_for_timeout(650)
-    assert card_link.get_attribute("href") == "/products/candidate-sourcing"
+    page.get_by_role("button", name="Next project").click()
+    page.wait_for_function("""() => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') === '/portfolio/morrow-identity'""")
 
     static = browser.new_page(java_script_enabled=False)
     static.goto(url + "/#work")

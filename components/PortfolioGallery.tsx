@@ -30,7 +30,7 @@ export default function PortfolioGallery() {
     if (!section || !stage || !count) return;
     const chapters = Array.from(stage.querySelectorAll<HTMLElement>('[data-product]'));
     const links = chapters.map(chapter => chapter.querySelector<HTMLAnchorElement>('a')!);
-    const counter = section.querySelector<HTMLElement>('[data-portfolio-counter]')!;
+    const counter = section.querySelector<HTMLElement>('[data-portfolio-counter] strong')!;
     const toggle = motionButton.current!;
     let motionEnabled = false;
     let passage: ScrollTrigger | undefined;
@@ -52,7 +52,7 @@ export default function PortfolioGallery() {
       active = index;
       section!.dataset.activeProduct = productEntries[index].id;
       section!.style.setProperty('--story-progress', String((index + 1) / count));
-      counter.textContent = `${number(index)} / ${total}`;
+      counter.textContent = number(index);
       chapters.forEach((chapter, i) => {
         const selected = i === index;
         chapter.dataset.active = String(selected);
@@ -239,10 +239,10 @@ export default function PortfolioGallery() {
           <h2 id="work-heading">Our Products<span>.</span></h2>
         </div>
         <div className={styles.navigation}>
-          <span className={styles.counter} data-portfolio-counter aria-live="polite">01 / {total}</span>
+          <span className={styles.counter} data-portfolio-counter aria-live="polite" aria-atomic="true"><strong>01</strong> / {total}</span>
           <div className={styles.controls}>
-            <button type="button" aria-label="Previous product" aria-controls="project-track" onClick={() => step.current(-1)}><HoverIcon name="left" /></button>
-            <button type="button" aria-label="Next product" aria-controls="project-track" onClick={() => step.current(1)}><HoverIcon name="right" /></button>
+            <button className="action action-primary" type="button" aria-label="Previous product" aria-controls="project-track" onClick={() => step.current(-1)}><HoverIcon name="left" /></button>
+            <button className="action action-primary" type="button" aria-label="Next product" aria-controls="project-track" onClick={() => step.current(1)}><HoverIcon name="right" /></button>
           </div>
         </div>
       </div>
@@ -251,10 +251,10 @@ export default function PortfolioGallery() {
         {productEntries.map((entry, index) => <article key={entry.id} className={styles.chapter} data-product={entry.id} data-service={entry.service} data-active={index === 0}
           style={{ '--orbit-order': 100 - index * 10 } as CSSProperties}>
           <div className={styles.copy}>
-            <p className={styles.eyebrow}>{number(index)} / {total} <span>·</span> {entry.service}</p>
+            <p className={styles.eyebrow}><strong>{number(index)}</strong> / {total} <span>·</span> {entry.service}</p>
             <h3>{entry.title}</h3>
             <p className={styles.detail}>{entry.description}</p>
-            <Link href={entry.href} className={styles.open}>Explore product</Link>
+            <Link href={entry.href} className={`action action-primary ${styles.open}`}>Explore product</Link>
           </div>
           <div className={styles.previewSlot}>
             <div className={styles.glassFrame}>
@@ -267,7 +267,7 @@ export default function PortfolioGallery() {
       <div className={'wrap ' + styles.footer}>
         <div className={styles.progress} aria-hidden="true"><span /></div>
         <button ref={motionButton} className={styles.motionToggle} type="button" aria-controls="work services agency-information">Enable homepage motion</button>
-        <Link href="/portfolio" className={styles.allWork}>Explore more</Link>
+        <Link href="/portfolio" className={`action action-primary ${styles.allWork}`}>Explore more</Link>
       </div>
     </div>
   </section>;

@@ -13,7 +13,7 @@ export type PortfolioEntry = {
   detail?: {
     lead: string;
     facts: { label: string; value: string }[];
-    notes: string[];
+    steps: [string, string][];
   };
 };
 
@@ -42,7 +42,7 @@ export const portfolioEntries: PortfolioEntry[] = [
     detail: {
       lead: 'A complete visual identity for an independent specialty coffee label, presented through the packaging and printed pieces customers encounter.',
       facts: [{ label: 'Coffee origins', value: 'Santa Rosa, Guatemala · Sidama, Ethiopia' }, { label: 'Pack size', value: '250 g' }, { label: 'Applications', value: 'Roast bags, origin cards and print' }],
-      notes: ['The Morrow name, typography, and graphic language form one recognizable system across the coffee bag and printed applications.', 'The packaging gives the identity a physical home; the print pieces carry the same visual cues into the wider brand experience.'],
+      steps: [['Build the identity', 'The Morrow name, typography, and graphic language form one recognizable system across the coffee bag and printed applications.'], ['Carry it across the packaging', 'The packaging gives the identity a physical home; the print pieces carry the same visual cues into the wider brand experience.']],
     },
   },
   {
@@ -57,7 +57,7 @@ export const portfolioEntries: PortfolioEntry[] = [
     detail: {
       lead: 'A product-focused shopping experience that gives a considered furniture piece the space and information it needs.',
       facts: [{ label: 'Featured piece', value: 'Arc Lounge Chair' }, { label: 'Price', value: '$345' }, { label: 'Dimensions', value: '54 × 51 × 76 cm' }, { label: 'Finishes', value: 'Natural, smoked and ebonized oak' }],
-      notes: ['The product page keeps the chair, its materials, and its $345 price in a clear reading order.', 'Purchase controls sit close to the key product details so the next step stays visible.'],
+      steps: [['Compare the materials', 'The product page keeps the chair, its materials, and its $345 price in a clear reading order.'], ['Choose a finish and quantity', 'Purchase controls sit close to the key product details so the next step stays visible.']],
     },
   },
   {
@@ -83,7 +83,7 @@ export const portfolioEntries: PortfolioEntry[] = [
     detail: {
       lead: 'A focused mobile class booking experience for Forme Pilates, from finding the right session to confirming a place.',
       facts: [{ label: 'Class', value: 'Reformer Foundations · Lena Cole' }, { label: 'Session', value: '12 March · 09:30–10:20' }, { label: 'Location', value: 'Studio 02' }, { label: 'Booking', value: '1 class credit' }],
-      notes: ['The class view makes the session name and 50-minute duration easy to scan before booking.', 'The flow carries the selected class through to a clear confirmation screen.'],
+      steps: [['Choose a class', 'The class view makes the session name and 50-minute duration easy to scan before booking.'], ['Confirm the booking', 'The flow carries the selected class through to a clear confirmation screen.']],
     },
   },
   {
@@ -108,7 +108,7 @@ export const portfolioEntries: PortfolioEntry[] = [
     detail: {
       lead: 'An editorial website for Fieldwork, giving its architecture a quiet, spacious place to lead the story.',
       facts: [{ label: 'Practice', value: 'Fieldwork' }, { label: 'Residence', value: 'Courtyard House · Melbourne' }, { label: 'Floor area', value: '268 m²' }, { label: 'Project year', value: '2025' }],
-      notes: ['The site introduces the architecture practice through its work and visual language.', 'Courtyard House anchors the project presentation with room for imagery and concise project information.'],
+      steps: [['Introduce the practice', 'The site introduces the architecture practice through its work and visual language.'], ['Explore Courtyard House', 'Courtyard House anchors the project presentation with room for imagery and concise project information.']],
     },
   },
   {
@@ -133,7 +133,7 @@ export const portfolioEntries: PortfolioEntry[] = [
     detail: {
       lead: 'A step-by-step appointment journey for Sora Dental that keeps each booking decision legible.',
       facts: [{ label: 'Visit', value: 'Routine checkup · 45 minutes' }, { label: 'Dentist', value: 'Dr Nina Patel' }, { label: 'Clinic', value: 'Brookside' }, { label: 'Available times', value: '11 March · 10:15, 11:30, 14:15' }],
-      notes: ['The journey begins with a checkup and lets the visitor choose a provider and an available time.', 'A confirmation view restates the appointment details before the visitor leaves the flow.'],
+      steps: [['Choose a provider and time', 'The journey begins with a checkup and lets the visitor choose a provider and an available time.'], ['Review the appointment', 'A confirmation view restates the appointment details before the visitor leaves the flow.']],
     },
   },
   {
@@ -148,7 +148,7 @@ export const portfolioEntries: PortfolioEntry[] = [
     detail: {
       lead: 'A release dashboard for Relay that places deployments and service health in a single readable view.',
       facts: [{ label: 'Release', value: '#4273 · billing-api' }, { label: 'Environment', value: 'Production · us-east-1' }, { label: 'Branch', value: 'main' }, { label: 'Elapsed time', value: '2 minutes 18 seconds' }],
-      notes: ['Service names and target environments give each deployment its context.', 'Release stages and status indicators make progress and attention points easy to locate.'],
+      steps: [['Identify the release', 'Service names and target environments give each deployment its context.'], ['Follow its progress', 'Release stages and status indicators make progress and attention points easy to locate.']],
     },
   },
   {

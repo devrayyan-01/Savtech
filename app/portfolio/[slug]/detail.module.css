@@ -1,19 +1,10 @@
-.main {position:relative;isolation:isolate;width:min(calc(100% - var(--edge)*2),88rem);margin-inline:auto;padding-block:clamp(2rem,4vw,4rem) clamp(4rem,8vw,8rem)}
-.back,.more {display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;font-size:.9rem;font-weight:650;text-decoration:underline;text-underline-offset:.32em}
 .preview {overflow:hidden;padding:clamp(.5rem,1.05vw,.95rem);border:1px solid var(--showcase-edge);border-radius:1.2rem;background:var(--showcase-glass);backdrop-filter:blur(18px);box-shadow:var(--showcase-reflection)}
 .preview picture {display:block;width:100%}
 .preview img {display:block;width:100%;height:auto;object-fit:contain}
-.preview figcaption {padding-top:1rem;color:var(--quiet);font-size:.85rem}
-.preview figcaption span {margin-inline:.3em}
-.information {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,7rem);padding:clamp(3rem,7vw,6rem) clamp(1.25rem,3vw,3rem);background:var(--reading-surface)}
-.information h2 {margin-bottom:1.5rem;font-size:clamp(1.6rem,2.6vw,2.6rem);letter-spacing:-.05em}
 .facts {margin:0;border-top:1px solid var(--line)}
 .facts div {display:grid;grid-template-columns:9rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
 .facts dt {color:var(--quiet)}
 .facts dd {margin:0}
-.notes p {max-width:58ch;margin-bottom:1rem;color:var(--quiet);line-height:1.65}
-.more {border-top:1px solid var(--line);width:100%;padding-top:2rem}
-@media(max-width:800px){.preview {width:100%;max-width:42rem}}
-@media(max-width:46rem){.information {grid-template-columns:1fr}.facts div {grid-template-columns:7rem 1fr}}
-@media(prefers-reduced-transparency:reduce){.main::before{display:none}.preview{background:var(--surface);backdrop-filter:none}}
-@media(forced-colors:active){.main::before{display:none}.preview{background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none;box-shadow:none}}
+@media(max-width:46rem){.facts div {grid-template-columns:7rem 1fr}}
+@media(prefers-reduced-transparency:reduce){.preview{background:var(--surface);backdrop-filter:none}}
+@media(forced-colors:active){.preview{background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none;box-shadow:none}}

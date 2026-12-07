@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { products } from '../../../lib/catalog';
 import { ProductWorkflow } from './ProductWorkflow';
+import ProjectInquiryCTA from '../../../components/ProjectInquiryCTA';
 import StackLogo from '../../../components/StackLogo';
 import ScrollMain from '../../../components/ScrollMain';
 import ProductScreen from '../../../components/ProductScreen';
@@ -71,14 +72,7 @@ export default async function ProductPage({ params }: Props) {
         <h2 id="workflow-title">How {product.name} works<span>.</span></h2>
         <ProductWorkflow key={product.slug} steps={product.workflow} />
       </section>
-      <section className={styles.cta} aria-labelledby="project-cta-title">
-        <p className={styles.eyebrow}>Your next project</p>
-        <h2 id="project-cta-title">Have a problem like this to solve<span>?</span></h2>
-        <div className={styles.actions}>
-          <button type="button" data-plan="" data-plan-reference={inquiry?.title} data-plan-service={inquiry?.service} className="action action-primary">Plan a similar project</button>
-          <button type="button" data-contact className="action action-secondary">Contact the agency</button>
-        </div>
-      </section>
+      <ProjectInquiryCTA title={product.name} service={inquiry?.service ?? product.category} />
       <Link className={styles.next} href={`/products/${next.slug}`}><span>Next product</span><strong>{next.name}</strong></Link>
     </div>
   </ScrollMain>;

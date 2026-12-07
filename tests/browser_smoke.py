@@ -212,7 +212,7 @@ def check_routes(browser, url, shots):
             assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
                 && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
             assert preview.evaluate("img => img.parentElement.querySelector('source') === null && img.complete")
-            expand = page.get_by_role("link", name="Expand preview" if slug == "vision" else "Expand dashboard")
+            expand = page.get_by_role("link", name=f"View {title} full size")
             assert expand.get_attribute("href") == "/assets/" + expected_asset
             expand.click()
             viewer = page.get_by_role("dialog", name=title + " dashboard viewer")
@@ -305,7 +305,7 @@ def check_routes(browser, url, shots):
         motion_page.wait_for_url("**/portfolio/morrow-identity")
         assert motion_page.get_by_role("heading", level=1, name="Morrow Identity.").count() == 1
         assert nav.locator('a[href="/portfolio"][aria-current]').count() == 1
-        assert motion_page.get_by_role("link", name="All work").get_attribute("href") == "/portfolio"
+        assert motion_page.get_by_role("navigation", name="Breadcrumb").get_by_role("link", name="Portfolio").get_attribute("href") == "/portfolio"
         # A long section can intersect the viewport while its heading is several
         # screens away. Check the actual landing, including after a route change.
         for label in ('Services', 'Agency', 'Services'):
@@ -520,7 +520,7 @@ def check_showcase(browser, url):
             primary.click()
             assert page.locator("#idea").evaluate("e=>e===document.activeElement")
             assert page.locator("#idea").evaluate("e => getComputedStyle(e).outlineStyle === 'none'")
-            assert page.locator("#project-form").evaluate("e => getComputedStyle(e).outlineStyle === 'solid'")
+            assert page.locator("#project-form").evaluate("e => getComputedStyle(e).outlineStyle === 'none' && getComputedStyle(e).backgroundColor === 'rgb(32, 39, 28)'")
             secondary.click()
             assert page.url.endswith("#work")
             gallery = page.get_by_role("region", name="Our Products.")

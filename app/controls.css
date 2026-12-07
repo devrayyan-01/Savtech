@@ -17,7 +17,7 @@
 #project-form {background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 10%,transparent),transparent 60%),var(--glass-fill);border-color:var(--glass-edge);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);box-shadow:var(--glass-reflection)}
 #idea {color:var(--ink)}
 #idea:focus {outline:none}
-#project-form:has(#idea:focus-visible) {outline:2px solid var(--lime);outline-offset:3px}
+#project-form:focus-within {background-color:var(--forest)}
 #idea::placeholder {color:var(--quiet);opacity:1}
 @media(pointer:coarse) {
   .top :is(.nav-trigger,.contact),#primary-links a,.sv-planner__close {min-height:2.75rem;min-width:2.75rem}
@@ -36,6 +36,11 @@
 .hero-links {margin-top:var(--group-space);gap:.75rem}
 .hero-links .action {min-width:10.25rem;min-height:3.125rem;padding-inline:1.45rem;font-size:1rem;justify-content:center}
 .action span[aria-hidden] {display:inline-flex;font:1.1rem/1 Arial,sans-serif}
+.project-actions {display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.75rem 1.25rem;margin-top:clamp(1rem,2vw,1.5rem)}
+@media(max-width:30rem) {
+  .project-actions {display:grid;grid-template-columns:1fr;justify-items:stretch}
+  .project-actions > a {justify-self:start}
+}
 .send {width:auto;min-width:3.75rem;padding-inline:.85rem;font:600 .94rem/1 Space,Arial,sans-serif}
 .top .contact {min-height:2.5rem;margin-block:2px;font-weight:600}
 .top .nav-trigger,.sv-planner__close {min-height:2.75rem}
@@ -46,7 +51,7 @@
 .action:disabled,.sv-planner__button:disabled {opacity:.55;cursor:default}
 @media(hover:hover) {
   :is(.action-primary,.sv-planner__button--primary,.top .contact,.send):hover:not(:disabled) {
-    border-color:currentColor;background:var(--lime);color:#182005;
+    border-color:var(--lime);background:var(--lime);color:#182005;
   }
   :is(.action-secondary,.sv-planner__button:not(.sv-planner__button--primary)):hover:not(:disabled) {
     background:var(--forest);border-color:var(--ink);
@@ -66,10 +71,17 @@
   .top {background:var(--ground);backdrop-filter:none}
 }
 @media (forced-colors:active) {
-  #project-form:has(#idea:focus-visible) {outline-color:Highlight}
   :is(.action-secondary,.sv-planner__button:not(.sv-planner__button--primary),#project-form,.top .nav-trigger) {
     background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none;
   }
   :is(.action-primary,.sv-planner__button--primary,.top .contact,.send) {background:Highlight;color:HighlightText;border:1px solid Highlight}
   .top {background:Canvas;color:CanvasText;border:1px solid ButtonBorder;backdrop-filter:none}
+}
+
+@media (hover:hover) {
+  body a[href]:not(:is(.action,.brand,.skip,[aria-current],[aria-haspopup="dialog"])):hover {color:var(--lime)}
+}
+:where(a,button,summary,[tabindex]):focus:not(:focus-visible) {outline:none}
+@media (forced-colors:active) {
+  #project-form:focus-within {outline:2px solid Highlight}
 }

@@ -19,7 +19,9 @@ export default function ScrollHandles() {
     const root = document.documentElement;
     root.classList.add('edge-scroll');
     let frame = 0, sequence = 0;
+    let visible = false;
     const refresh = () => {
+      if (!visible) return;
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; redraw(n => n + 1); });
     };
     function inspect(event: PointerEvent | FocusEvent) {
@@ -50,9 +52,10 @@ export default function ScrollHandles() {
         do { id = 'savtech-scroll-' + (++sequence); } while (document.getElementById(id));
         next.node.id = id;
       }
+      visible = Boolean(next);
       setRegion(previous => previous?.node === next?.node && previous?.vertical === next?.vertical ? previous : next);
     }
-    const hide = () => { if (!drag.current) setRegion(null); };
+    const hide = () => { if (!drag.current) { visible = false; setRegion(null); } };
     document.addEventListener('pointermove', inspect, { passive: true });
     document.addEventListener('focusin', inspect);
     document.addEventListener('pointerleave', hide);

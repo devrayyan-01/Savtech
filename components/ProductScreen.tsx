@@ -85,13 +85,14 @@ export default function ProductScreen({ product, alt, ...props }: Props) {
 
   return <>
     <div className={styles.capture}>
-      <ThemedPicture image={product.image} alt={alt} width={product.imageWidth} height={product.imageHeight} {...props} />
+      <a ref={trigger} className={styles.previewLink} href={product.image} aria-label={`View ${product.name} full size`} aria-haspopup="dialog" onClick={event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        open();
+      }}>
+        <ThemedPicture image={product.image} alt={alt} width={product.imageWidth} height={product.imageHeight} {...props} />
+      </a>
     </div>
-    <a ref={trigger} className={styles.expand} href={product.image} aria-haspopup="dialog" onClick={event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      open();
-    }}>{product.slug === 'vision' ? 'Expand preview' : 'Expand dashboard'}</a>
     <div className={styles.mobileDetails} aria-label={`${product.name} dashboard details`}>
       {details.length > 1 && <div className={styles.detailChoices} aria-label="Choose dashboard detail">
         {details.map((detail, index) => <button key={detail.className} type="button" aria-pressed={detailIndex === index} onClick={() => setDetailIndex(index)}>{product.slug === 'sav-live' ? (index ? 'Agent handoff' : 'Conversation') : (index ? 'Why matched' : 'Shortlist')}</button>)}

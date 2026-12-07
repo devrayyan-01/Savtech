@@ -16,18 +16,17 @@ def verify(browser, base, width, height):
     descriptions = section.locator("dd").evaluate_all("items => items.map(e => e.firstChild.textContent.trim())")
     lane = scene.locator("[data-side]")
     caption = scene.locator("p")
-    work = scene.get_by_role("link")
+    assert scene.get_by_role("link").count() == 0
+    browse = section.get_by_role("button", name="Browse all services")
+    button = browse.bounding_box()
+    heading = section.get_by_role("heading", name="Services.").bounding_box()
+    assert button["height"] >= 44 and button["x"] >= heading["x"] + heading["width"] - 1
+    assert button["x"] + button["width"] <= width
     work_paths = (
         "/portfolio/studio-website", "/portfolio/mobile-booking",
         "/portfolio/object-store", "/portfolio/morrow-identity",
         "/products/erp", "/portfolio/appointment-journey",
         "/products/vision", "/portfolio/release-pipeline",
-    )
-    work_labels = (
-        "See the Studio Website", "See the Mobile Booking screens",
-        "See the Object Store storefront", "See the Morrow packaging",
-        "See Sav Tech ERP", "See the Appointment Journey",
-        "See the Object Detection System", "See the Release Pipeline",
     )
     assert len(names) == 8
     section.evaluate("e => e.scrollIntoView({behavior:'instant'})")
@@ -53,13 +52,13 @@ def verify(browser, base, width, height):
                           : Math.abs(new DOMMatrix(getComputedStyle(span).transform).m41)>=span.offsetWidth-.5);
         }""", arg=[expected_glow,names[index],visible], timeout=4500)
         if not visible:
-            assert work.count() == 0
             return
-        work.wait_for(state="visible")
-        assert work.count() == 1
-        assert work.get_attribute("href") == work_paths[index]
-        assert work.inner_text() == work_labels[index]
-        assert work.is_visible()
+        assert caption.evaluate("""el => {
+            const box = el.getBoundingClientRect();
+            const mark = el.parentElement.querySelector('img').getBoundingClientRect();
+            return Math.abs(box.left + box.width / 2 - mark.left - mark.width / 2) < 1 &&
+                getComputedStyle(el).textAlign === 'center';
+        }""")
         assert lane.get_attribute("aria-hidden") is None
         assert section.locator("dl").get_attribute("inert") is not None
         assert lane.get_attribute("data-side") == ("right" if index % 2 == 0 else "left")
@@ -111,7 +110,7 @@ def verify(browser, base, width, height):
     assert section.locator("dl").get_attribute("inert") is None
     assert section.locator("dl a").count() == len(names)
     assert [link.get_attribute("href") for link in section.locator("dl a").all()] == list(work_paths)
-    assert section.locator("dl a").all_text_contents() == list(work_labels)
+    assert section.locator("dt a").all_text_contents() == names
     page.close()
 
 

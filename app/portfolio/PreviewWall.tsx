@@ -6,6 +6,7 @@ export default function PreviewWall({ entry, side, label }: { entry: PortfolioEn
   const id = useId();
   const canvas = useRef<HTMLCanvasElement>(null);
   const left = side === 'left';
+  const preview = '/assets/walls/' + entry.image.split('/').pop();
 
   useEffect(() => {
     const element = canvas.current;
@@ -14,35 +15,40 @@ export default function PreviewWall({ entry, side, label }: { entry: PortfolioEn
     if (!context) return;
     const image = new Image();
     let disposed = false;
+    let lastWidth = 0, lastHeight = 0;
     function draw() {
       if (disposed || !element || !context || !image.naturalWidth) return;
-      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5);
       const width = Math.round(element.clientWidth * scale);
       const height = Math.round(element.clientHeight * scale);
-      if (!width || !height) return;
+      if (!width || !height || (width === lastWidth && height === lastHeight)) return;
+      lastWidth = width;
+      lastHeight = height;
       element.width = width;
       element.height = height;
       const crop = Math.min(image.naturalWidth / width, image.naturalHeight / height);
       const sx = (image.naturalWidth - crop * width) / 2;
       const sy = (image.naturalHeight - crop * height) / 2;
-      // Render once per size. Each pixel column follows the curvature of the wall.
-      for (let x = 0; x < width; x++) {
+      // Sample the curve in strips from the decorative thumbnail.
+      const step = Math.max(1, Math.ceil(width / 128));
+      for (let x = 0; x < width; x += step) {
         const depth = left ? x / width : 1 - x / width;
         const curve = Math.min(1, depth / .8);
         const inset = height * .31 * curve * curve * (3 - 2 * curve);
         const u = x / width;
         const sample = left ? u * u : 1 - (1 - u) ** 2;
-        const sampleWidth = (left ? 2 * u : 2 * (1 - u)) + 1 / width;
-        context.drawImage(image, sx + sample * width * crop, sy, sampleWidth * crop, crop * height,
-          x, inset - height * .025, 1, height * 1.05 - 2 * inset);
+        const end = Math.min(1, (x + step) / width);
+        const sampleEnd = left ? end * end : 1 - (1 - end) ** 2;
+        context.drawImage(image, sx + sample * width * crop, sy, (sampleEnd - sample) * width * crop, crop * height,
+          x, inset - height * .025, step, height * 1.05 - 2 * inset);
       }
     }
     image.onload = draw;
-    image.src = entry.image;
+    image.src = preview;
     const resize = new ResizeObserver(draw);
     resize.observe(element);
     return () => { disposed = true; image.onload = null; resize.disconnect(); };
-  }, [entry.image, left]);
+  }, [preview, left]);
 
   return <div className={left ? styles.leftWall : styles.rightWall} aria-hidden="true"
     style={{clipPath:`url(#${id})`}}>
@@ -52,7 +58,7 @@ export default function PreviewWall({ entry, side, label }: { entry: PortfolioEn
           : 'M1 0 C.72 0 .54 .31 .2 .31 H0 V.69 H.2 C.54 .69 .72 1 1 1Z'}/>
       </clipPath></defs>
     </svg>
-    <img src={entry.image} alt="" draggable="false"/>
+    <img src={preview} decoding="async" alt="" draggable="false"/>
     <canvas ref={canvas}/>
     <span className={styles.wallLabel}>{label}</span>
   </div>;
