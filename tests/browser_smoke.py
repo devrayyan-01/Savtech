@@ -224,6 +224,11 @@ def check_routes(browser, url, shots):
         page.goto(url, wait_until="load")
         # Navigate through the site's real product link instead of typing the URL.
         gallery_link = page.locator('#work a[href="/products/sav-live"]').first
+        gallery = page.locator("#work")
+        for _ in range(gallery.locator("[data-product]").count()):
+            if gallery_link.is_visible():
+                break
+            gallery.get_by_role("button", name="Next work").click()
         gallery_link.focus()
         page.keyboard.press("Enter")
         page.wait_for_url("**/products/sav-live")
@@ -476,13 +481,15 @@ def check_showcase(browser, url):
                 gallery.get_by_role("button",name=name).click()
                 page.wait_for_function("s=>document.querySelector('#work').dataset.activeProduct!==s",arg=before)
             page.emulate_media(reduced_motion="reduce")
-            links = gallery.locator("[data-product] a")
-            links.last.wait_for(state="visible")
-            assert links.count() == gallery.locator('[data-product]').count()
-            for link in links.all():
-                link.focus()
-                assert 0 < link.bounding_box()["x"] + link.bounding_box()["width"]/2 < width
-            expected = links.last.get_attribute("href")
+            active_link = gallery.locator("[data-active=true] a")
+            active_link.focus()
+            last_link = gallery.locator("[data-product] a").last
+            for _ in range(gallery.locator("[data-product]").count()):
+                if last_link.is_visible():
+                    break
+                page.keyboard.press("ArrowRight")
+            assert last_link.evaluate("e => e === document.activeElement")
+            expected = last_link.get_attribute("href")
             page.keyboard.press("Enter")
             page.wait_for_url("**" + expected)
             page.goto(url, wait_until="load")

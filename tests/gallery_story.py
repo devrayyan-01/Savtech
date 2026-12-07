@@ -70,9 +70,16 @@ with sync_playwright() as playwright:
 
     page.emulate_media(reduced_motion="reduce")
     assert dots.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'none')")
-    page.wait_for_function("document.querySelectorAll('#work [data-product][aria-hidden=false]').length === 10")
-    assert gallery.locator("[data-story-frame]").evaluate("el => getComputedStyle(el).position") != "sticky"
-    assert gallery.locator("[data-product] a:visible").count() == 10
+    for width, height, motion in [(390, 844, "reduce"), (1366, 550, "no-preference"), (740, 390, "no-preference")]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.emulate_media(reduced_motion=motion)
+        assert mark.is_visible(), "The homepage S disappeared in the compact or reduced-motion layout"
+        assert gallery.locator("[data-story-frame]").evaluate("el => getComputedStyle(el).position") != "sticky"
+        gallery.get_by_role("button", name="Previous work").click()
+        gallery.get_by_role("button", name="Next work").click()
+        active = gallery.locator("[data-product][aria-hidden=false]")
+        assert active.count() == 1 and active.locator("a").is_visible()
+        assert active.locator("picture img").is_visible()
 
     static = browser.new_page(java_script_enabled=False)
     static.goto(url + "/#work")

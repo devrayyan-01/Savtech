@@ -52,8 +52,8 @@ export default function PortfolioGallery() {
       chapters.forEach((chapter, i) => {
         const selected = i === index;
         chapter.dataset.active = String(selected);
-        chapter.setAttribute('aria-hidden', String(!preference.matches && !selected));
-        links[i].tabIndex = preference.matches || selected ? 0 : -1;
+        chapter.setAttribute('aria-hidden', String(!selected));
+        links[i].tabIndex = selected ? 0 : -1;
       });
       if (pendingFocus === index) {
         links[index].focus({ preventScroll: true });
@@ -97,8 +97,7 @@ export default function PortfolioGallery() {
       const target = Math.max(0, Math.min(count - 1, index));
       targetIndex = target;
       if (preference.matches) {
-        chapters[target].scrollIntoView({ block: 'center', behavior: 'instant' });
-        select(target);
+        render(target / Math.max(1, count - 1));
         return;
       }
       const top = section!.getBoundingClientRect().top + scrollY;
@@ -172,11 +171,8 @@ export default function PortfolioGallery() {
     function setup() {
       transition?.kill();
       passage?.kill();
-      active = -1;
-      select(0);
       if (preference.matches) {
-        chapters.forEach(chapter => chapter.removeAttribute('style'));
-        visibleChapters.fill(true);
+        render(Math.max(0, active) / Math.max(1, count - 1));
         return;
       }
       gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);

@@ -82,15 +82,12 @@
   .allWork { align-self:flex-start; }
 }
 @media (prefers-reduced-motion:reduce), (max-height:36rem), (max-width:50rem) and (max-height:40rem) {
-  .story[data-ready] .scene { height:auto; display:grid; gap:2.5rem; padding-block:2rem; perspective:none; }
-  .story[data-ready] .orbitCore { display:none; }
-  .story[data-ready] .chapter { position:relative; display:grid; gap:1.25rem; padding-top:2rem; border-top:1px solid var(--line); pointer-events:auto; }
-  .story[data-ready] .copy { position:relative; top:auto; left:auto; width:auto; opacity:1; visibility:visible; transform:none; pointer-events:auto; text-align:left; }
-  .story[data-ready] .detail { margin-inline:0; }
-  .story[data-ready] .previewSlot { position:relative; top:auto; left:auto; width:100%; opacity:1; transform:none; will-change:auto; }
-  .story[data-ready] .chapter .previewSlot { mask-image:none; }
-  .story[data-ready] .glassFrame img { max-height:none; }
-  .story[data-ready] .progress { display:none; }
+  .story[data-ready] .scene { height:clamp(23rem,42vw,43rem); }
+  .story[data-ready] .previewSlot { will-change:auto; }
+  @media (max-width:800px) {
+    .story[data-ready] .scene { height:max(38rem,95vw); }
+    .story[data-ready] .glassFrame img { max-height:18rem; }
+  }
 }
 /* Server rendered cards stay available without script or before hydration. */
 .story:not([data-ready]) .scene { height:auto; display:grid; gap:2.5rem; padding-block:2rem; perspective:none; }
