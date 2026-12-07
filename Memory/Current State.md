@@ -53,3 +53,7 @@ The product heroes lead with potential time savings for their own workflows. The
 The Candidate Sourcing and Backlink Automation artwork uses fictional candidate and publisher records inside the dashboard previews. Source product documentation informed the workflows and technology stacks. The render source is scripts/render_product_dashboards.py.
 
 The two rendered dashboards include their workspace sidebars and active destinations. The ERP image uses its native wide proportions in the homepage and portfolio. The restore point before the five December 8 portfolio usability upgrades is tagged `before-portfolio-usability-upgrades`.
+
+All six product pages open their original artwork in a zoomable viewer. On phones the overview is paired with a detail crop. Candidate Sourcing switches between the shortlist and match evidence, and Sav Live between the conversation and agent handoff. The portfolio deck has a native project selector alongside its arrows. The service reveal links its settled title to a matching project, with a static list available for keyboard navigation and reduced motion.
+
+Showcase frames use shared dark-glass tokens. Long-form project sections and the planner use an opaque reading surface. Product and design detail CTAs open the planner with an editable reference and preselected service from the portfolio catalogue. The inquiry store saves the visitor’s reference and selected services with their brief.

@@ -6,6 +6,7 @@ export function listenForSteps(element: HTMLElement, step: (direction: number) =
   let touchHandled = false;
 
   function wheel(event: WheelEvent) {
+    if (event.target instanceof HTMLSelectElement) return;
     if (!event.cancelable || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const now = performance.now();
     const direction = Math.sign(event.deltaY);
@@ -16,6 +17,7 @@ export function listenForSteps(element: HTMLElement, step: (direction: number) =
     lastWheel = now;
   }
   function start(event: TouchEvent) {
+    if (event.target instanceof HTMLSelectElement) { touchStart = undefined; return; }
     touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
     touchHandled = false;
   }

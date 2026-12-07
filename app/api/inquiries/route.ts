@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { SERVICES } from '../../../components/planner-services.js';
 
 export const runtime = 'nodejs';
 
@@ -62,8 +63,12 @@ export async function POST(request: Request) {
     const name = field(data.name, 120);
     const email = field(data.email, 254);
     const brief = field(data.brief, 4000);
+    const reference = data.reference === undefined ? undefined : field(data.reference, 120);
+    const services = data.services === undefined ? undefined : data.services;
     if (!name || !brief || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return response(400, { error: 'Enter your name, a valid email, and a project brief.' });
+    if (reference === null || (services !== undefined && (!Array.isArray(services) || services.length > SERVICES.length || services.some(service => !SERVICES.includes(service)) || new Set(services).size !== services.length)))
+      return response(400, { error: 'Invalid project reference or services.' });
 
     const now = Date.now();
     for (const [key, record] of calls) if (record.expires <= now) calls.delete(key);
@@ -77,7 +82,7 @@ export async function POST(request: Request) {
     if (directory === publicDirectory || directory.startsWith(publicDirectory + path.sep))
       throw new Error('Inquiry storage must be outside public assets.');
     await mkdir(directory, { recursive: true, mode: 0o700 });
-    await writeFile(path.join(directory, `${now}-${randomUUID()}.json`), JSON.stringify({ name, email, brief, receivedAt: new Date(now).toISOString() }), { flag: 'wx', mode: 0o600 });
+    await writeFile(path.join(directory, `${now}-${randomUUID()}.json`), JSON.stringify({ name, email, brief, ...(reference ? { reference } : {}), ...(services ? { services } : {}), receivedAt: new Date(now).toISOString() }), { flag: 'wx', mode: 0o600 });
     return response(201, { ok: true });
   } catch (error) {
     const known = error as { status?: number; message?: string };

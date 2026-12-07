@@ -80,6 +80,7 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
   const ordinal = (n: number) => String(n + 1).padStart(2, '0');
   return <article className={styles.gallery} aria-label="Portfolio gallery"
     onKeyDown={event => {
+      if (event.target instanceof HTMLSelectElement) return;
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
       if (!event.repeat) flip(event.key === 'ArrowRight' ? 1 : -1);
@@ -126,7 +127,18 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
         <h2 className={count > 1 ? styles.compactTitle : undefined}>{entry.title}</h2>
       </div>
       {count > 1 && <div className={styles.controls}>
-        <button type="button" className="action action-primary" aria-label="Previous project" onClick={() => flip(-1)}><HoverIcon name="left"/></button>
+        <label className={styles.jump}>Jump to project
+          <select aria-label="Jump to project" value={entry.id} onChange={event => {
+            const next = entries.findIndex(item => item.id === event.target.value);
+            if (next < 0) return;
+            setTurn(null);
+            locked.current = false;
+            setIndex(next);
+          }}>
+            {entries.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
+          </select>
+        </label>
+        <button type="button" className="action action-secondary" aria-label="Previous project" onClick={() => flip(-1)}><HoverIcon name="left"/></button>
         <button type="button" className="action action-primary" aria-label="Next project" onClick={() => flip(1)}><HoverIcon name="right"/></button>
       </div>}
     </div>

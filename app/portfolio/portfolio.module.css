@@ -48,7 +48,7 @@
 }
 .face,.reverse {position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden}
 .reverse {transform:rotateY(180deg)}
-.art {display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;min-width:0;min-height:0;border-radius:.35rem}
+.art {display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;min-width:0;min-height:0;padding:clamp(.15rem,.34vw,.35rem);border:1px solid var(--showcase-edge);border-radius:.55rem;background:var(--showcase-glass);box-shadow:var(--showcase-reflection)}
 .scene[data-direction="1"] {--angle:180deg;--mid:78deg;--shift:-3%}
 .scene[data-direction="-1"] {--angle:-180deg;--mid:-78deg;--shift:3%}
 .scene[data-direction] .sheet {animation:turn 540ms cubic-bezier(.44,.03,.24,1) both}
@@ -73,6 +73,11 @@
 .open:hover {color:var(--lime)}
 .face:focus-visible {outline:2px solid var(--lime);outline-offset:3px}
 .controls {display:flex;align-items:center;gap:.55rem}
+.jump {position:relative;display:inline-flex;align-items:center;gap:.65rem;min-height:2.875rem;padding:0 1rem;margin-right:.2rem;border:1px solid var(--line);border-radius:2rem;color:var(--ink);background:var(--reading-surface);font-size:.875rem;font-weight:550}
+.jump::after {content:"";width:.4rem;height:.4rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-.1rem) rotate(45deg)}
+.jump select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit;color:var(--ink);background:var(--reading-surface)}
+.jump:focus-within {outline:2px solid var(--ink);outline-offset:3px}
+.jump:hover {border-color:var(--quiet)}
 .controls button {width:2.875rem;height:2.875rem;padding:0;cursor:pointer}
 .controls svg {width:1.35rem;height:1.35rem}
 @media(min-width:46.001rem){
@@ -93,5 +98,6 @@
   .scene[data-direction] :is(.sheet,.walls,.leftWall,.rightWall) {animation:none}
 }
 @media(forced-colors:active){
+  .art {border-color:CanvasText;background:Canvas;box-shadow:none}
   .controls button {border:1px solid ButtonText}
 }

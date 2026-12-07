@@ -29,7 +29,15 @@ test('App Router inquiry endpoint validates, bounds, and stores private records'
   const record = JSON.parse(await readFile(path.join(directory, files[0]), 'utf8'));
   assert.deepEqual({ name: record.name, email: record.email, brief: record.brief }, { name: 'Ada', email: 'ada@example.com', brief: 'Need an app' });
   assert.ok(record.receivedAt);
-  for (let n = 0; n < 4; n++) assert.equal((await post({ name: 'Ada', email: 'ada@example.com', brief: 'Need an app' })).status, 201);
+  assert.equal(record.reference, undefined);
+  assert.equal(record.services, undefined);
+  const productResult = await post({ name: 'Ada', email: 'ada@example.com', brief: 'Need purchase approvals', reference: 'Our ERP inspiration', services: ['Custom Software'] });
+  assert.equal(productResult.status, 201);
+  const productFiles = await readdir(directory);
+  const productRecords = await Promise.all(productFiles.map(async file => JSON.parse(await readFile(path.join(directory, file), 'utf8'))));
+  assert.ok(productRecords.some(item => item.reference === 'Our ERP inspiration' && item.services?.[0] === 'Custom Software' && item.brief === 'Need purchase approvals'));
+  assert.equal((await post({ name: 'Ada', email: 'ada@example.com', brief: 'Need help', services: ['Unknown service'] })).status, 400);
+  for (let n = 0; n < 3; n++) assert.equal((await post({ name: 'Ada', email: 'ada@example.com', brief: 'Need an app' })).status, 201);
   assert.equal((await post({ name: 'Ada', email: 'ada@example.com', brief: 'Need an app' })).status, 429);
   assert.equal((await readdir(directory)).length, 5);
 });

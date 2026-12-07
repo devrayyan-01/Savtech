@@ -10,11 +10,25 @@ def verify(browser, base, width, height):
     section = page.locator("#services")
     scene = section.locator("[data-service-mark]")
     scene.wait_for(state="visible")
+    page.wait_for_function("document.querySelector('#work')?.dataset.ready && !document.documentElement.dataset.intro")
     page.evaluate("document.fonts.ready")
     names = section.locator("dt").all_text_contents()
-    descriptions = section.locator("dd").all_text_contents()
+    descriptions = section.locator("dd").evaluate_all("items => items.map(e => e.firstChild.textContent.trim())")
     lane = scene.locator("[data-side]")
     caption = scene.locator("p")
+    work = scene.get_by_role("link")
+    work_paths = (
+        "/portfolio/studio-website", "/portfolio/mobile-booking",
+        "/portfolio/object-store", "/portfolio/morrow-identity",
+        "/products/erp", "/portfolio/appointment-journey",
+        "/products/vision", "/portfolio/release-pipeline",
+    )
+    work_labels = (
+        "See the Studio Website", "See the Mobile Booking screens",
+        "See the Object Store storefront", "See the Morrow packaging",
+        "See Sav Tech ERP", "See the Appointment Journey",
+        "See the Object Detection System", "See the Release Pipeline",
+    )
     assert len(names) == 8
     section.evaluate("e => e.scrollIntoView({behavior:'instant'})")
     page.mouse.move(width * .6, height * .55)
@@ -39,7 +53,15 @@ def verify(browser, base, width, height):
                           : Math.abs(new DOMMatrix(getComputedStyle(span).transform).m41)>=span.offsetWidth-.5);
         }""", arg=[expected_glow,names[index],visible], timeout=4500)
         if not visible:
+            assert work.count() == 0
             return
+        work.wait_for(state="visible")
+        assert work.count() == 1
+        assert work.get_attribute("href") == work_paths[index]
+        assert work.inner_text() == work_labels[index]
+        assert work.is_visible()
+        assert lane.get_attribute("aria-hidden") is None
+        assert section.locator("dl").get_attribute("inert") is not None
         assert lane.get_attribute("data-side") == ("right" if index % 2 == 0 else "left")
         assert caption.inner_text() == descriptions[index]
         layout = lane.evaluate("""e => {
@@ -86,6 +108,10 @@ def verify(browser, base, width, height):
     scene.wait_for(state="hidden")
     assert section.locator("dl").bounding_box()["height"] > 200
     assert section.locator("dt:visible").count() == len(names)
+    assert section.locator("dl").get_attribute("inert") is None
+    assert section.locator("dl a").count() == len(names)
+    assert [link.get_attribute("href") for link in section.locator("dl a").all()] == list(work_paths)
+    assert section.locator("dl a").all_text_contents() == list(work_labels)
     page.close()
 
 
@@ -93,6 +119,21 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="msedge")
     for width,height in ((1440,850),(768,600),(740,390),(390,850),(320,568)):
         verify(browser, sys.argv[1].rstrip("/"), width, height)
+    page = browser.new_page(viewport={"width":1280,"height":800})
+    page.goto(sys.argv[1].rstrip("/") + "/#services")
+    browse = page.get_by_role("button", name="Browse all services")
+    browse.wait_for(state="visible")
+    browse.focus()
+    page.keyboard.press("Enter")
+    assert page.locator("#services dl a:visible").count() == 8
+    assert page.evaluate("document.activeElement.getAttribute('href')") == "/portfolio/studio-website"
+    page.close()
+    no_script = browser.new_context(java_script_enabled=False)
+    page = no_script.new_page()
+    page.goto(sys.argv[1].rstrip("/") + "/#services")
+    assert page.locator("#services dl a:visible").count() == 8
+    assert page.locator("#services [data-service-mark]:visible").count() == 0
+    no_script.close()
     page = browser.new_page(viewport={"width":1280,"height":800})
     for path, target in (("/products/sav-live","[data-segment]"),("/services-preview/chapters","[data-artwork]")):
         page.goto(sys.argv[1].rstrip("/") + path)

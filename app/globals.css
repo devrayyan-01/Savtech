@@ -15,6 +15,10 @@
   color-scheme: dark;
   --ground: #090d08; --forest: #20271c; --lime: #bff052; --ink: #e8e9e1;
   --paper: #e8e9e1; --quiet: #bdc9b0; --line: #36462b;
+  --reading-surface:#0c100d;
+  --showcase-glass:linear-gradient(145deg,#daeacc14,transparent 46%),#192018ad;
+  --showcase-edge:#c7d7bd4d;
+  --showcase-reflection:inset 0 1px #eff7eb30,0 .6rem 1.8rem #0003;
   --edge: clamp(20px, 5.2vw, 88px);
   --design-art-inset:3%;
   background: var(--ground); color: var(--ink); font-family: Space, Arial, sans-serif;

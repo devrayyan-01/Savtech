@@ -212,6 +212,14 @@ def check_routes(browser, url, shots):
             assert preview.evaluate("""img => img.naturalWidth === Number(img.getAttribute('width'))
                 && img.naturalHeight === Number(img.getAttribute('height'))"""), slug
             assert preview.evaluate("img => img.parentElement.querySelector('source') === null && img.complete")
+            expand = page.get_by_role("link", name="Expand preview" if slug == "vision" else "Expand dashboard")
+            assert expand.get_attribute("href") == "/assets/" + expected_asset
+            expand.click()
+            viewer = page.get_by_role("dialog", name=title + " dashboard viewer")
+            viewer.get_by_role("button", name="View at original resolution").click()
+            assert viewer.locator("img").evaluate("img => Math.abs(img.width - img.naturalWidth) < 1")
+            page.keyboard.press("Escape")
+            assert expand.evaluate("el => el === document.activeElement")
             assert page.locator('figure table, figure dl').count() == 0
             logos = page.locator("main header ul li img")
             assert logos.count() == 5
@@ -351,6 +359,7 @@ def check_planner_and_contact(browser, url, inquiry_dir, shots):
         page.locator('#project-form [name="idea"]').fill(idea)
         page.locator('#project-form button[type="submit"]').click()
         dialog = page.locator("dialog.sv-planner")
+        dialog.wait_for(state="visible")
         assert dialog.is_visible(), "Planner did not open"
         assert "Step 2 of 3" in dialog.locator(".sv-planner__step").inner_text()
         dialog.locator('textarea[name="answer"]').fill("Track task submissions and feedback")
@@ -393,6 +402,53 @@ def check_planner_and_contact(browser, url, inquiry_dir, shots):
             created = set(inquiry_dir.glob("*.json")) - before
             assert len(created) == 1, "Direct inquiry was not saved once"
         screenshot(page, shots, "contact")
+        for slug, title, service in (
+            ("trivio", "Trivio", "Custom Software"),
+            ("sav-live", "Sav Live", "Web Development"),
+            ("erp", "Sav Tech ERP", "Custom Software"),
+            ("vision", "Object Detection System", "AI & Automation"),
+            ("candidate-sourcing", "Candidate Sourcing System", "Custom Software"),
+            ("backlink-automation", "Backlink Automation System", "Branding & Growth Marketing"),
+        ):
+            page.goto(f"{url}/products/{slug}", wait_until="load")
+            page.get_by_role("button", name="Plan a similar project").click()
+            assert dialog.locator('input[name="reference"]').input_value() == title
+            assert dialog.locator('textarea[name="idea"]').input_value() == ""
+            service_select = dialog.get_by_role("combobox", name="Service", exact=True)
+            assert service_select.input_value() == service
+            if slug == "trivio":
+                service = "UI/UX Design"
+                service_select.select_option(label=service)
+            dialog.locator('input[name="reference"]').fill(f"Our {title} reference")
+            dialog.locator('textarea[name="idea"]').fill("We need a workflow for our team.")
+            dialog.get_by_role("button", name="Add project details").click()
+            dialog.get_by_role("button", name="See your plan").click()
+            assert dialog.get_by_label(service).is_checked()
+            assert dialog.locator('input[name="reference"]').input_value() == f"Our {title} reference"
+            if slug == "erp" and inquiry_dir is not None:
+                before = set(inquiry_dir.glob("*.json"))
+                dialog.locator('textarea[name="brief"]').fill("We need purchase approvals for two warehouses.")
+                dialog.get_by_role("button", name="Send to Savtech").click()
+                dialog.locator('input[name="name"]').fill("Product CTA Test")
+                dialog.locator('input[name="email"]').fill("product@example.test")
+                dialog.get_by_role("button", name="Send inquiry").click()
+                dialog.get_by_text("Your inquiry was sent.", exact=False).wait_for()
+                created = set(inquiry_dir.glob("*.json")) - before
+                assert len(created) == 1, "Product inquiry was not saved once"
+                record = json.loads(next(iter(created)).read_text(encoding="utf-8"))
+                assert record["reference"] == "Our Sav Tech ERP reference"
+                assert record["services"][0] == "Custom Software"
+                assert "purchase approvals" in record["brief"]
+            dialog.get_by_role("button", name="Close planner").click()
+        page.goto(f"{url}/portfolio/morrow-identity", wait_until="load")
+        page.get_by_role("button", name="Plan a similar project").click()
+        assert dialog.locator('input[name="reference"]').input_value() == "Morrow Identity"
+        assert dialog.locator('textarea[name="idea"]').input_value() == ""
+        dialog.locator('textarea[name="idea"]').fill("We need a new identity for our bakery.")
+        dialog.get_by_role("button", name="Add project details").click()
+        dialog.get_by_role("button", name="See your plan").click()
+        assert dialog.get_by_label("Branding & Growth Marketing").is_checked()
+        dialog.get_by_role("button", name="Close planner").click()
     finally:
         page.close()
 

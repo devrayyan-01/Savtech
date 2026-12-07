@@ -7,6 +7,7 @@ import StackLogo from '../../../components/StackLogo';
 import ScrollMain from '../../../components/ScrollMain';
 import ProductScreen from '../../../components/ProductScreen';
 import styles from './product.module.css';
+import { portfolioEntries } from '../../../lib/portfolio';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,6 +28,7 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
   const index = products.indexOf(product);
   const next = products[(index + 1) % products.length];
+  const inquiry = portfolioEntries.find(entry => entry.id === product.slug);
 
   const benefit = product.benefit;
   const savedSeconds = benefit.beforeSeconds - benefit.afterSeconds;
@@ -53,7 +55,7 @@ export default async function ProductPage({ params }: Props) {
         </div>
         <figure className={styles.visual}>
           <ProductScreen product={product} alt={`${product.name} dashboard. ${product.caption}.`} />
-          <figcaption><span>{product.caption}</span><a href={product.image}>View full-size image</a></figcaption>
+          <figcaption>{product.caption}</figcaption>
         </figure>
       </header>
       <section className={styles.workflow} aria-labelledby="benefits-title">
@@ -73,7 +75,7 @@ export default async function ProductPage({ params }: Props) {
         <p className={styles.eyebrow}>Your next project</p>
         <h2 id="project-cta-title">Have a problem like this to solve<span>?</span></h2>
         <div className={styles.actions}>
-          <button type="button" data-plan={product.detail} className="action action-primary">Plan a project</button>
+          <button type="button" data-plan="" data-plan-reference={inquiry?.title} data-plan-service={inquiry?.service} className="action action-primary">Plan a similar project</button>
           <button type="button" data-contact className="action action-secondary">Contact the agency</button>
         </div>
       </section>

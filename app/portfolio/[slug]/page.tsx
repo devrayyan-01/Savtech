@@ -55,6 +55,7 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
           {design.detail.notes.map(note => <p key={note}>{note}</p>)}
         </section>
       </div>
+      <button type="button" data-plan="" data-plan-reference={design.title} data-plan-service={design.service} className="action action-primary">Plan a similar project</button>
       <Link href="/portfolio" className={styles.more}>Explore more work</Link>
     </article>
   </main>;

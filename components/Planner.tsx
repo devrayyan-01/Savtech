@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { PROJECTS, SERVICES, recommend, type ProjectSlug } from './planner-recommend';
 import HoverIcon from './HoverIcon';
+import { formatProjectBrief } from './product-inquiry';
 
 type Step = 'idea' | 'question' | 'plan' | 'contact';
 type Mode = 'plan' | 'contact';
@@ -18,6 +19,8 @@ export default function Planner() {
   const [brief, setBrief] = useState('');
   const [services, setServices] = useState<string[]>([]);
   const [project, setProject] = useState<ProjectSlug | null>(null);
+  const [reference, setReference] = useState('');
+  const [preferredService, setPreferredService] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState('');
@@ -49,6 +52,8 @@ export default function Planner() {
     setBrief(initial.slice(0, 4000));
     setServices([]);
     setProject(null);
+    setReference(nextMode === 'plan' ? (trigger.dataset.planReference || '').slice(0, 120) : '');
+    setPreferredService(nextMode === 'plan' && SERVICES.some(service => service === trigger.dataset.planService) ? trigger.dataset.planService || '' : '');
     setName('');
     setEmail('');
     setStatus('');
@@ -86,14 +91,14 @@ export default function Planner() {
 
   function showPlan() {
     const result = recommend(idea, answer);
-    setServices(result.services);
+    setServices(preferredService ? [preferredService, ...result.services.filter(service => service !== preferredService)].slice(0, 3) : result.services);
     setProject(result.project);
     setBrief(result.summary);
     setStep('plan');
   }
 
   function draft() {
-    return `Savtech project brief\n\n${brief.trim()}\n\nRecommended services: ${services.join(', ') || 'To discuss'}\n${project ? `Related work: ${PROJECTS[project].title} — ${PROJECTS[project].reason}` : ''}\n`;
+    return formatProjectBrief({ brief, reference, services, relatedWork: project ? `${PROJECTS[project].title} — ${PROJECTS[project].reason}` : undefined });
   }
 
   function download() {
@@ -116,7 +121,7 @@ export default function Planner() {
     try {
       const response = await fetch('/api/inquiries', {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: controller.signal,
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), brief: mode === 'contact' ? brief.trim() : draft() }),
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), brief: mode === 'contact' ? brief.trim() : draft(), ...(mode === 'plan' ? { reference: reference.trim(), services } : {}) }),
       });
       if (!response.ok) throw new Error('Send failed');
       if (!controller.signal.aborted) {
@@ -148,6 +153,12 @@ export default function Planner() {
         <p className="sv-planner__step" aria-live="polite">{step === 'contact' ? mode === 'contact' ? 'Get in touch' : 'Send your plan' : step === 'idea' ? 'Step 1 of 3 · Your idea' : step === 'question' ? 'Step 2 of 3 · Project details' : 'Step 3 of 3 · Review your brief'}</p>
         <h2 id="sv-planner-title">{heading}</h2><p className="sv-planner__intro">{intro}</p>
         {step === 'idea' && <form className="sv-planner__form" onSubmit={event => { event.preventDefault(); if (idea.trim()) setStep('question'); }}>
+          {preferredService && <label className="sv-planner__field"><span>Inspired by (edit freely)</span><input name="reference" type="text" maxLength={120} value={reference} onChange={event => setReference(event.target.value)} /></label>}
+          {preferredService && <label className="sv-planner__field"><span>Service</span>
+            <select name="service" value={preferredService} onChange={event => setPreferredService(event.target.value)}>
+              {SERVICES.map(service => <option key={service}>{service}</option>)}
+            </select>
+          </label>}
           <label className="sv-planner__field"><span>Your idea</span><textarea name="idea" placeholder="What would you like to build or improve?" rows={3} maxLength={2000} required value={idea} onChange={event => setIdea(event.target.value)} autoFocus /></label>
           <button className="sv-planner__button sv-planner__button--primary" type="submit">Add project details</button>
         </form>}
@@ -156,6 +167,7 @@ export default function Planner() {
           <div className="sv-planner__actions"><button className="sv-planner__button" type="button" onClick={() => setStep('idea')}>Back</button><button className="sv-planner__button sv-planner__button--primary" type="submit">See your plan</button></div>
         </form>}
         {step === 'plan' && <div className="sv-planner__plan">
+          {(reference || preferredService) && <label className="sv-planner__field"><span>Inspired by (edit freely)</span><input name="reference" type="text" maxLength={120} value={reference} onChange={event => setReference(event.target.value)} /></label>}
           {!services.length && <p className="sv-planner__match">We’ll discuss which services fit your brief.</p>}
           <h3>{services.length ? 'Recommended services' : 'Explore services'}</h3>
           <div className="sv-planner__services">{SERVICES.map(service => <label className="sv-planner__service" key={service}><input type="checkbox" value={service} checked={services.includes(service)} onChange={event => setServices(current => event.target.checked ? [...current, service] : current.filter(item => item !== service))} /><span>{service}</span></label>)}</div>
@@ -166,7 +178,7 @@ export default function Planner() {
         {step === 'contact' && <form className="sv-planner__form sv-planner__contact-fields" onSubmit={send}>
           <label className="sv-planner__field"><span>Your name</span><input name="name" autoComplete="name" placeholder="First and last name" type="text" maxLength={120} required value={name} onChange={event => setName(event.target.value)} disabled={sent} autoFocus /></label>
           <label className="sv-planner__field"><span>Email address</span><input name="email" autoComplete="email" placeholder="you@company.com" type="email" maxLength={254} required value={email} onChange={event => setEmail(event.target.value)} disabled={sent} /></label>
-          {mode === 'contact' ? <label className="sv-planner__field"><span>What can we help with?</span><textarea name="brief" placeholder="Tell us what you have in mind" rows={3} maxLength={4000} required value={brief} onChange={event => setBrief(event.target.value)} disabled={sent} /></label> : <p className="sv-planner__contact-summary">{brief}</p>}
+          {mode === 'contact' ? <label className="sv-planner__field"><span>What can we help with?</span><textarea name="brief" placeholder="Tell us what you have in mind" rows={3} maxLength={4000} required value={brief} onChange={event => setBrief(event.target.value)} disabled={sent} /></label> : <p className="sv-planner__contact-summary">{brief}{reference && <> <br />Inspired by: {reference}</>}{services.length > 0 && <> <br />Selected services: {services.join(', ')}</>}</p>}
           <div className="sv-planner__actions">{mode === 'plan' && <button className="sv-planner__button" type="button" onClick={() => setStep('plan')} disabled={sending || sent}>Edit plan</button>}<button className="sv-planner__button sv-planner__button--primary" type="submit" disabled={sending || sent}>Send inquiry</button></div>
           <p className="sv-planner__status" data-success={sent} role="status">{status}</p>
         </form>}

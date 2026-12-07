@@ -1,7 +1,5 @@
-export const SERVICES = [
-  'Web Development', 'Mobile Apps', 'E-commerce', 'Branding & Growth Marketing',
-  'Custom Software', 'UI/UX Design', 'AI & Automation', 'Cloud & DevOps',
-] as const;
+import { SERVICES } from './planner-services.js';
+export { SERVICES } from './planner-services.js';
 
 export const PROJECTS = {
   trivio: { title: 'Trivio', services: ['Custom Software'], signal: /\b(task boards?|project boards?|assign (work|tasks?)|task management|project management|review (submissions?|tasks?|work))\b/i, reason: 'Trivio organizes assigned work and reviews in a team workspace.' },
