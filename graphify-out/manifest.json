@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796341725.3239381,
-    "seen": 1796341735.7784402,
-    "ast_hash": "3c1b17a9d07aece84d013828d71a29dc",
+    "mtime": 1796668329.616249,
+    "seen": 1796668367.6414115,
+    "ast_hash": "00f71400126aae733d74091ae891cb13",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {

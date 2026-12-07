@@ -12,6 +12,11 @@ with sync_playwright() as playwright:
     page.goto(url, wait_until="load")
     gallery = page.locator("#work")
     page.wait_for_function("document.querySelector('#work')?.dataset.ready === 'true'")
+    intro_link = page.locator(".bridge a")
+    assert intro_link.get_attribute("href") == "#work", "Homepage introduction skipped the S spiral"
+    intro_link.click()
+    page.wait_for_url("**/#work")
+    assert page.get_by_role("group", name="Project previews").count() == 0
     assert gallery.get_by_role("heading", name="Our Portfolio").count() == 1
     assert gallery.locator("[data-product]").count() == 10
     assert gallery.locator("[data-product] img[src]").count() >= 10

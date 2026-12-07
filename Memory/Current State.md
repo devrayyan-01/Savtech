@@ -8,6 +8,8 @@ updated: 2026-12-04
 
 ## Verified state
 
+The homepage “View the showcase” link opens the scroll-driven portfolio spiral at `/#work`. “Explore all work” and the Portfolio tab open the separate full-page flip gallery at `/portfolio`.
+
 The Next.js production build and TypeScript check pass. Browser checks cover particle scattering and return, gallery movement and product navigation, four product routes, mobile layout, planner edits and downloads, and both inquiry paths. The inquiry checks used an isolated store.
 
 ## Integration

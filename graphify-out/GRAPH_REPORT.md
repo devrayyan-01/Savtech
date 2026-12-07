@@ -1,17 +1,17 @@
-# Graph Report - Savtech  (2026-12-04)
+# Graph Report - Savtech  (2026-12-07)
 
 ## Corpus Check
-- 40 files · ~14,422 words
+- 40 files · ~14,417 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 4)
 
 ## Summary
-- 237 nodes · 417 edges · 14 communities (11 shown, 3 thin omitted)
+- 237 nodes · 416 edges · 14 communities (11 shown, 3 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c592bfd1`
+- Built from commit: `d95dff3e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -108,16 +108,16 @@ Nodes (13): AgencyChapters(), advance(), position(), select(), sync(), chapters,
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `PortfolioGallery()` connect `PortfolioGallery.tsx` to `Planner.tsx`, `products/[slug]/page.tsx`, `PortfolioGallery.tsx`, `app/page.tsx`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `PortfolioGallery()` (e.g. with `onClick()` and `onDown()`) actually correct?**
   _`PortfolioGallery()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Planner.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11965811965811966 - nodes in this community are weakly interconnected._
 - **Why does `HoverIcon()` connect `Planner.tsx` to `ref_react`, `PortfolioGallery.tsx`, `PortfolioGallery.tsx`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `listenForSteps()` (e.g. with `move()` and `start()`) actually correct?**
   _`listenForSteps()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `products/[slug]/page.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
-- **Why does `HeaderNav()` connect `Planner.tsx` to `layout.tsx`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `listenForSteps()` connect `app/page.tsx` to `ref_react`, `PortfolioGallery.tsx`, `PortfolioGallery.tsx`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
