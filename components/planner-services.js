@@ -1,4 +1,3 @@
-export const SERVICES = [
-  'Web Development', 'Mobile Apps', 'E-commerce', 'Branding & Growth Marketing',
-  'Custom Software', 'UI/UX Design', 'AI & Automation', 'Cloud & DevOps',
-];
+import options from '../lib/inquiry-services.json' with { type: 'json' };
+
+export const SERVICES = options;

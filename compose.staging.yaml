@@ -1,12 +1,21 @@
 name: savtech-staging
 services:
+  inquiries:
+    image: savtech-inquiries:latest
+    pull_policy: never
+    restart: unless-stopped
+    volumes:
+      - staging-inquiries:/var/lib/savtech/inquiries
   web:
     image: savtech-web:latest
     pull_policy: never
     restart: unless-stopped
     init: true
-    volumes:
-      - staging-inquiries:/var/lib/savtech/inquiries
+    environment:
+      SAVTECH_INQUIRY_ORIGIN: http://inquiries
+    depends_on:
+      inquiries:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 20s

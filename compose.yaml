@@ -1,5 +1,13 @@
 name: savtech
 services:
+  inquiries:
+    image: savtech-inquiries:latest
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - inquiries:/var/lib/savtech/inquiries
   web:
     build:
       context: .
@@ -8,8 +16,11 @@ services:
         NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY: ${NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY:-}
     ports:
       - "127.0.0.1:${SAVTECH_PORT:-4390}:3000"
-    volumes:
-      - inquiries:/var/lib/savtech/inquiries
+    environment:
+      SAVTECH_INQUIRY_ORIGIN: http://inquiries
+    depends_on:
+      inquiries:
+        condition: service_healthy
     restart: unless-stopped
     init: true
     healthcheck:

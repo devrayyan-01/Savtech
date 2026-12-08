@@ -6,7 +6,7 @@ submission is enabled only with --inquiry-dir for that preview's isolated store.
 """
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import json
 import os
 from pathlib import Path
@@ -606,6 +606,34 @@ def check_mobile(browser, url, shots):
         page.close()
 
 
+@contextmanager
+def isolated_php(inquiries, log):
+    inquiries.mkdir(mode=0o700, parents=True, exist_ok=True)
+    php = shutil.which("php")
+    if php:
+        port = available_port()
+        address = f"127.0.0.1:{port}"
+        process = subprocess.Popen([php, "-S", address, "-t", str(ROOT / "backend" / "public")],
+                                   env={**os.environ, "SAVTECH_INQUIRY_DIR": str(inquiries)},
+                                   stdout=log, stderr=subprocess.STDOUT)
+        try:
+            yield f"http://{address}"
+        finally:
+            process.terminate()
+            process.wait(timeout=10)
+        return
+    container = subprocess.check_output([
+        "docker", "run", "--rm", "-d", "-p", "127.0.0.1::80",
+        "--mount", f"type=bind,source={inquiries},target=/var/lib/savtech/inquiries",
+        "savtech-inquiries:latest",
+    ], text=True).strip()
+    try:
+        address = subprocess.check_output(["docker", "port", container, "80/tcp"], text=True).strip()
+        yield f"http://{address}"
+    finally:
+        subprocess.run(["docker", "stop", container], check=True, stdout=subprocess.DEVNULL)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=os.environ.get("SAVTECH_SMOKE_URL"))
@@ -615,7 +643,7 @@ def main():
     if args.screenshot_dir:
         args.screenshot_dir.mkdir(parents=True, exist_ok=True)
     process = None
-    with isolated_directory() as temporary:
+    with isolated_directory() as temporary, ExitStack() as cleanup:
         inquiry_dir = args.inquiry_dir.resolve() if args.inquiry_dir else None
         if inquiry_dir and not (inquiry_dir.is_relative_to(Path(tempfile.gettempdir()).resolve()) or
                                 inquiry_dir.is_relative_to(LOCAL_TEMP.resolve())):
@@ -633,7 +661,8 @@ def main():
             if not next_cli.is_file():
                 raise RuntimeError("Install and build the Next.js app before running browser smoke")
             log = open(temporary / "preview.log", "w", encoding="utf-8")
-            environment = {**os.environ, "SAVTECH_INQUIRY_DIR": str(inquiry_dir)}
+            origin = cleanup.enter_context(isolated_php(inquiry_dir, log))
+            environment = {**os.environ, "SAVTECH_INQUIRY_ORIGIN": origin}
             process = subprocess.Popen([node, str(next_cli), "start", "-p", str(port), "-H", "127.0.0.1"],
                                        cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT)
         try:

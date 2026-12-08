@@ -12,3 +12,6 @@
 !lib/**
 !public/
 !public/**
+
+!backend/
+!backend/**
