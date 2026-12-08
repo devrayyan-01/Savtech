@@ -10,13 +10,25 @@ def verify(base, browser):
     book.wait_for()
     intro = book.locator("[data-intro]:not([inert])")
     detail = book.locator("[data-detail]:not([inert])")
+    deliverable = book.locator("[data-deliverable]:not([inert])")
     page.wait_for_function("Math.abs(document.querySelector('#agency').getBoundingClientRect().top - 80) < 3")
     page.wait_for_function("!document.documentElement.dataset.intro")
     assert book.locator("section").count() == 0
     assert book.locator("nav").count() == 1
+    assert intro.locator("h2").inner_text().replace("\n", "") == "One team from first sketch to launch."
+    assert deliverable.count() == 1
+    assert deliverable.locator("h3").inner_text() == "Brand direction"
     if len(sys.argv) > 2:
         page.screenshot(path=sys.argv[2])
     page.mouse.move(860,410)
+    for name in ("Working build", "Launch handoff"):
+        page.mouse.wheel(0,24)
+        page.wait_for_function("name => document.querySelector('[data-deliverable]:not([inert]) h3')?.textContent === name",arg=name)
+        assert deliverable.count() == 1
+        active = book.locator('[data-deliverable-label][aria-current="step"]')
+        assert active.inner_text() == name
+        page.wait_for_function("""() => Math.abs(document.querySelector('[data-deliverable-label][aria-current="step"]').getBoundingClientRect().x -
+            document.querySelector('[data-deliverable-rule]').getBoundingClientRect().x) < 2""")
     for direction,i,j,stationary in [(1,0,1,intro),(1,1,1,detail),(1,1,2,intro),(1,2,2,detail),(-1,1,2,detail),(-1,1,1,intro)]:
         before = stationary.bounding_box()
         page.mouse.wheel(0, direction * 24)
@@ -54,6 +66,7 @@ def verify(base, browser):
     page.emulate_media(reduced_motion="reduce")
     book.wait_for(state="detached")
     assert page.locator("[data-detail]:visible").count() == 3
+    assert page.locator("[data-deliverable]:visible").count() == 3
     page.close()
     mobile = browser.new_page(viewport={"width":390,"height":844})
     mobile.goto(base + "/#contact")
@@ -80,7 +93,20 @@ def verify(base, browser):
                     panel.closest('[data-track]').parentElement.getBoundingClientRect().top)<1;
             }""",arg=fragment)
             for panel in mobile.locator('[data-split] [tabindex="-1"]:not([inert])').all():
-                assert panel.evaluate("e => e.scrollHeight <= e.clientHeight + 1"), (width,height,fragment)
+                assert panel.evaluate("e => e.scrollHeight <= e.clientHeight + 1"), (width,height,fragment,panel.get_attribute("class"),panel.evaluate("e => [e.scrollHeight,e.clientHeight]"))
+        mobile.locator('[data-split] nav a[href="#agency"]').click()
+        mobile.wait_for_function("document.querySelector('[data-deliverable]:not([inert]) h3')?.textContent === 'Brand direction'")
+        box = mobile.locator('[data-track="right"]').locator('..').bounding_box()
+        mobile.mouse.move(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+        for name in ("Working build","Launch handoff"):
+            mobile.mouse.wheel(0,24)
+            try:
+                mobile.wait_for_function("name => document.querySelector('[data-deliverable]:not([inert]) h3')?.textContent === name",arg=name,timeout=5000)
+            except Exception as error:
+                raise AssertionError((width,height,name)) from error
+            mobile.wait_for_function("""() => Math.abs(document.querySelector('[data-deliverable-label][aria-current="step"]').getBoundingClientRect().x -
+                document.querySelector('[data-deliverable-rule]').getBoundingClientRect().x) < 2""")
+            assert mobile.locator('[data-deliverable]:not([inert])').evaluate("e => e.scrollHeight <= e.clientHeight + 1"), (width,height,name)
     mobile.close()
 
 

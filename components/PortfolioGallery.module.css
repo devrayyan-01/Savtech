@@ -48,6 +48,10 @@
 .glassFrame picture,.glassFrame img { display:block; width:100%; }
 .glassFrame picture { padding:var(--frame-padding); }
 .glassFrame img { aspect-ratio:1.6; height:auto; object-fit:contain; object-position:center; }
+.glassFrame {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.glassFrame picture,.momentViewport {grid-area:2/1}
+.momentViewport {position:relative;display:grid;place-items:center;min-height:0;margin:var(--frame-padding);container-type:size;pointer-events:none}
+.momentBounds {position:relative;width:min(100cqw,calc(100cqh * var(--screen-ratio)));aspect-ratio:var(--screen-ratio);container-type:inline-size;overflow:hidden}
 .footer { position:relative; z-index:200; display:flex; align-items:center; gap:clamp(1.5rem,4vw,5rem); padding-top:.5rem; }
 .progress { flex:1; height:2px; background:var(--line); }
 .progress span { display:block; width:calc(var(--story-progress,.125) * 100%); height:100%; background:var(--lime); }
@@ -115,7 +119,7 @@
     display:grid; place-items:center; container-type:size;
     transform:translate3d(var(--orbit-x,0vw),var(--orbit-y,0vh),var(--orbit-z,0px)) rotateY(var(--orbit-turn,0deg)) scale(var(--orbit-scale,1));
   }
-  .story[data-ready] .glassFrame { width:100%; max-height:100%; display:flex; flex-direction:column; }
+  .story[data-ready] .glassFrame { width:100%; max-height:100%; }
   .story[data-ready] .glassFrame picture { min-height:0; display:flex; justify-content:center; }
   .story[data-ready] .glassFrame img {width:100%;height:auto;max-height:100%;min-height:0;object-fit:contain}
   .story[data-ready] .footer { flex-direction:row;align-items:center;gap:.8rem;flex-wrap:wrap;padding-top:0; }

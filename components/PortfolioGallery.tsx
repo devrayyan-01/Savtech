@@ -7,14 +7,17 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { listenForSteps } from './scroll-step-gestures';
 import { portfolioEntries } from '../lib/portfolio';
+import { products } from '../lib/catalog';
 import { portfolioImageSources } from '../lib/portfolio-images';
 import { ThemedPicture } from './ProductScreen';
 import HoverIcon from './HoverIcon';
 import { setHomepageMotion, watchHomepageMotion } from './homepage-motion';
 import OrbitMark from './OrbitMark';
+import { DashboardMoment } from './DashboardMoment';
 import styles from './PortfolioGallery.module.css';
 
 const productEntries = portfolioEntries.filter(entry => entry.kind === 'Product');
+const screenRatios = new Map<string, number>(products.map(product => [product.slug, product.imageWidth / product.imageHeight]));
 const count = productEntries.length;
 const number = (index: number) => String(index + 1).padStart(2, '0');
 const total = String(count).padStart(2, '0');
@@ -60,6 +63,48 @@ export default function PortfolioGallery() {
     let dragTop = 0;
     let dragTravel = 0;
     const visibleChapters = chapters.map(() => true);
+    const pictures = chapters.map(chapter => chapter.querySelector('picture img') as HTMLImageElement);
+    const previews = chapters.map(chapter => chapter.querySelector<HTMLElement>('[data-dashboard-surface]')!);
+    const inView = new Set<Element>();
+    let centered = -1;
+    let pendingMoment = -1;
+    let settleTimer: ReturnType<typeof setTimeout>;
+    let disposed = false;
+
+    function syncMoment() {
+      const ready = centered >= 0 && !dragging && !document.hidden &&
+        inView.has(previews[centered]) && pictures[centered].complete && pictures[centered].naturalWidth > 0;
+      const next = ready ? centered : -1;
+      if (next === pendingMoment) return;
+      clearTimeout(settleTimer);
+      pendingMoment = next;
+      if (next < 0) return;
+      const chapter = chapters[next];
+      if (!motionEnabled) {
+        chapter.dataset.momentState = 'complete';
+        return;
+      }
+      if (chapter.dataset.momentState) return;
+      // Let the orbit (including native scrolling and drag snapping) come to rest first.
+      settleTimer = setTimeout(() => {
+        chapter.dataset.momentState = 'playing';
+        const animations = previews[next].getAnimations({ subtree: true });
+        void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+          if (!disposed) chapter.dataset.momentState = 'complete';
+        });
+      }, 120);
+    }
+
+    const momentVisibility = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.intersectionRatio >= .75) inView.add(entry.target);
+        else inView.delete(entry.target);
+      });
+      syncMoment();
+    }, { threshold: [.75] });
+    previews.forEach(preview => momentVisibility.observe(preview));
+    pictures.forEach(picture => picture.addEventListener('load', syncMoment));
+    document.addEventListener('visibilitychange', syncMoment);
 
     function select(index: number) {
       if (active === index) return;
@@ -83,6 +128,8 @@ export default function PortfolioGallery() {
       const position = Math.max(0, Math.min(count - 1, progress * (count - 1)));
       const nearest = Math.round(position);
       select(nearest);
+      centered = Math.abs(nearest - position) < .003 ? nearest : -1;
+      syncMoment();
       chapters.forEach((chapter, index) => {
         const distance = index - position;
         const magnitude = Math.abs(distance);
@@ -142,6 +189,7 @@ export default function PortfolioGallery() {
       if (!motionEnabled || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
       transition?.kill();
       dragging = true;
+      syncMoment();
       moved = false;
       startX = event.clientX;
       startY = scrollY;
@@ -167,6 +215,7 @@ export default function PortfolioGallery() {
     function onUp(event: PointerEvent) {
       if (!dragging) return;
       dragging = false;
+      syncMoment();
       delete stage!.dataset.dragging;
       stage!.style.removeProperty('--drag-edge');
       if (moved) {
@@ -187,6 +236,8 @@ export default function PortfolioGallery() {
       scrollToIndex(pendingFocus);
     }
     function setup() {
+      clearTimeout(settleTimer);
+      pendingMoment = -1;
       transition?.kill();
       passage?.kill();
       section!.dataset.motion = motionEnabled ? 'on' : 'off';
@@ -228,6 +279,11 @@ export default function PortfolioGallery() {
     window.addEventListener('pointercancel', onUp);
     stage.addEventListener('click', onClick, true);
     return () => {
+      disposed = true;
+      clearTimeout(settleTimer);
+      momentVisibility.disconnect();
+      pictures.forEach(picture => picture.removeEventListener('load', syncMoment));
+      document.removeEventListener('visibilitychange', syncMoment);
       transition?.kill();
       passage?.kill();
       releaseMotion();
@@ -271,10 +327,15 @@ export default function PortfolioGallery() {
             <Link href={entry.href} className={`action action-primary ${styles.open}`}>Explore product</Link>
           </div>
           <div className={styles.previewSlot}>
-            <div className={styles.glassFrame}>
+            <div className={styles.glassFrame} data-dashboard-surface>
               <div className={styles.frameTop}><span className={styles.frameDots}><i /><i /><i /></span><span>{entry.kind}</span><span>{entry.service}</span></div>
               <ThemedPicture image={entry.image} alt={entry.alt} srcSet={approaching ? portfolioImageSources(entry) : `/assets/walls/${entry.image.split('/').pop()} 480w`}
                 sizes="(max-width: 800px) 85vw, min(42vw, 42rem)" loading="lazy" draggable={false} />
+              <div className={styles.momentViewport} aria-hidden="true">
+                <div className={styles.momentBounds} data-moment-bounds style={{ '--screen-ratio': screenRatios.get(entry.id) } as CSSProperties}>
+                  <DashboardMoment product={entry.id} />
+                </div>
+              </div>
             </div>
           </div>
         </article>)}

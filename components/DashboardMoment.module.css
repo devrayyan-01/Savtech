@@ -1,0 +1,74 @@
+.moment { position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; visibility:hidden; font-family:Arial,Helvetica,sans-serif; -webkit-font-smoothing:antialiased; }
+:global([data-moment-state='playing']) .moment,
+:global([data-moment-state='complete']) .moment { visibility:visible; }
+.moment > * { box-sizing:border-box; }
+
+/* Trivio: the existing review status in the second task row changes in place. */
+.reviewPill { position:absolute; left:54.8%; top:38.2%; display:inline-flex; align-items:center; gap:.3em; min-width:10.8%; min-height:3.2%; padding:.22em .55em; border-radius:.35rem; background:#533044; color:#ffb5d8; font-size:clamp(.53rem,1.35cqw,.8rem); line-height:1.2; font-weight:700; white-space:nowrap; opacity:0; }
+:global([data-moment-state='playing']) .reviewPill { animation:status-in 450ms ease-out both; }
+:global([data-moment-state='complete']) .reviewPill { opacity:1; }
+
+/* Sav Live: a single visitor bubble enters the conversation. */
+.avatar { position:absolute; left:28.2%; top:69.9%; width:2.55%; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:#4d475d; color:#fff; font-size:clamp(.45rem,1cqw,.7rem); font-weight:700; opacity:0; }
+.chatBubble { position:absolute; left:31.3%; top:69.6%; max-width:42%; padding:.55em .8em; border-radius:.7rem .7rem .7rem .15rem; background:#3a3349; color:#fff; font-size:clamp(.55rem,1.35cqw,.84rem); line-height:1.25; box-shadow:0 .2rem .55rem #0005; opacity:0; }
+:global([data-moment-state='playing']) .avatar,
+:global([data-moment-state='playing']) .chatBubble { animation:message-in 500ms ease-out both; }
+:global([data-moment-state='complete']) .avatar,
+:global([data-moment-state='complete']) .chatBubble { opacity:1; }
+
+/* ERP: a compact inventory count sits inside the Purchases panel. */
+.stockCount { position:absolute; left:26%; top:64%; display:flex; align-items:baseline; gap:.5em; padding:.35em .6em; border:1px solid #6c594b; border-radius:.35rem; background:#211d25; color:#fff; box-shadow:0 .2rem .6rem #0005; font-size:clamp(.55rem,1.2cqw,.82rem); opacity:0; }
+.stockLabel { color:#c8b7a7; white-space:nowrap; }
+.stockNumbers { position:relative; display:inline-grid; min-width:2.5ch; font-size:1.3em; font-variant-numeric:tabular-nums; }
+.stockBefore,.stockAfter { grid-area:1/1; }
+.stockAfter { color:#e4b66e; opacity:0; }
+.stockDelta { color:#e4b66e; white-space:nowrap; }
+:global([data-moment-state='playing']) .stockCount { animation:status-in 300ms ease-out both; }
+:global([data-moment-state='playing']) .stockBefore { animation:count-out 550ms ease-in 300ms both; }
+:global([data-moment-state='playing']) .stockAfter { animation:count-in 550ms ease-out 300ms both; }
+:global([data-moment-state='complete']) .stockCount,
+:global([data-moment-state='complete']) .stockAfter { opacity:1; }
+:global([data-moment-state='complete']) .stockBefore { opacity:0; }
+
+/* Vision: retrace the phone annotation already illustrated in Office 02. */
+.detectBox { position:absolute; left:53.7%; top:32%; width:5.7%; height:5.6%; border:2px solid #23f568; opacity:0; }
+.detectLabel { position:absolute; left:53.7%; top:29.7%; padding:.14em .3em; background:#23f568; color:#071410; font-size:clamp(.49rem,1.25cqw,.7rem); line-height:1.1; font-weight:750; white-space:nowrap; opacity:0; }
+:global([data-moment-state='playing']) .detectBox { animation:box-in 600ms ease-out both; }
+:global([data-moment-state='playing']) .detectLabel { animation:status-in 360ms ease-out 250ms both; }
+:global([data-moment-state='complete']) .detectBox,
+:global([data-moment-state='complete']) .detectLabel { opacity:1; }
+
+/* Candidate Sourcing: Nora's first queue row gains the shortlist state. */
+.shortlistPill { position:absolute; left:57%; top:48.6%; padding:.28em .68em; border-radius:2rem; background:#e4f2e9; color:#247952; font-size:clamp(.53rem,1.25cqw,.8rem); line-height:1.15; font-weight:650; white-space:nowrap; opacity:0; }
+:global([data-moment-state='playing']) .shortlistPill { animation:status-in 450ms ease-out both; }
+:global([data-moment-state='complete']) .shortlistPill { opacity:1; }
+
+/* Backlink Automation: Studio Methods moves from review into the next stage. */
+.pitchPill { position:absolute; left:85.7%; top:53.4%; padding:.28em .65em; border-radius:2rem; background:#303657; color:#b5bbff; font-size:clamp(.49rem,1.15cqw,.77rem); line-height:1.15; font-weight:650; white-space:nowrap; opacity:0; }
+:global([data-moment-state='playing']) .pitchPill { animation:status-in 450ms ease-out both; }
+:global([data-moment-state='complete']) .pitchPill { opacity:1; }
+
+@keyframes status-in { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
+@keyframes message-in { from { opacity:0; transform:translateY(.5rem); } to { opacity:1; transform:translateY(0); } }
+@keyframes count-out { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-.45em); } }
+@keyframes count-in { from { opacity:0; transform:translateY(.45em); } to { opacity:1; transform:translateY(0); } }
+@keyframes box-in { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0); } }
+
+@container (max-width: 420px) {
+  .reviewPill { left:53%; top:37%; }
+  .avatar { left:28%; top:69%; width:5%; font-size:.5rem; }
+  .chatBubble { left:33%; top:65%; max-width:53%; font-size:.75rem; }
+  .stockCount { left:17%; top:62%; gap:.35em; }
+  .detectBox { border-width:1px; }
+  .detectLabel { top:auto;bottom:68%; }
+  .shortlistPill { left:55%; top:48%; }
+  .pitchPill { left:auto;right:2%;top:53%; }
+}
+.reviewPill,.shortlistPill,.pitchPill,.stockCount,.detectLabel {font-size:clamp(.6875rem,1.8cqw,.83rem)}
+.chatBubble {font-size:clamp(.75rem,1.8cqw,.875rem)}
+.pitchPill {left:auto;right:2%}
+
+@media (prefers-reduced-motion:reduce) {
+  :global([data-moment-state='playing']) .moment > * { animation:none; opacity:1; }
+  :global([data-moment-state='playing']) .stockBefore { opacity:0; }
+}

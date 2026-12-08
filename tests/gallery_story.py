@@ -12,6 +12,14 @@ with sync_playwright() as playwright:
     page.goto(url, wait_until="load")
     gallery = page.locator("#work")
     page.wait_for_function("document.querySelector('#work')?.dataset.ready === 'true'")
+    assert gallery.locator("[data-moment-state]").count() == 0, "A dashboard played below the fold"
+    page.evaluate("""() => {
+        window.playedMoments = [];
+        document.addEventListener('animationstart', event => {
+            if (event.target.closest('[data-moment-bounds]'))
+                window.playedMoments.push(event.target.closest('[data-product]').dataset.product);
+        });
+    }""")
     # The first neighboring full cover should start loading from the homepage,
     # before the visitor selects Portfolio or begins the first flip.
     page.wait_for_function("""() => performance.getEntriesByType('resource').some(resource =>
@@ -48,7 +56,19 @@ with sync_playwright() as playwright:
         page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=entry_id)
         assert gallery.locator("[data-product][data-active='true']").count() == 1
         assert gallery.locator(f"[data-product='{entry_id}'] a").is_visible()
+        card = gallery.locator(f"[data-product='{entry_id}']")
+        card.locator('[data-moment-bounds]').wait_for()
+        page.wait_for_function("id => document.querySelector('[data-product='+id+']').dataset.momentState === 'complete'", arg=entry_id, timeout=6000)
+        assert card.locator("[data-moment-bounds]").evaluate("""el => {
+            const image = el.closest('[data-product]').querySelector('picture img');
+            const r = image.getBoundingClientRect(), b = el.getBoundingClientRect();
+            const scale = Math.min(r.width/image.naturalWidth, r.height/image.naturalHeight);
+            return Math.abs(b.width-image.naturalWidth*scale)<2 && Math.abs(b.height-image.naturalHeight*scale)<2
+                && Math.abs((b.left+b.right)-(r.left+r.right))<3 && Math.abs((b.top+b.bottom)-(r.top+r.bottom))<3;
+        }"""), entry_id
 
+    played = page.evaluate("window.playedMoments.slice()")
+    assert set(played) == set(ids), "Each of the six products must show its own animation"
     gallery.get_by_role("button", name="Previous product").click()
     page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=ids[-2])
     gallery.locator("[data-product][data-active='true'] a").focus()
@@ -72,8 +92,10 @@ with sync_playwright() as playwright:
         gallery.evaluate("(el,i) => scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-innerHeight)*i/(el.querySelectorAll('[data-product]').length-1),behavior:'instant'})", index)
         page.wait_for_function("id => document.querySelector('#work').dataset.activeProduct === id", arg=ids[index])
         assert gallery.locator("[data-product][data-active='true'] a").is_visible()
+        assert gallery.locator("[data-product][data-active='true']").get_attribute("data-moment-state") == "complete", "Revisiting a product replayed its moment"
 
     page.emulate_media(reduced_motion="reduce")
+    assert page.evaluate("window.playedMoments") == played, "An already seen moment replayed"
     page.locator("#work[data-motion=off]").wait_for()
     assert dots.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'none')")
     for width, height, motion in [(390, 844, "reduce"), (320, 568, "no-preference"), (1366, 550, "no-preference"), (740, 390, "no-preference")]:

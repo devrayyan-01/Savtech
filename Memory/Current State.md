@@ -1,12 +1,14 @@
 ---
 type: current-state
 project: "Savtech"
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Savtech Current State
 
 ## Verified state
+
+The homepage product orbit plays one small interface change inside each of its six dashboard screenshots after the image is visible and the product settles. Each change holds its final state. The Agency chapter keeps “One team from first sketch to launch.” on the left while the right side steps through Brand direction, Working build and Launch handoff before Pricing. Reduced-motion visitors can read all three deliverables together.
 
 The eight-service directory pairs each description with a named project and its existing thumbnail. It uses two columns on wide screens and a single column on phones. Visitors can return to the animated S from the directory. All product workflows and both detail sections on the design portfolio pages share a lime dot-and-line timeline. The line follows scrolling in either direction and stays fully drawn with reduced motion.
 
