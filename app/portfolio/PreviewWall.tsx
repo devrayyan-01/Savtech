@@ -1,8 +1,8 @@
 ﻿import { useEffect, useId, useRef } from 'react';
-import type { PortfolioEntry } from '../../lib/portfolio';
+import type { PortfolioSlide } from '../../lib/portfolio-images';
 import styles from './portfolio.module.css';
 
-export default function PreviewWall({ entry, side, label }: { entry: PortfolioEntry; side: 'left' | 'right'; label: string }) {
+export default function PreviewWall({ entry, side, label }: { entry: PortfolioSlide; side: 'left' | 'right'; label: string }) {
   const id = useId();
   const canvas = useRef<HTMLCanvasElement>(null);
   const left = side === 'left';

@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import Planner from '../components/Planner';
 import SavLive from '../components/SavLive';
-import HeaderNav from '../components/HeaderNav';
+import { portfolioEntries } from '../lib/portfolio';
+import PortfolioListing from './portfolio/PortfolioListing';
+import SiteNavigation from '../components/HeaderNav';
 import ScrollHandles from '../components/ScrollHandles';
 import OpeningScreen from '../components/OpeningScreen';
 import './globals.css';
@@ -40,14 +42,10 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
   </head><body>
     <OpeningScreen />
     <a className="skip" href="#main">Skip to content</a>
-    <header className="site-header"><div className="top">
-      <Brand />
-      <HeaderNav />
-      <div className="header-actions">
-        <button className="contact" data-contact aria-label="Get in touch">Get in touch</button>
-      </div>
-    </div></header>
-    {children}
+    <SiteNavigation brand={<Brand />} portfolio={<PortfolioListing />}
+      firstCovers={portfolioEntries.slice(0, 2).map(({image, imageWidth}) => ({image, imageWidth}))}>
+      {children}
+    </SiteNavigation>
     <footer className="wrap"><Brand /><a href="#main">Back to top</a></footer>
     <Planner /><SavLive /><ScrollHandles />
   </body></html>;

@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { listenForSteps } from './scroll-step-gestures';
-import { portfolioEntries, portfolioImageSources } from '../lib/portfolio';
+import { portfolioEntries } from '../lib/portfolio';
+import { portfolioImageSources } from '../lib/portfolio-images';
 import { ThemedPicture } from './ProductScreen';
 import HoverIcon from './HoverIcon';
 import { setHomepageMotion, watchHomepageMotion } from './homepage-motion';
@@ -23,6 +24,19 @@ export default function PortfolioGallery() {
   const scene = useRef<HTMLDivElement>(null);
   const motionButton = useRef<HTMLButtonElement>(null);
   const step = useRef<(direction: number) => void>(() => {});
+
+  const [approaching, setApproaching] = useState(false);
+  useEffect(() => {
+    const section = story.current;
+    if (!section) return;
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setApproaching(true);
+      visibility.disconnect();
+    }, {rootMargin:'160px'});
+    visibility.observe(section);
+    return () => visibility.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const section = story.current;
@@ -259,7 +273,7 @@ export default function PortfolioGallery() {
           <div className={styles.previewSlot}>
             <div className={styles.glassFrame}>
               <div className={styles.frameTop}><span className={styles.frameDots}><i /><i /><i /></span><span>{entry.kind}</span><span>{entry.service}</span></div>
-              <ThemedPicture image={entry.image} alt={entry.alt} srcSet={portfolioImageSources(entry)}
+              <ThemedPicture image={entry.image} alt={entry.alt} srcSet={approaching ? portfolioImageSources(entry) : `/assets/walls/${entry.image.split('/').pop()} 480w`}
                 sizes="(max-width: 800px) 85vw, min(42vw, 42rem)" loading="lazy" draggable={false} />
             </div>
           </div>

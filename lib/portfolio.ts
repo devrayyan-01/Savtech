@@ -19,11 +19,6 @@ export type PortfolioEntry = {
 };
 
 // Service artwork shows design deliverables; it does not imply client commissions.
-export function portfolioImageSources(entry: PortfolioEntry) {
-  const file = entry.image.split('/').pop();
-  return `/assets/walls/${file} 480w, /assets/gallery/${file} 1120w, ${entry.image} ${entry.imageWidth}w`;
-}
-
 export const portfolioEntries: PortfolioEntry[] = [
   {
     id: 'trivio',

@@ -2,15 +2,14 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { portfolioImageSources, type PortfolioEntry } from '../../lib/portfolio';
+import type { PortfolioSlide } from '../../lib/portfolio-images';
 import { listenForSteps } from '../../components/scroll-step-gestures';
+import { canWarmPortfolio, coverSizes, portfolioImageSources, warmCover } from '../../lib/portfolio-images';
 import HoverIcon from '../../components/HoverIcon';
 import PreviewWall from './PreviewWall';
 import styles from './portfolio.module.css';
 
-const coverSizes = '(max-width: 46rem) 85vw, min(66vw, 88rem)';
-
-function Cover({ entry }: { entry: PortfolioEntry }) {
+function Cover({ entry }: { entry: PortfolioSlide }) {
   const thumbnail = '/assets/walls/' + entry.image.split('/').pop();
   return <span className={styles.art}>
     <img src={thumbnail} alt="" aria-hidden="true" draggable={false}/>
@@ -19,13 +18,14 @@ function Cover({ entry }: { entry: PortfolioEntry }) {
   </span>;
 }
 
-export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }) {
+export default function PortfolioDeck({ entries }: { entries: PortfolioSlide[] }) {
   const [index, setIndex] = useState(0);
   const [turn, setTurn] = useState<{ from: number; direction: number } | null>(null);
   const scene = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const selected = useRef(0);
   const dragged = useRef(false);
+  const prepared = useRef(new Map<string, HTMLImageElement>());
   const count = entries.length;
   const wrap = (i: number) => (i + count) % count;
   const entry = entries[index];
@@ -49,18 +49,15 @@ export default function PortfolioDeck({ entries }: { entries: PortfolioEntry[] }
   }, [turn]);
 
   useEffect(() => {
-    if (count < 2) return;
-    const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
-    if (network?.saveData || /2g/.test(network?.effectiveType ?? '')) return;
-    const neighbors = new Set([(index + 1) % count, (index + count - 1) % count]);
-    for (const neighbor of neighbors) {
-      const cover = new Image();
-      const upcoming = entries[neighbor];
-      cover.fetchPriority = 'low';
-      cover.sizes = coverSizes;
-      cover.srcset = portfolioImageSources(upcoming);
-      cover.src = upcoming.image;
-      void cover.decode().catch(() => {});
+    if (count < 2 || !canWarmPortfolio()) return;
+    const offsets = [1, 2, -1, 0];
+    const nearby = offsets.map(offset => entries[(index + offset + count) % count]);
+    const cache = prepared.current;
+    for (const entry of nearby) {
+      if (!cache.has(entry.image)) cache.set(entry.image, warmCover(entry, entry === nearby[0] ? 'auto' : 'low'));
+    }
+    for (const key of cache.keys()) {
+      if (!nearby.some(entry => entry.image === key)) cache.delete(key);
     }
   }, [entries, index, count]);
 

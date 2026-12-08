@@ -1,15 +1,50 @@
 ﻿'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { usePathname, useRouter, useSelectedLayoutSegments } from 'next/navigation';
+import { startTransition, useEffect, useLayoutEffect, useOptimistic, useRef, useState, type ReactNode } from 'react';
+import { preload } from 'react-dom';
+import { coverSizes, portfolioImageSources, type CoverSource } from '../lib/portfolio-images';
 import HoverIcon from './HoverIcon';
 
 const sections = ['Portfolio', 'Services', 'Agency', 'Pricing', 'Contact Us'];
 
 const sectionId = (label: string) => label === 'Contact Us' ? 'contact' : label.toLowerCase();
 
-export default function HeaderNav() {
+export default function SiteNavigation({brand, portfolio, firstCovers, children}: {
+  brand: ReactNode; portfolio: ReactNode; firstCovers: CoverSource[]; children: ReactNode;
+}) {
+  const segments = useSelectedLayoutSegments();
+  const router = useRouter();
+  const isGallery = segments.length === 1 && segments[0] === 'portfolio';
+  const [showGallery, selectGallery] = useOptimistic(isGallery);
+
+  if (segments.length === 0 || isGallery) {
+    for (const cover of firstCovers) {
+      preload(cover.image, {as: 'image', imageSrcSet: portfolioImageSources(cover), imageSizes: coverSizes, fetchPriority:'high'});
+    }
+  }
+
+  function openPortfolio() {
+    startTransition(() => {
+      selectGallery(true);
+      router.push('/portfolio');
+    });
+    window.scrollTo({top: 0, behavior:'instant'});
+  }
+
+  return <>
+    <header className="site-header"><div className="top">
+      {brand}<HeaderNav openPortfolio={openPortfolio}/>
+      <div className="header-actions">
+        <button className="contact" data-contact aria-label="Get in touch">Get in touch</button>
+      </div>
+    </div></header>
+    {showGallery ? portfolio : children}
+  </>;
+}
+
+function HeaderNav({ openPortfolio }: {openPortfolio: () => void}) {
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState('Home');
   const [destination, setDestination] = useState<{from: string; label: string} | null>(null);
@@ -126,8 +161,14 @@ export default function HeaderNav() {
       if (pathname === '/' && label !== 'Portfolio') {
         return <a key={label} href={href} aria-current={current} onClick={select}>{label}</a>;
       }
-      return <Link key={label} href={href} prefetch={true} aria-current={current} onNavigate={() => {
+      return <Link key={label} href={href} prefetch={true} aria-current={current} onNavigate={event => {
         select();
+        if (label === 'Portfolio') {
+          event.preventDefault();
+          setDestination({from: pathname, label});
+          openPortfolio();
+          return;
+        }
         if (href.split('#')[0] !== pathname) setDestination({from: pathname, label});
       }}>{label}</Link>;
     })}</div>

@@ -12,6 +12,10 @@ with sync_playwright() as playwright:
     page.goto(url, wait_until="load")
     gallery = page.locator("#work")
     page.wait_for_function("document.querySelector('#work')?.dataset.ready === 'true'")
+    # The first neighboring full cover should start loading from the homepage,
+    # before the visitor selects Portfolio or begins the first flip.
+    page.wait_for_function("""() => performance.getEntriesByType('resource').some(resource =>
+        new URL(resource.name).pathname === '/assets/gallery/brand-work-study.webp')""")
     intro_link = page.locator(".bridge a")
     assert intro_link.get_attribute("href") == "#work", "Homepage introduction skipped the S spiral"
     intro_link.click()
@@ -165,8 +169,12 @@ with sync_playwright() as playwright:
     # Delay the detailed cover indefinitely. The incoming face must already have
     # its real preview when the original 360 ms turn exposes the new project.
     cold = browser.new_page(viewport={"width": 1280, "height": 800})
+    gallery_response = cold.request.get(url + "/portfolio")
+    assert gallery_response.ok and gallery_response.headers.get("x-nextjs-cache") == "HIT"
+    filtered = cold.request.get(url + "/portfolio?service=Web%20Development")
+    assert filtered.ok and 'aria-label="Open Sav Live"' in filtered.text()
     pending = []
-    cold.route("**/assets/gallery/brand-work-study.webp", lambda route: pending.append(route))
+    cold.route("**/assets/covers/brand-work-study.webp", lambda route: pending.append(route))
     cold.goto(url + "/portfolio", wait_until="domcontentloaded")
     next_project = cold.get_by_role("button", name="Next project")
     cold.wait_for_function("""() => [...document.querySelectorAll('canvas')].some(c => c.width !== 300)""")
@@ -193,6 +201,26 @@ with sync_playwright() as playwright:
     cold.wait_for_function("""() => [...document.querySelectorAll('a[aria-label="Open Morrow Identity"] img[srcset]')]
         .some(img => img.complete && img.naturalWidth > 480)""")
     cold.close()
+
+    # Even a delayed route response must not block opening or using the deck.
+    instant = browser.new_page(viewport={"width": 390, "height": 844})
+    delayed = []
+    hold_route = True
+    instant.route("**/portfolio?*rsc=*", lambda request: delayed.append(request) if hold_route else request.continue_())
+    instant.goto(url, wait_until="domcontentloaded")
+    instant.wait_for_function("document.querySelector('#work')?.dataset.ready && !document.documentElement.dataset.intro")
+    instant.get_by_role("button", name="Menu").click()
+    instant.get_by_role("navigation", name="Main").get_by_role("link", name="Portfolio").evaluate("link => link.click()")
+    instant.get_by_role("link", name="Open Trivio").wait_for(timeout=1500)
+    instant.get_by_role("button", name="Next project").click()
+    instant.get_by_role("link", name="Open Morrow Identity").wait_for(timeout=1500)
+    assert delayed
+    hold_route = False
+    for request in delayed:
+        request.continue_()
+    instant.wait_for_url("**/portfolio")
+    assert instant.get_by_role("link", name="Open Morrow Identity").is_visible()
+    instant.close()
 
     static = browser.new_page(java_script_enabled=False)
     static.goto(url + "/#work")
