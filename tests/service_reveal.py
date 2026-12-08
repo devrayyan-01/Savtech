@@ -126,6 +126,16 @@ with sync_playwright() as pw:
     page.keyboard.press("Enter")
     assert page.locator("#services dl a:visible").count() == 8
     assert page.evaluate("document.activeElement.getAttribute('href')") == "/portfolio/studio-website"
+    first = page.locator("#service-directory dt").first
+    assert 0 < first.bounding_box()["y"] < 480
+    first.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+    for image in page.locator("#service-directory img").all():
+        image.scroll_into_view_if_needed()
+        image.evaluate("el => el.decode()")
+    page.get_by_role("button", name="Back to animation").click()
+    browse.wait_for(state="visible")
+    assert browse.evaluate("el => document.activeElement === el")
+    assert page.locator("#service-directory").get_attribute("inert") is not None
     page.close()
     no_script = browser.new_context(java_script_enabled=False)
     page = no_script.new_page()
@@ -133,18 +143,37 @@ with sync_playwright() as pw:
     assert page.locator("#services dl a:visible").count() == 8
     assert page.locator("#services [data-service-mark]:visible").count() == 0
     no_script.close()
+    designs = ("morrow-identity", "object-store", "mobile-booking", "studio-website", "appointment-journey", "release-pipeline")
+    products = ("trivio", "erp", "vision", "sav-live", "candidate-sourcing", "backlink-automation")
+    timelines = [(f"/portfolio/{slug}", ("details-heading", "design-heading")) for slug in designs]
+    timelines.extend((f"/products/{slug}", ("workflow-title",)) for slug in products)
+    for width in (390, 1440):
+        page = browser.new_page(viewport={"width":width,"height":800})
+        for path, headings in timelines:
+            page.goto(sys.argv[1].rstrip("/") + path)
+            for heading in headings:
+                timeline = page.locator(f"section[aria-labelledby='{heading}']")
+                nodes = timeline.locator("[data-node]")
+                segments = timeline.locator("[data-segment]")
+                assert nodes.count() >= 2 and segments.count() == nodes.count() - 1
+                segment = segments.first
+                for progress in (.48, .9, .18):
+                    segment.evaluate("""(el,p) => {
+                        const track = el.parentElement.getBoundingClientRect();
+                        scrollTo({top:scrollY+track.top+track.height*p-innerHeight*.72,behavior:'instant'});
+                    }""", progress)
+                    page.wait_for_function("""([el,p]) =>
+                        Math.abs(new DOMMatrix(getComputedStyle(el).transform).m22-p)<.06
+                    """,arg=[segment.element_handle(), progress])
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function("Array.from(document.querySelectorAll('[data-segment]')).every(el=>getComputedStyle(el).transform==='none')")
+        page.close()
     page = browser.new_page(viewport={"width":1280,"height":800})
-    for path, target in (("/products/sav-live","[data-segment]"),("/services-preview/chapters","[data-artwork]")):
-        page.goto(sys.argv[1].rstrip("/") + path)
-        item = page.locator(target).first
-        item.evaluate("""e => scrollTo({top:scrollY+e.getBoundingClientRect().top-innerHeight*.7,
-            behavior:'instant'})""")
-        page.wait_for_function("""selector => {
-            const node = document.querySelector(selector);
-            return selector === '[data-segment]'
-                ? new DOMMatrix(getComputedStyle(node).transform).m22 >= .999
-                : node.closest('[data-chapter]').dataset.phase === '2';
-        }""",arg=target)
+    page.goto(sys.argv[1].rstrip("/") + "/services-preview/chapters")
+    item = page.locator("[data-artwork]").first
+    item.evaluate("""e => scrollTo({top:scrollY+e.getBoundingClientRect().top-innerHeight*.7,
+        behavior:'instant'})""")
+    page.wait_for_function("document.querySelector('[data-artwork]').closest('[data-chapter]').dataset.phase === '2'")
     page.close()
     browser.close()
-print("All eight service names, alternating exits, synchronized glow, reverse gestures and reduced motion passed at five viewport sizes.")
+print("Eight services at five viewport sizes, directory navigation, and scroll-linked dots across twelve project pages passed.")

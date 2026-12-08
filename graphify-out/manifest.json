@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "app/products/[slug]/ProductWorkflow.tsx": {
-    "mtime": 1796339507.715362,
-    "seen": 1796339641.5281947,
-    "ast_hash": "aa6e0bc31d8ee7ce0e2d2cbcccaed6f6",
+    "mtime": 1796691214.1469948,
+    "seen": 1796691228.0860958,
+    "ast_hash": "f602f6edcd34f3e14d558de8b0c1d139",
     "semantic_hash": ""
   },
   "components/ScrollMain.tsx": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "app/portfolio/[slug]/page.tsx": {
-    "mtime": 1796681440.4020288,
-    "seen": 1796682822.259202,
-    "ast_hash": "6c211c645214a2f622d150550886de7c",
+    "mtime": 1796691214.319821,
+    "seen": 1796691228.0860841,
+    "ast_hash": "28a4a586d6a9937924358eb604385eeb",
     "semantic_hash": ""
   },
   "scripts/generate-hero-grains.py": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "components/ServiceReveal.tsx": {
-    "mtime": 1796687016.2327962,
-    "seen": 1796687039.7258303,
-    "ast_hash": "e341f4c3edc30af333e1f7406f3dae70",
+    "mtime": 1796691035.317159,
+    "seen": 1796691084.4152281,
+    "ast_hash": "3297a7c010b277ce81ce5ec942758b67",
     "semantic_hash": ""
   },
   "components/scroll-step-gestures.ts": {

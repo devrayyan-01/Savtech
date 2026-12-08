@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { services } from '../lib/catalog';
 import { portfolioEntries } from '../lib/portfolio';
-import { watchHomepageScene } from './homepage-motion';
+import { watchHomepageMotion, watchHomepageScene } from './homepage-motion';
 import { listenForSteps } from './scroll-step-gestures';
 import s from './ServiceReveal.module.css';
 
@@ -37,6 +37,8 @@ export default function ServiceReveal() {
   const context = useRef<HTMLParagraphElement>(null);
   const serviceList = useRef<HTMLDListElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
+  const viewSwitch = useRef<HTMLButtonElement>(null);
+  const restoreScene = useRef(false);
   const [browseList, setBrowseList] = useState(false);
 
   useLayoutEffect(() => {
@@ -45,8 +47,12 @@ export default function ServiceReveal() {
     if (!root || !track || !title || !caption || !number || !list) return;
     if (browseList) {
       ScrollTrigger.refresh();
-      list.querySelector('a')?.focus();
-      return;
+      root.scrollIntoView({ block: 'start', behavior: 'instant' });
+      list.querySelector('a')?.focus({ preventScroll: true });
+      return watchHomepageMotion(enabled => {
+        root.toggleAttribute('data-can-return', enabled);
+        return () => root.removeAttribute('data-can-return');
+      });
     }
     gsap.registerPlugin(ScrollTrigger);
     return watchHomepageScene(root, () => {
@@ -100,6 +106,12 @@ export default function ServiceReveal() {
         trigger: root, start: () => 'top ' + getComputedStyle(root).scrollMarginTop,
         end: 'bottom bottom', invalidateOnRefresh: true, onRefresh:settle, onUpdate:settle,
       });
+      if (restoreScene.current) {
+        restoreScene.current = false;
+        root.scrollIntoView({ block: 'start', behavior: 'instant' });
+        viewSwitch.current?.focus({ preventScroll: true });
+        ScrollTrigger.refresh();
+      }
       const release = listenForSteps(root, direction => {
         if (scrollY < passage.start - 2 || scrollY > passage.end + 2) return false;
         const next = destination + direction;
@@ -112,10 +124,13 @@ export default function ServiceReveal() {
     });
   }, [browseList]);
 
-  return <section id="services" ref={section} className={s.section} aria-labelledby="services-title">
+  return <section id="services" ref={section} className={s.section} data-directory-open={browseList || undefined} aria-labelledby="services-title">
     <div className={s.stage}>
       <header className={s.heading}><h2 id="services-title">Services<span>.</span></h2>
-        <div className={s.headingActions}><button type="button" className={`action action-primary ${s.browse}`} aria-controls="service-directory" onClick={() => setBrowseList(true)}>Browse all services</button>
+        <div className={s.headingActions}><button ref={viewSwitch} type="button" className={`action action-primary ${s.browse}`} aria-controls="service-directory" aria-expanded={browseList} onClick={() => {
+          restoreScene.current = browseList;
+          setBrowseList(!browseList);
+        }}>{browseList ? 'Back to animation' : 'Browse all services'}</button>
           <div className={s.count} aria-hidden="true"><span ref={counter}>01</span> / {sequenceNumber(services.length)}</div></div>
       </header>
       <div className={s.scene} data-service-mark="">
@@ -125,7 +140,10 @@ export default function ServiceReveal() {
       </div>
     </div>
     <dl id="service-directory" ref={serviceList} className={s.list}>{services.map((service, index) => <div key={service.name}>
-      <dt><a href={featuredWork[index].href} aria-label={`${service.name}: ${featuredWork[index].title}`}>{service.name}</a></dt><dd>{service.description}</dd>
+      <dt><a href={featuredWork[index].href} aria-label={`${service.name}: view ${featuredWork[index].title}`}>{service.name}</a></dt>
+      <dd>{service.description}<span className={s.projectName}>{featuredWork[index].title}</span>
+        <img className={s.projectImage} src={`/assets/walls/${featuredWork[index].image.split('/').pop()}`} alt="" loading="lazy" decoding="async" width="120" height="90" />
+      </dd>
     </div>)}</dl>
   </section>;
 }

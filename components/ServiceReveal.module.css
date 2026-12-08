@@ -8,12 +8,27 @@
 .heading .browse {display:none;white-space:nowrap;letter-spacing:-.02em}
 .heading h2 {font-size:clamp(2.5rem,5vw,5rem);line-height:1}
 .scene,.count {display:none}
-.list {margin-block:var(--group-space) 0}
-.list > div {border-top:1px solid var(--line);padding:1.2rem 0}
-.list dt {font-size:clamp(1.3rem,2.4vw,2rem);font-weight:550}
+.list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,4vw,4.5rem);margin-block:var(--group-space) 0}
+.list > div {
+  --art-width:clamp(5rem,8vw,8rem);
+  position:relative;border-top:1px solid var(--line);padding:clamp(1rem,2vw,1.8rem) calc(var(--art-width) + 1.25rem) 1.5rem 0;
+}
+.list dt {font-size:clamp(1.25rem,2vw,1.85rem);line-height:1.15;letter-spacing:-.04em;font-weight:550;text-wrap:balance}
 .list dd,.caption {color:var(--quiet);font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.5}
-.list dd {margin:.4rem 0 0;max-width:52ch}
-.list a {text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.2em}
+.list dd {margin:.55rem 0 0;max-width:48ch;font-size:1rem}
+.list a {text-decoration:none}
+.list a::after {content:"";position:absolute;inset:0}
+.projectName {display:block;margin-top:.85rem;font-size:.875rem;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.22em}
+.projectImage {position:absolute;right:0;top:clamp(1rem,2vw,1.8rem);width:var(--art-width);height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--showcase-edge);border-radius:.6rem;pointer-events:none}
+.list > div:has(a:is(:hover,:focus-visible)) :is(a,.projectName) {color:var(--lime);text-decoration-color:currentColor}
+.section[data-can-return] .browse {display:inline-flex}
+.section[data-directory-open] {scroll-margin-top:3.85rem;padding-top:clamp(1.5rem,3vw,2.5rem)}
+@media(max-width:54rem){.list{grid-template-columns:1fr}}
+@media(max-width:27rem){.list > div{--art-width:4rem;padding-right:calc(var(--art-width) + .75rem)}}
+@media(prefers-reduced-motion:no-preference){
+  .section[data-directory-open] .list {animation:directory-in .2s ease-out}
+  @keyframes directory-in {from{opacity:.55;transform:translateY(.4rem)}to{opacity:1;transform:none}}
+}
 .list a:is(:hover,:focus-visible) {color:var(--lime);text-decoration-color:currentColor}
 .section[data-animated] {height:calc(100svh + 214svh);padding:0}
 .section[data-animated] .stage {

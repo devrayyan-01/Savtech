@@ -23,6 +23,12 @@
 .figureNote {max-width:58ch;color:var(--quiet);font-size:.83rem;line-height:1.5}
 .figures > div + div dd {color:var(--ink)}
 .steps {--axis:.27rem;--node-y:.82rem;margin:0;padding:0;list-style:none}
+.facts {--axis:.27rem;--node-y:.75rem;margin:0}
+.facts > div {position:relative;display:grid;grid-template-columns:minmax(5.5rem,32%) 1fr;gap:1rem;padding-left:1.55rem;line-height:1.5}
+.facts > div:not(:last-child) {padding-bottom:1.5rem}
+.facts dt {color:var(--quiet)}
+.facts dd {margin:0;overflow-wrap:anywhere}
+@media(max-width:30rem){.facts > div{grid-template-columns:1fr;gap:.12rem}}
 .steps li {position:relative;display:grid;grid-template-columns:1.5rem minmax(0,1fr);column-gap:.8rem;padding-left:1.45rem}
 .steps li:not(:last-child) {padding-bottom:1.75rem}
 .track {position:absolute;top:var(--node-y);left:var(--axis);width:1px;height:100%;background:var(--line)}

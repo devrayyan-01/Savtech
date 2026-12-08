@@ -7,7 +7,7 @@ import productStyles from '../../products/[slug]/product.module.css';
 import styles from './detail.module.css';
 import ScrollMain from '../../../components/ScrollMain';
 import ProjectInquiryCTA from '../../../components/ProjectInquiryCTA';
-import { ProductWorkflow } from '../../products/[slug]/ProductWorkflow';
+import { ProductWorkflow, ProjectFacts } from '../../products/[slug]/ProductWorkflow';
 
 const designs = portfolioEntries.filter(entry => entry.detail);
 
@@ -43,13 +43,13 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
           <p className={productStyles.lead}>{design.detail.lead}</p>
         </div>
         <figure className={productStyles.visual}>
-          <div className={styles.preview}><ThemedPicture image={design.image} alt={design.alt} /></div>
+          <div className={styles.preview}><ThemedPicture image={design.image} alt={design.alt} width={1536} height={1024} /></div>
           <figcaption>{design.title} &middot; {design.kind}</figcaption>
         </figure>
       </header>
       <section className={productStyles.workflow} aria-labelledby="details-heading">
         <h2 id="details-heading">Project details<span>.</span></h2>
-        <dl className={styles.facts}>{design.detail.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
+        <ProjectFacts facts={design.detail.facts} />
       </section>
       <section className={productStyles.workflow} aria-labelledby="design-heading">
         <h2 id="design-heading">The design<span>.</span></h2>

@@ -8,6 +8,8 @@ updated: 2026-12-08
 
 ## Verified state
 
+The eight-service directory pairs each description with a named project and its existing thumbnail. It uses two columns on wide screens and a single column on phones. Visitors can return to the animated S from the directory. All product workflows and both detail sections on the design portfolio pages share a lime dot-and-line timeline. The line follows scrolling in either direction and stays fully drawn with reduced motion.
+
 Homepage content uses shared responsive side margins from the project brief through the footer. The brief form stacks below its question below 48rem, and the portfolio frame labels and artwork share an inset. Compact Pricing panels reserve space for the quote action.
 
 The homepage product links open the scroll-driven product spiral at `/#work`. Explore more and the Portfolio tab both open the full collection at `/portfolio`.
