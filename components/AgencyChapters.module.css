@@ -28,8 +28,7 @@
 .book[data-split] .deliverableLabels {display:grid}
 .deliverableLabels > span:not(.deliverableRule) {display:flex;align-items:flex-end;min-height:3.5rem;padding:.45rem .7rem .65rem 0;color:var(--quiet);font-size:clamp(.8rem,1vw,.95rem);line-height:1.2}
 .deliverableLabels > span[aria-current] {color:var(--lime)}
-.deliverableRule {position:absolute;bottom:0;left:0;width:calc(100% / 3);pointer-events:none}
-.deliverableRule::before {content:"";display:block;width:min(1.6rem,50%);height:2px;background:var(--lime);border-radius:1px}
+.deliverableRule {position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--lime);border-radius:1px;pointer-events:none}
 .deliverableContent h3 {margin-top:clamp(1.5rem,5svh,3rem)}
 .book[data-split] .deliverableContent {display:grid;margin-block:clamp(1.5rem,4svh,2.75rem)}
 .book[data-split] .deliverableContent [data-deliverable] {grid-area:1/1}

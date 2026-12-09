@@ -53,6 +53,20 @@ export default function AgencyChapters() {
       function position(stop: number, side: number) {
         return side === 0 ? (stop <= 3 ? 0 : stop <= 5 ? 1 : 2) : (stop <= 2 ? 0 : stop <= 4 ? 1 : 2);
       }
+      function alignRule(immediate: boolean) {
+        const label = deliverableLabels.find(item => item.hasAttribute('aria-current'));
+        if (!rule || !label || !label.parentElement) return;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        // On narrow screens the underline follows the line directly above it.
+        const lines = range.getClientRects();
+        const text = lines[lines.length - 1];
+        if (!text) return;
+        const bounds = {x:text.left - label.parentElement.getBoundingClientRect().left, width:text.width};
+        gsap.killTweensOf(rule);
+        if (immediate) gsap.set(rule, bounds);
+        else gsap.to(rule, {...bounds, duration:.42, ease:'power2.inOut'});
+      }
       function selectDeliverable(index: number, immediate = false) {
         reveal?.kill();
         deliverablePanels.forEach((panel, i) => { panel.inert = i !== index; });
@@ -60,11 +74,7 @@ export default function AgencyChapters() {
           if (i === index) label.setAttribute('aria-current','step');
           else label.removeAttribute('aria-current');
         });
-        if (rule) {
-          gsap.killTweensOf(rule);
-          if (immediate) gsap.set(rule, {xPercent:100 * index});
-          else gsap.to(rule, {xPercent:100 * index, duration:.42, ease:'power2.inOut'});
-        }
+        alignRule(immediate);
         if (!immediate) reveal = gsap.fromTo(deliverablePanels[index], {autoAlpha:0, y:12}, {autoAlpha:1, y:0, duration:.32, ease:'power2.out'});
         else gsap.set(deliverablePanels[index], {clearProps:'opacity,visibility,transform'});
       }
@@ -105,9 +115,11 @@ export default function AgencyChapters() {
         trigger:anchors[0], endTrigger:anchors[anchors.length-1],
         start:() => 'top ' + getComputedStyle(anchors[0]).scrollMarginTop,
         end:() => 'top ' + getComputedStyle(anchors[0]).scrollMarginTop,
-        onRefresh:self => sync(self.progress), onUpdate:self => sync(self.progress),
+        onRefresh:self => { sync(self.progress); alignRule(true); }, onUpdate:self => sync(self.progress),
       });
       sync(trigger.progress);
+      const onFontsLoaded = () => alignRule(true);
+      document.fonts.addEventListener('loadingdone', onFontsLoaded);
       const release = listenForSteps(root, direction => {
         const next = target + direction;
         if (scrollY < trigger.start - 2 || scrollY > trigger.end + 2 || next < 0 || next > last) return false;
@@ -117,6 +129,7 @@ export default function AgencyChapters() {
       });
       return () => {
         release();
+        document.fonts.removeEventListener('loadingdone', onFontsLoaded);
         slide?.kill();
         reveal?.kill();
         if (rule) gsap.killTweensOf(rule);
@@ -125,7 +138,7 @@ export default function AgencyChapters() {
         panels.flat().forEach(panel => { panel.inert = false; });
         deliverablePanels.forEach(panel => { panel.inert = false; gsap.set(panel,{clearProps:'opacity,visibility,transform'}); });
         deliverableLabels.forEach(label => label.removeAttribute('aria-current'));
-        if (rule) gsap.set(rule,{clearProps:'transform'});
+        if (rule) gsap.set(rule,{clearProps:'transform,width'});
       };
     });
   }, []);

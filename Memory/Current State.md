@@ -8,7 +8,7 @@ updated: 2026-12-09
 
 ## Verified state
 
-The Agency deliverable selector uses a short lime underline. The descriptions share a grid row sized by the longest entry, giving the action buttons a stable position when the chapter changes.
+The Agency deliverable selector sizes its lime underline to the active title’s rendered text, superseding the fixed short mark. For wrapped labels it follows the bottom line. The descriptions share a grid row sized by the longest entry, giving the action buttons a stable position when the chapter changes.
 
 The homepage Services mark uses its lime halo alone during alternating entrances. This supersedes the moving edge traces. Centered captions reveal on their actual wrapped lines, 30 ms apart, at the existing reading stop. Browser checks cover all eight services across five viewport sizes, plus the static directory for reduced motion.
 

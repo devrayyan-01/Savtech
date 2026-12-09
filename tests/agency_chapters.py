@@ -3,6 +3,17 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
+def check_underline(page):
+    page.wait_for_function("""() => {
+        const label = document.querySelector('[data-deliverable-label][aria-current]');
+        const rule = document.querySelector('[data-deliverable-rule]').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const text = Array.from(range.getClientRects()).at(-1);
+        return text && Math.abs(rule.left - text.left) < 1 && Math.abs(rule.right - text.right) < 1;
+    }""", timeout=2500)
+
+
 def verify(base, browser):
     page = browser.new_page(viewport={"width":1440,"height":850})
     page.goto(base + "/#agency")
@@ -18,8 +29,7 @@ def verify(base, browser):
     assert intro.locator("h2").inner_text().replace("\n", "") == "One team from first sketch to launch."
     assert deliverable.count() == 1
     assert deliverable.locator("h3").inner_text() == "Brand direction"
-    assert book.locator("[data-deliverable-rule]").evaluate("""el =>
-        parseFloat(getComputedStyle(el, '::before').width) <= 28""")
+    check_underline(page)
     assert detail.evaluate("""el => {
         const bounds = selector => el.querySelector(selector).getBoundingClientRect();
         return bounds('[data-deliverable-label]').top - bounds('small').bottom >= 16 &&
@@ -35,8 +45,7 @@ def verify(base, browser):
         assert deliverable.count() == 1
         active = book.locator('[data-deliverable-label][aria-current="step"]')
         assert active.inner_text() == name
-        page.wait_for_function("""() => Math.abs(document.querySelector('[data-deliverable-label][aria-current="step"]').getBoundingClientRect().x -
-            document.querySelector('[data-deliverable-rule]').getBoundingClientRect().x) < 2""")
+        check_underline(page)
     for direction,i,j,stationary in [(1,0,1,intro),(1,1,1,detail),(1,1,2,intro),(1,2,2,detail),(-1,1,2,detail),(-1,1,1,intro)]:
         before = stationary.bounding_box()
         page.mouse.wheel(0, direction * 24)
@@ -112,8 +121,7 @@ def verify(base, browser):
                 mobile.wait_for_function("name => document.querySelector('[data-deliverable]:not([inert]) h3')?.textContent === name",arg=name,timeout=5000)
             except Exception as error:
                 raise AssertionError((width,height,name)) from error
-            mobile.wait_for_function("""() => Math.abs(document.querySelector('[data-deliverable-label][aria-current="step"]').getBoundingClientRect().x -
-                document.querySelector('[data-deliverable-rule]').getBoundingClientRect().x) < 2""")
+            check_underline(mobile)
             assert mobile.locator('[data-deliverable]:not([inert])').evaluate("e => e.scrollHeight <= e.clientHeight + 1"), (width,height,name)
     mobile.close()
 
