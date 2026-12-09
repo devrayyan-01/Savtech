@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { services } from '../lib/catalog';
 import { portfolioEntries } from '../lib/portfolio';
 import { watchHomepageMotion, watchHomepageScene } from './homepage-motion';
@@ -35,6 +36,7 @@ export default function ServiceReveal() {
   const lane = useRef<HTMLDivElement>(null);
   const name = useRef<HTMLSpanElement>(null);
   const context = useRef<HTMLParagraphElement>(null);
+  const edge = useRef<SVGSVGElement>(null);
   const serviceList = useRef<HTMLDListElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
   const viewSwitch = useRef<HTMLButtonElement>(null);
@@ -54,7 +56,7 @@ export default function ServiceReveal() {
         return () => root.removeAttribute('data-can-return');
       });
     }
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
     return watchHomepageScene(root, () => {
       list.inert = true;
       root.dataset.animated = '';
@@ -63,6 +65,7 @@ export default function ServiceReveal() {
       const playhead = { stop: 0 };
       let destination = -1;
       let motion: gsap.core.Tween | undefined;
+      let captionLines: SplitText | undefined;
       function render() {
         const position = playhead.stop / 2;
         const index = Math.min(services.length - 1, Math.floor(position));
@@ -70,19 +73,32 @@ export default function ServiceReveal() {
         const right = index % 2 === 0;
         if (index !== active) {
           track!.dataset.side = right ? 'right' : 'left';
+          edge.current!.dataset.opening = right ? 'upper' : 'lower';
           title!.textContent = services[index].name;
+          captionLines?.revert();
           caption!.textContent = services[index].description;
+          captionLines = SplitText.create(caption!, {
+            type: 'lines', mask: 'lines', autoSplit: true, tag: 'span',
+            onSplit: ({ lines }) => lines.forEach((line, i) => {
+              const element = line as HTMLElement;
+              element.dataset.captionLine = '';
+              element.style.setProperty('--line-delay', `${i * 30}ms`);
+            }),
+          });
           number!.textContent = sequenceNumber(index + 1);
           active = index;
         }
         // The text box spans the lane, so a full translation clears either edge.
-        const enter = smooth(phase / .28);
+        const trace = smooth(phase / .25);
+        edge.current!.style.strokeDashoffset = String(22 - 122 * trace);
+        const enter = smooth((phase - .045) / .235);
         const exit = smooth((phase - .52) / .48);
         const shift = (right ? 1 : -1) * (enter - 1 + exit);
         track!.style.setProperty('--emerge', String(enter));
         root!.style.setProperty('--service-light', String(.56 * enter * (1 - exit)));
         title!.style.transform = `translateX(${shift * 100}%)`;
         caption!.style.opacity = String(smooth((phase - .29) / .16) * (1 - smooth((phase - .5) / .13)));
+        caption!.toggleAttribute('data-reading', phase >= .28 && phase <= .57);
       }
       function settle(self: ScrollTrigger) {
         const next = Math.round(self.progress * lastStop);
@@ -120,7 +136,14 @@ export default function ServiceReveal() {
         passage.update();
         return true;
       });
-      return () => { release(); motion?.kill(); list.inert = false; delete root.dataset.animated; root.style.removeProperty('--service-light'); };
+      return () => {
+        release();
+        motion?.kill();
+        captionLines?.revert();
+        list.inert = false;
+        delete root.dataset.animated;
+        root.style.removeProperty('--service-light');
+      };
     });
   }, [browseList]);
 
@@ -134,7 +157,13 @@ export default function ServiceReveal() {
           <div className={s.count} aria-hidden="true"><span ref={counter}>01</span> / {sequenceNumber(services.length)}</div></div>
       </header>
       <div className={s.scene} data-service-mark="">
-        <div className={s.mark} aria-hidden="true"><img src="/assets/mark.svg" alt="" width="40" height="40" /></div>
+        <div className={s.mark} aria-hidden="true">
+          <img src="/assets/mark.svg" alt="" width="40" height="40" />
+          <svg ref={edge} className={s.edge} viewBox="0 0 40 40" fill="none" focusable="false">
+            <path pathLength="100" d="M1 24 11 15H26L38 4" />
+            <path pathLength="100" d="M39 16 29 25H14L2 36" />
+          </svg>
+        </div>
         <div ref={lane} className={s.lane} data-side="right"><span ref={name}>{services[0].name}</span></div>
         <p className={s.caption} ref={context}>{services[0].description}</p>
       </div>

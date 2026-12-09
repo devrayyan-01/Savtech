@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "components/ServiceReveal.tsx": {
-    "mtime": 1796691035.317159,
-    "seen": 1796691084.4152281,
-    "ast_hash": "3297a7c010b277ce81ce5ec942758b67",
+    "mtime": 1796833202.8277946,
+    "seen": 1796833223.1939223,
+    "ast_hash": "041fdd88593b42f6cdf8804123582ba4",
     "semantic_hash": ""
   },
   "components/scroll-step-gestures.ts": {

@@ -16,6 +16,7 @@ def verify(browser, base, width, height):
     descriptions = section.locator("dd").evaluate_all("items => items.map(e => e.firstChild.textContent.trim())")
     lane = scene.locator("[data-side]")
     caption = scene.locator("p")
+    assert scene.locator("svg path").count() == 2, "Both S openings need a directional edge"
     assert scene.get_by_role("link").count() == 0
     browse = section.get_by_role("button", name="Browse all services")
     button = browse.bounding_box()
@@ -62,7 +63,16 @@ def verify(browser, base, width, height):
         assert lane.get_attribute("aria-hidden") is None
         assert section.locator("dl").get_attribute("inert") is not None
         assert lane.get_attribute("data-side") == ("right" if index % 2 == 0 else "left")
-        assert caption.inner_text() == descriptions[index]
+        assert " ".join(caption.inner_text().split()) == descriptions[index]
+        lines = caption.locator("[data-caption-line]")
+        assert lines.count() >= 1
+        assert lines.evaluate_all("""lines => lines.every((line, i) =>
+            Math.abs(parseFloat(getComputedStyle(line).transitionDelay) - i * .03) < .001)""")
+        edge = scene.locator("svg")
+        assert edge.get_attribute("data-opening") == ("upper" if index % 2 == 0 else "lower")
+        assert edge.locator("path:visible").count() == 1
+        page.wait_for_function("""el => [...el.querySelectorAll('[data-caption-line]')].every(line =>
+            Math.abs(new DOMMatrix(getComputedStyle(line).transform).m42) < .1)""", arg=caption.element_handle())
         layout = lane.evaluate("""e => {
             const range = document.createRange();
             range.selectNodeContents(e.firstElementChild);
