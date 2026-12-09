@@ -18,6 +18,14 @@ def verify(base, browser):
     assert intro.locator("h2").inner_text().replace("\n", "") == "One team from first sketch to launch."
     assert deliverable.count() == 1
     assert deliverable.locator("h3").inner_text() == "Brand direction"
+    assert book.locator("[data-deliverable-rule]").evaluate("""el =>
+        parseFloat(getComputedStyle(el, '::before').width) <= 28""")
+    assert detail.evaluate("""el => {
+        const bounds = selector => el.querySelector(selector).getBoundingClientRect();
+        return bounds('[data-deliverable-label]').top - bounds('small').bottom >= 16 &&
+            bounds('[data-deliverable]:not([inert]) h3').top - bounds('[data-deliverable-label]').bottom >= 16 &&
+            bounds('.agency-actions').top - bounds('[data-deliverable]:not([inert]) p').bottom >= 16;
+    }""")
     if len(sys.argv) > 2:
         page.screenshot(path=sys.argv[2])
     page.mouse.move(860,410)

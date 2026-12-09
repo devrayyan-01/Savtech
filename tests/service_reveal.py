@@ -16,7 +16,7 @@ def verify(browser, base, width, height):
     descriptions = section.locator("dd").evaluate_all("items => items.map(e => e.firstChild.textContent.trim())")
     lane = scene.locator("[data-side]")
     caption = scene.locator("p")
-    assert scene.locator("svg path").count() == 2, "Both S openings need a directional edge"
+    assert scene.locator("svg [pathLength]").count() == 0, "The service mark should have no moving edge traces"
     assert scene.get_by_role("link").count() == 0
     browse = section.get_by_role("button", name="Browse all services")
     button = browse.bounding_box()
@@ -68,9 +68,6 @@ def verify(browser, base, width, height):
         assert lines.count() >= 1
         assert lines.evaluate_all("""lines => lines.every((line, i) =>
             Math.abs(parseFloat(getComputedStyle(line).transitionDelay) - i * .03) < .001)""")
-        edge = scene.locator("svg")
-        assert edge.get_attribute("data-opening") == ("upper" if index % 2 == 0 else "lower")
-        assert edge.locator("path:visible").count() == 1
         page.wait_for_function("""el => [...el.querySelectorAll('[data-caption-line]')].every(line =>
             Math.abs(new DOMMatrix(getComputedStyle(line).transform).m42) < .1)""", arg=caption.element_handle())
         layout = lane.evaluate("""e => {

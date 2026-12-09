@@ -8,7 +8,9 @@ updated: 2026-12-09
 
 ## Verified state
 
-The homepage Services animation traces the upper S opening on rightward entrances and the lower opening on leftward entrances. Centered captions reveal on their actual wrapped lines, 30 ms apart, at the existing reading stop. Browser checks cover all eight services across five viewport sizes, plus the static directory for reduced motion.
+The Agency deliverable selector uses a short lime underline. The descriptions share a grid row sized by the longest entry, giving the action buttons a stable position when the chapter changes.
+
+The homepage Services mark uses its lime halo alone during alternating entrances. This supersedes the moving edge traces. Centered captions reveal on their actual wrapped lines, 30 ms apart, at the existing reading stop. Browser checks cover all eight services across five viewport sizes, plus the static directory for reduced motion.
 
 The homepage product orbit plays one small interface change inside each of its six dashboard screenshots after the image is visible and the product settles. Each change holds its final state. The Agency chapter keeps “One team from first sketch to launch.” on the left while the right side steps through Brand direction, Working build and Launch handoff before Pricing. Reduced-motion visitors can read all three deliverables together.
 

@@ -36,7 +36,6 @@ export default function ServiceReveal() {
   const lane = useRef<HTMLDivElement>(null);
   const name = useRef<HTMLSpanElement>(null);
   const context = useRef<HTMLParagraphElement>(null);
-  const edge = useRef<SVGSVGElement>(null);
   const serviceList = useRef<HTMLDListElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
   const viewSwitch = useRef<HTMLButtonElement>(null);
@@ -73,7 +72,6 @@ export default function ServiceReveal() {
         const right = index % 2 === 0;
         if (index !== active) {
           track!.dataset.side = right ? 'right' : 'left';
-          edge.current!.dataset.opening = right ? 'upper' : 'lower';
           title!.textContent = services[index].name;
           captionLines?.revert();
           caption!.textContent = services[index].description;
@@ -89,8 +87,6 @@ export default function ServiceReveal() {
           active = index;
         }
         // The text box spans the lane, so a full translation clears either edge.
-        const trace = smooth(phase / .25);
-        edge.current!.style.strokeDashoffset = String(22 - 122 * trace);
         const enter = smooth((phase - .045) / .235);
         const exit = smooth((phase - .52) / .48);
         const shift = (right ? 1 : -1) * (enter - 1 + exit);
@@ -159,10 +155,6 @@ export default function ServiceReveal() {
       <div className={s.scene} data-service-mark="">
         <div className={s.mark} aria-hidden="true">
           <img src="/assets/mark.svg" alt="" width="40" height="40" />
-          <svg ref={edge} className={s.edge} viewBox="0 0 40 40" fill="none" focusable="false">
-            <path pathLength="100" d="M1 24 11 15H26L38 4" />
-            <path pathLength="100" d="M39 16 29 25H14L2 36" />
-          </svg>
         </div>
         <div ref={lane} className={s.lane} data-side="right"><span ref={name}>{services[0].name}</span></div>
         <p className={s.caption} ref={context}>{services[0].description}</p>
