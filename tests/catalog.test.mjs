@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { products, services } from '../lib/catalog.ts';
+import inquiryServices from '../lib/inquiry-services.json' with { type: 'json' };
 
 test('six products have unique shareable routes and local images', () => {
   assert.deepEqual(products.map(item => item.slug), ['trivio', 'sav-live', 'erp', 'vision', 'candidate-sourcing', 'backlink-automation']);
@@ -22,8 +23,8 @@ test('six products have unique shareable routes and local images', () => {
   }
 });
 
-test('all eight service descriptions are present', () => {
-  assert.equal(services.length, 8);
-  assert.equal(new Set(services.map(service => service.name)).size, 8);
+test('all ten services can be requested through the inquiry form', () => {
+  assert.equal(new Set(services.map(service => service.name)).size, 10);
+  assert.deepEqual(services.map(service => service.name), inquiryServices);
   for (const service of services) assert.ok(service.description.length > 30);
 });

@@ -126,4 +126,6 @@ export const services = [
   { name: 'UI/UX Design', description: 'Find where people get stuck and test a clearer way through before development begins.', deliverables: 'User flows, clickable prototypes and reusable interface components.' },
   { name: 'AI & Automation', description: 'Route incoming requests, extract information or flag an exception for someone to review.', deliverables: 'Workflow automation, AI integrations and human review steps.' },
   { name: 'Cloud & DevOps', description: 'Release updates with a repeatable process and see when a running service needs attention.', deliverables: 'Deployment pipelines, monitoring and backup workflows.' },
+  { name: 'E-book Design', description: 'Turn your manuscript into a book that reads comfortably on a phone, tablet or e-reader.', deliverables: 'Cover design, chapter layouts, a linked contents page and publication-ready EPUB and PDF files.' },
+  { name: 'Animation & Motion Graphics', description: 'Show how a product works with an animated walkthrough, or bring a brand launch to life in a short film.', deliverables: 'Storyboards, style frames, animated sequences and exports sized for web and social.' },
 ] as const;

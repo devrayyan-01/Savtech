@@ -7,10 +7,13 @@ const stages = [
   ['Basket', 'Delivery', 'Checkout'], ['Identity', 'Campaign', 'Landing page'],
   ['Assign', 'Submit', 'Review'], ['Wireframe', 'Test', 'Refine'],
   ['Receive', 'Classify', 'Route'], ['Build', 'Test', 'Deploy'],
+  ['Cover', 'Chapters', 'Publish'], ['Storyboard', 'Animate', 'Export'],
 ] as const;
 
 function Interface({ index }: { index: number }) {
   switch (index) {
+    case 8: return <div className={s.book}><small>FIELD NOTES</small><b>A guide to<br/>type &amp; space</b><span>Design edition · Volume 01</span></div>;
+    case 9: return <div className={s.motionBoard}><small>LAUNCH FILM / STORYBOARD</small><div>{['01','02','03'].map((frame,i)=><span key={frame} data-step={i}><i/>{frame}</span>)}</div><b>From sketch to screen</b></div>;
     case 0: return <div className={s.browser}><div className={s.chrome}>● ● ● <small>Agency / Web</small></div><div className={s.poster}><small>FORM AGENCY</small><b>Built for<br/><i>living.</i></b><span data-step="2">Book a consultation</span><i className={s.object} data-step="1"/></div></div>;
     case 1: return <div className={s.phone}><small>09:41 <span>● ▰</span></small><b>Pick a time.</b><div className={s.dates}><i>Mon<br/>12</i><i data-step="0">Tue<br/>13</i><i>Wed<br/>14</i></div><small>Available times</small><div className={s.times}>09:00 <em data-step="1">10:30</em> 11:45</div><strong data-step="2">Confirm booking</strong></div>;
     case 2: return <div className={s.order}><small>OBJECTS / CHECKOUT</small><i className={s.vase}/><b>Orbit vase</b><div className={s.line} data-step="0">Quantity <em>− &nbsp; 1 &nbsp; +</em></div><div className={s.line} data-step="1">Delivery <em>Standard</em></div><strong data-step="2">Place order</strong></div>;

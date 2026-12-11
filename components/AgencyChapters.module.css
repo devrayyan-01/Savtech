@@ -15,20 +15,20 @@
 .index {display:none;max-width:28rem;margin-top:clamp(1.5rem,4svh,3rem)}
 .index a {display:flex;align-items:center;gap:1rem;min-height:2.9rem;border-bottom:1px solid var(--line);color:var(--quiet)}
 .index a span:first-child {font-variant-numeric:tabular-nums;font-size:.875rem}
-.index a[aria-current],.index a:hover {color:var(--lime)}
+.index a[aria-current],.index a:hover {color:var(--accent)}
 .top {display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.top > span {color:var(--lime);font-size:clamp(3.35rem,6vw,6rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.07em}
+.top > span {color:var(--accent);font-size:clamp(3.35rem,6vw,6rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.07em}
 .top small {border:1px solid var(--line);border-radius:100px;padding:.4rem .8rem;font-size:.875rem;color:var(--quiet)}
 .detail h3 {max-width:17ch;margin-top:var(--group-space);font-size:clamp(2.2rem,3.6vw,4rem);line-height:1.05;font-weight:520;letter-spacing:-.055em}
 .detail ul {list-style:none;padding:0;margin:0 0 1.5rem}
 .detail li {display:flex;gap:.8rem;margin-block:.4rem}
-.detail li::before {content:"\2713";color:var(--lime)}
+.detail li::before {content:"\2713";color:var(--accent)}
 .deliverables {margin-top:clamp(1.75rem,4svh,3rem)}
 .deliverableLabels {display:none;position:relative;grid-template-columns:repeat(3,minmax(0,1fr))}
 .book[data-split] .deliverableLabels {display:grid}
 .deliverableLabels > span:not(.deliverableRule) {display:flex;align-items:flex-end;min-height:3.5rem;padding:.45rem .7rem .65rem 0;color:var(--quiet);font-size:clamp(.8rem,1vw,.95rem);line-height:1.2}
-.deliverableLabels > span[aria-current] {color:var(--lime)}
-.deliverableRule {position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--lime);border-radius:1px;pointer-events:none}
+.deliverableLabels > span[aria-current] {color:var(--accent)}
+.deliverableRule {position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent);border-radius:1px;pointer-events:none}
 .deliverableContent h3 {margin-top:clamp(1.5rem,5svh,3rem)}
 .book[data-split] .deliverableContent {display:grid;margin-block:clamp(1.5rem,4svh,2.75rem)}
 .book[data-split] .deliverableContent [data-deliverable] {grid-area:1/1}

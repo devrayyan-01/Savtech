@@ -93,6 +93,15 @@ def check_particle_hero(page):
     field = canvas.bounding_box()
     assert all(abs(hero[k] - field[k]) < 2 for k in ("x", "y", "width", "height")), "Grains must cover the whole hero"
     page.wait_for_selector('#sand[data-ready=true]')
+    assert canvas.evaluate("""c => {
+      const gl=c.getContext('webgl'), program=gl.getParameter(gl.CURRENT_PROGRAM);
+      const accent=gl.getUniform(program,gl.getUniformLocation(program,'accent'));
+      return [...accent].map(channel=>Math.round(channel*255)).join(',') === '88,227,235';
+    }""")
+    assert page.locator('.hero-art').evaluate("""el => {
+      const poster=getComputedStyle(el,'::before');
+      return poster.backgroundColor==='rgb(88, 227, 235)' && poster.maskImage.includes('black-hole-poster.webp');
+    }""")
     # Verify an actual pointer sweep reaches the renderer on the bright left shoulder.
     probe = """() => {
       const field=document.querySelector('#sand'), copy=document.createElement('canvas');
@@ -151,7 +160,7 @@ def check_routes(browser, url, shots):
         assert page.get_by_role("switch", name="Light mode").count() == 0
         assert page.locator(":root").evaluate("e => getComputedStyle(e).colorScheme") == "dark"
         assert page.locator("h1").count() == 1, "Home must have one primary heading"
-        assert "Your digital agency from brand to launch." == " ".join(page.locator(".hero h1").inner_text().split())
+        assert "We shape your brand. We bring it to life." == " ".join(page.locator(".hero h1").inner_text().split())
         intake = page.get_by_role("region", name="What are you trying to build or improve?")
         assert intake.locator("#idea").count() == 1
         assert intake.bounding_box()["y"] >= page.locator(".hero").bounding_box()["height"]
@@ -159,7 +168,7 @@ def check_routes(browser, url, shots):
         bar = wrapper.locator(".top")
         inset = bar.bounding_box()
         assert 12 <= inset["x"] <= 32 and 8 <= inset["y"] <= 18, f"Header inset: {inset}"
-        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--lime').trim().toLowerCase()") == "#bff052"
+        assert page.locator(":root").evaluate("e => getComputedStyle(e).getPropertyValue('--accent').trim().toLowerCase()") == "#58e3eb"
         assert wrapper.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
         assert bar.evaluate("e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=e.clientHeight/2")
         nav = wrapper.get_by_role("navigation").bounding_box()
@@ -167,7 +176,7 @@ def check_routes(browser, url, shots):
         assert page.evaluate("async () => (await document.fonts.ready).check('16px Orbitron')")
         current_link = wrapper.locator('a[aria-current="location"]')
         assert current_link.inner_text() == "Home"
-        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(191, 240, 82)"
+        assert page.locator('.nav-pill').evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(88, 227, 235)"
         for label, fragment in [('Agency','agency'),('Pricing','pricing'),('Contact Us','contact')]:
             assert wrapper.get_by_role('link', name=label, exact=True).get_attribute('href') == '/#'+fragment
             assert page.locator('#'+fragment).count() == 1
@@ -268,18 +277,39 @@ def check_routes(browser, url, shots):
             return Math.abs(nav.querySelector('.nav-pill').getBoundingClientRect().left-
                 nav.querySelector('a[aria-current]').getBoundingClientRect().left)<1;
         }""")
-        catalog = motion_page.locator("main")
-        frames = catalog.locator("a[data-project]")
-        assert frames.count() == 12
-        assert frames.first.get_attribute("href") == "/products/trivio"
-        assert len(set(frames.evaluate_all("els => els.map(el => el.pathname)"))) == 12
+        catalog = motion_page.locator("main article")
+        assert motion_page.get_by_role("navigation", name="Filter portfolio by service").count() == 0
+        scene = catalog.get_by_role("group", name="Project previews")
+        assert scene.evaluate("""e => {
+            const box = e.getBoundingClientRect();
+            const wall = e.querySelector('canvas').getBoundingClientRect();
+            const card = e.lastElementChild.getBoundingClientRect();
+            const image = e.lastElementChild.querySelector('img');
+            const caption = e.nextElementSibling.getBoundingClientRect();
+            const rendered = image.getBoundingClientRect();
+            return Math.abs(box.left) < 1 && Math.abs(box.right - innerWidth) < 2 &&
+                getComputedStyle(e).backgroundImage === 'none' && card.left - wall.right < innerWidth * .035 &&
+                getComputedStyle(image).objectFit === 'contain' && rendered.width > innerWidth * .5 &&
+                rendered.left >= card.left - 1 && rendered.right <= card.right + 1 &&
+                caption.top >= box.bottom - 1;
+        }""")
+        assert "01 / 12" not in catalog.inner_text()
+        assert scene.get_by_role("link", name="Open Trivio").get_attribute("href") == "/products/trivio"
+        assert catalog.get_by_role("link", name="Explore product").count() == 0
         motion_page.goto(url + "/portfolio?service=Web%20Development", wait_until="load")
-        assert catalog.locator('a[data-project][href="/products/sav-live"]').count() == 1
-        assert 0 < frames.count() < 12
-        catalog.locator('a[href="/portfolio"]').first.click()
-        motion_page.wait_for_url("**/portfolio")
-        # A visitor can go straight to a named entry as well as click its floating frame.
-        catalog.locator('[aria-label="All projects"] a[href="/portfolio/morrow-identity"]').click()
+        catalog.get_by_role("heading", name="Sav Live").wait_for()
+        assert scene.get_by_role("link", name="Open Sav Live").get_attribute("href") == "/products/sav-live"
+        motion_page.get_by_role("link", name="See all projects").click()
+        catalog.get_by_role("heading", name="Trivio", exact=True).wait_for()
+        # Scroll from the caption, including the tail of a single trackpad gesture.
+        catalog.get_by_role("button", name="Next project", exact=True).hover()
+        initial_y = motion_page.evaluate("scrollY")
+        for _ in range(3):
+            motion_page.mouse.wheel(0, 100)
+            motion_page.wait_for_timeout(30)
+        catalog.get_by_role("heading", name="Morrow Identity", exact=True).wait_for()
+        assert motion_page.evaluate("scrollY") == initial_y
+        scene.get_by_role("link", name="Open Morrow Identity", exact=True).click()
         motion_page.wait_for_url("**/portfolio/morrow-identity")
         assert motion_page.get_by_role("heading", level=1, name="Morrow Identity.").count() == 1
         assert nav.locator('a[href="/portfolio"][aria-current]').count() == 1
@@ -297,10 +327,12 @@ def check_routes(browser, url, shots):
             }""",arg=label)
         motion_page.goto(url)
         services = motion_page.locator("#services")
-        services.get_by_role("button", name="Browse all services").click()
-        assert services.locator('#service-directory a:visible').count() == 8
+        assert services.locator("dt").count() == 10
+        assert services.locator("[data-panel], [data-artwork]").count() == 0
+        services.locator("[data-service-mark]").wait_for(state="visible")
         motion_page.emulate_media(reduced_motion="reduce")
-        assert services.locator('#service-directory a:visible').count() == 8
+        services.locator("[data-service-mark]").wait_for(state="hidden")
+        assert services.locator("dd").first.is_visible()
         motion_page.emulate_media(reduced_motion="no-preference")
         motion_page.goto(url + "/#products")
         gallery = motion_page.locator("#work")
@@ -321,7 +353,7 @@ def check_routes(browser, url, shots):
             motion_page.reload()
             motion_page.wait_for_selector("html[data-theme=dark]", state="attached")
             figure = motion_page.get_by_label("Sav Live potential time savings").locator("dd").first
-            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(191, 240, 82)"
+            assert figure.evaluate("e => getComputedStyle(e).color") == "rgb(88, 227, 235)"
             screenshot(motion_page, shots, f"sav-live-{theme}")
     finally:
         motion_page.close()
@@ -492,11 +524,11 @@ def check_showcase(browser, url):
                 assert link.evaluate("e=>getComputedStyle(e).boxShadow === 'none'")
                 assert link.evaluate("e=>getComputedStyle(e).backdropFilter === 'none' && getComputedStyle(e).backgroundImage === 'none'")
             assert page.locator('#project-form').evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur')")
-            assert primary.evaluate("e=>getComputedStyle(e).color") == "rgb(24, 32, 5)"
+            assert primary.evaluate("e=>getComputedStyle(e).color") == "rgb(7, 39, 42)"
             primary.click()
             assert page.locator("#idea").evaluate("e=>e===document.activeElement")
             assert page.locator("#idea").evaluate("e => getComputedStyle(e).outlineStyle === 'none'")
-            assert page.locator("#project-form").evaluate("e => getComputedStyle(e).outlineStyle === 'none' && getComputedStyle(e).backgroundColor === 'rgb(32, 39, 28)'")
+            assert page.locator("#project-form").evaluate("e => getComputedStyle(e).outlineStyle === 'none' && getComputedStyle(e).backgroundColor === 'rgb(24, 41, 43)'")
             secondary.click()
             assert page.url.endswith("#work")
             gallery = page.get_by_role("region", name="Our Products.")
@@ -569,11 +601,14 @@ def check_mobile(browser, url, shots):
             assert_no_horizontal_overflow(page, slug or "home")
             screenshot(page, shots, f"mobile-{slug or 'home'}")
         page.goto(url + "/portfolio", wait_until="load")
-        assert_no_horizontal_overflow(page, "portfolio")
-        previews = page.locator("main a[data-project]")
-        assert previews.count() == 12
-        previews.locator("img").first.wait_for()
-        page.locator('a[data-project][href="/portfolio/morrow-identity"]').tap()
+        project = page.get_by_role("link", name="Open Trivio")
+        box = project.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        touch = page.context.new_cdp_session(page)
+        touch.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[{"x":x,"y":y}]})
+        touch.send("Input.dispatchTouchEvent", {"type":"touchMove","touchPoints":[{"x":x-60,"y":y}]})
+        touch.send("Input.dispatchTouchEvent", {"type":"touchEnd","touchPoints":[]})
+        page.get_by_role("link", name="Open Morrow Identity").tap()
         page.wait_for_url("**/portfolio/morrow-identity")
     finally:
         page.close()

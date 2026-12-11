@@ -8,7 +8,9 @@ export const PROJECTS = {
   vision: { title: 'Object Detection System', services: ['AI & Automation'], signal: /\b(object detection|detect objects?|computer vision|camera (detection|monitoring|alerts?|feed)|webcam|video recognition)\b/i, reason: 'Object Detection System explores local camera recognition and alerts.' },
 } as const;
 
-const SIGNALS: [string, RegExp][] = [
+const SIGNALS: [string, RegExp, number?][] = [
+  ['E-book Design', /\b(e[ -]?books?|epub|manuscript|book (cover|layout|design))\b/i, 5],
+  ['Animation & Motion Graphics', /\b(animat(e|ed|ion|ions)|motion graphics?|storyboards?|explainer videos?)\b/i, 5],
   ['E-commerce', /\b(shop|store|ecommerce|e-commerce|sell|checkout|product catalog|cart)\b/i],
   ['Mobile Apps', /\b(mobile|android|ios|iphone|app|tablet)\b/i],
   ['AI & Automation', /\b(ai|artificial intelligence|automate|automation|chatbot|machine learning)\b/i],
@@ -16,7 +18,7 @@ const SIGNALS: [string, RegExp][] = [
   ['Branding & Growth Marketing', /\b(brand|logo|identity|marketing|seo|campaign|advertis|growth|social media)\b/i],
   ['UI/UX Design', /\b(design|ui|ux|prototype|wireframe|interface|user experience)\b/i],
   ['Custom Software', /\b(software|dashboard|crm|erp|portal|platform|internal tool|system|saas)\b/i],
-  ['Web Development', /\b(web|website|site|landing page|online|blog)\b/i],
+  ['Web Development', /\b(web|website|site|landing page|online|blog)\b/i, 3],
 ];
 
 export type ProjectSlug = keyof typeof PROJECTS;
@@ -24,8 +26,8 @@ export type ProjectSlug = keyof typeof PROJECTS;
 export function recommend(idea: string, answer = '') {
   const text = `${idea} ${answer}`;
   const scores = new Map<string, number>(SERVICES.map(service => [service, 0]));
-  for (const [service, signal] of SIGNALS) {
-    if (signal.test(text)) scores.set(service, (scores.get(service) || 0) + (service === 'Web Development' ? 3 : 4));
+  for (const [service, signal, weight = 4] of SIGNALS) {
+    if (signal.test(text)) scores.set(service, weight);
   }
   const project = (Object.keys(PROJECTS) as ProjectSlug[]).find(slug => PROJECTS[slug].signal.test(text)) || null;
   if (project) for (const service of PROJECTS[project].services) scores.set(service, (scores.get(service) || 0) + 5);

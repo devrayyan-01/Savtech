@@ -16,7 +16,7 @@ uniform vec4 brush[${trailSamples}];
 uniform vec2 starts[${trailSamples}];
 uniform vec3 hoverPoint;
 uniform vec2 pointerVelocity;
-uniform vec3 lime;
+uniform vec3 accent;
 varying vec3 tint;
 varying float opacity;
 float strokeEnvelope(float age){
@@ -97,9 +97,9 @@ void main(){
   float diameter = .67+1.25*brightness+.62*seed;
   gl_PointSize=density*clamp(diameter*(width/990.),.8,5.);
   float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
-  vec3 night = mix(lime*.68,lime,smoothstep(.09,.65,level));
+  vec3 night = mix(accent*.68,accent,smoothstep(.09,.65,level));
   float glint = smoothstep(.66,.96,seed)*smoothstep(.42,.88,level);
-  vec3 highlight = mix(lime,vec3(1.,.99,.86),.18);
+  vec3 highlight = mix(accent,vec3(.88,1.,1.),.18);
   night = mix(night,highlight,.24*glint);
   tint = mix(night,highlight,plume*.55);
   float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
@@ -149,8 +149,8 @@ export default function ParticleHero() {
     const uniform=(name:string)=>gl.getUniformLocation(program,name);
     const clock=uniform('time'), brushUniform=uniform('brush[0]'), startsUniform=uniform('starts[0]');
     const size=uniform('size'), density=uniform('density'), still=uniform('still');
-    const rgb=getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().slice(1);
-    gl.uniform3f(uniform('lime'),parseInt(rgb.slice(0,2),16)/255,parseInt(rgb.slice(2,4),16)/255,parseInt(rgb.slice(4,6),16)/255);
+    const rgb=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().slice(1);
+    gl.uniform3f(uniform('accent'),parseInt(rgb.slice(0,2),16)/255,parseInt(rgb.slice(2,4),16)/255,parseInt(rgb.slice(4,6),16)/255);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     const brush=new Float32Array(trailSamples*4), starts=new Float32Array(trailSamples*2);
     for(let i=0;i<trailSamples;i++) brush[i*4+2]=-100;

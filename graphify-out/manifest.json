@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/page.tsx": {
-    "mtime": 1796676739.3777087,
-    "seen": 1796676750.7136629,
-    "ast_hash": "08bc53f639bf9e657985a82ffcc3c34f",
+    "mtime": 1797026151.8327665,
+    "seen": 1797026369.0254064,
+    "ast_hash": "c79ce97b311a0520092d72561e8b2a4c",
     "semantic_hash": ""
   },
   "app/products/[slug]/page.tsx": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "components/ParticleHero.tsx": {
-    "mtime": 1796334068.80645,
-    "seen": 1796334513.557557,
-    "ast_hash": "337bc9388501aaa6c8c2d795e0c8531f",
+    "mtime": 1797023301.8885312,
+    "seen": 1797023414.4618857,
+    "ast_hash": "c43e88a38f7f50ab4d4b5068d6ba213b",
     "semantic_hash": ""
   },
   "components/Planner.tsx": {
@@ -42,15 +42,15 @@
     "semantic_hash": ""
   },
   "components/planner-recommend.ts": {
-    "mtime": 1796678926.926392,
-    "seen": 1796679580.5839672,
-    "ast_hash": "08ceb2cdeb766d72a60d212b82e2039f",
+    "mtime": 1797025441.9556012,
+    "seen": 1797025708.564527,
+    "ast_hash": "a13b96323ecf17d4f83e3ef03d0f6c25",
     "semantic_hash": ""
   },
   "lib/catalog.ts": {
-    "mtime": 1796677196.6957881,
-    "seen": 1796677218.2866476,
-    "ast_hash": "896fdf9c424ab3c2610ec356e7135c89",
+    "mtime": 1797025402.7230914,
+    "seen": 1797025708.5645568,
+    "ast_hash": "8e1428a48cd663fb9c4b7e0aced320cd",
     "semantic_hash": ""
   },
   "compose.yaml": {
@@ -120,15 +120,15 @@
     "semantic_hash": ""
   },
   "components/ServiceChapters.tsx": {
-    "mtime": 1796339521.3176806,
-    "seen": 1796339641.5282252,
-    "ast_hash": "d5a0e5baaedaa9896508569542c37403",
+    "mtime": 1797025403.2084928,
+    "seen": 1797025708.5645032,
+    "ast_hash": "ca1db417ee18e8d4c55b5eaf90e68d8f",
     "semantic_hash": ""
   },
   "components/ServiceArtwork.tsx": {
-    "mtime": 1796341725.3337922,
-    "seen": 1796341735.778511,
-    "ast_hash": "f7304ecc938361ef9439026ac80f51d7",
+    "mtime": 1797025403.3603592,
+    "seen": 1797025708.564497,
+    "ast_hash": "646262a8dea0e970d96dc8a371a3c27d",
     "semantic_hash": ""
   },
   "components/StackLogo.tsx": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "components/ServiceReveal.tsx": {
-    "mtime": 1797015731.8984168,
-    "seen": 1797015941.8284452,
-    "ast_hash": "2eed6cf7b1f15478b018930c209086b4",
+    "mtime": 1797025611.2689657,
+    "seen": 1797025708.5645075,
+    "ast_hash": "ca4b63deef3fa25a73893c04d87b5a44",
     "semantic_hash": ""
   },
   "components/scroll-step-gestures.ts": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "app/portfolio/PortfolioDeck.tsx": {
-    "mtime": 1797016151.0417538,
-    "seen": 1797016243.6879523,
-    "ast_hash": "3176723955d6aa07b18fccb4c5cc5570",
+    "mtime": 1797026151.4746516,
+    "seen": 1797026369.0254116,
+    "ast_hash": "44394216e84b04d13f185bbc5069af16",
     "semantic_hash": ""
   },
   "components/homepage-motion.ts": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "app/portfolio/PortfolioListing.tsx": {
-    "mtime": 1797011777.1923532,
-    "seen": 1797015941.82836,
-    "ast_hash": "4cd34c080de01fa7e0227e0aa7b9dd53",
+    "mtime": 1797026151.5273612,
+    "seen": 1797026369.025415,
+    "ast_hash": "4f8e620bc2a22753814e7b7c44f2de2e",
     "semantic_hash": ""
   },
   "app/portfolio/by-service/page.tsx": {
@@ -282,15 +282,21 @@
     "semantic_hash": ""
   },
   "lib/portfolio-images.ts": {
-    "mtime": 1797015895.42991,
-    "seen": 1797015941.828483,
-    "ast_hash": "4a6cab994fd68c6b7eefcd5177c3ef4d",
+    "mtime": 1797026151.7337778,
+    "seen": 1797026369.0255625,
+    "ast_hash": "fc48fcecab4c23e7dbe48326ce133009",
     "semantic_hash": ""
   },
   "components/DashboardMoment.tsx": {
     "mtime": 1796757904.8409748,
     "seen": 1796757965.643603,
     "ast_hash": "f86294392af08d1e0fc25f6172818af1",
+    "semantic_hash": ""
+  },
+  "app/portfolio/PreviewWall.tsx": {
+    "mtime": 1797026151.6048267,
+    "seen": 1797026369.0254185,
+    "ast_hash": "0a8b61f043200132199d030df96d91cb",
     "semantic_hash": ""
   },
   "package-lock.json": {

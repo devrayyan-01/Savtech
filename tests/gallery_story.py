@@ -20,14 +20,15 @@ with sync_playwright() as playwright:
                 window.playedMoments.push(event.target.closest('[data-product]').dataset.product);
         });
     }""")
-    # Warm the first neighboring project with the same responsive image used on /portfolio.
+    # The first neighboring full cover should start loading from the homepage,
+    # before the visitor selects Portfolio or begins the first flip.
     page.wait_for_function("""() => performance.getEntriesByType('resource').some(resource =>
-        new URL(resource.name).pathname.endsWith('/brand-work-study.webp'))""")
+        new URL(resource.name).pathname === '/assets/gallery/brand-work-study.webp')""")
     intro_link = page.locator(".bridge a")
     assert intro_link.get_attribute("href") == "#work", "Homepage introduction skipped the S spiral"
     intro_link.click()
     page.wait_for_url("**/#work")
-    assert page.locator("main a[data-project]").count() == 0
+    assert page.get_by_role("group", name="Project previews").count() == 0
     assert gallery.get_by_role("heading", name="Our Products").count() == 1
     assert gallery.locator("[data-product]").count() == 6
     assert gallery.locator("[data-product] img[src]").count() == 6
@@ -152,32 +153,95 @@ with sync_playwright() as playwright:
 
     gallery.get_by_role("link", name="Explore more").click()
     page.wait_for_url("**/portfolio")
-    page.locator("a[data-project]").first.wait_for()
-    project_paths = page.locator("a[data-project]").evaluate_all("els => els.map(el => el.pathname)")
-    assert len(set(project_paths)) == 12
-    assert sum(path.startswith("/products/") for path in project_paths) == 6
-    assert sum(path.startswith("/portfolio/") for path in project_paths) == 6
+    assert page.get_by_role("group", name="Project previews").is_visible()
+    assert page.locator("#project-track").count() == 0
+    page.emulate_media(reduced_motion="reduce")
+    preview = page.get_by_role("group", name="Project previews")
+    card_link = preview.get_by_role("link")
+    destinations = set()
+    first_box = card_link.bounding_box()
+    for _ in range(12):
+        href = card_link.get_attribute("href")
+        assert href not in destinations
+        destinations.add(href)
+        box = card_link.bounding_box()
+        assert abs(box["width"] - first_box["width"]) <= 1
+        assert abs(box["height"] - first_box["height"]) <= 1
+        page.get_by_role("button", name="Next project").click()
+        page.wait_for_function("""old => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') !== old""",arg=href)
+    assert sum(href.startswith("/products/") for href in destinations) == 6
+    assert sum(href.startswith("/portfolio/") for href in destinations) == 6
+    assert card_link.get_attribute("href") == "/products/trivio"
+    assert page.get_by_role("combobox", name="Jump to project").count() == 0
+    page.emulate_media(reduced_motion="no-preference")
+    page.get_by_role("button", name="Next project").click()
+    page.wait_for_function("""() => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') === '/portfolio/morrow-identity'""")
 
-    direct = page.request.get(url + "/portfolio")
-    assert direct.ok and direct.headers.get("x-nextjs-cache") == "HIT"
-    filtered = page.request.get(url + "/portfolio?service=Web%20Development")
-    assert filtered.ok and '/products/sav-live' in filtered.text()
+    # Every deliberate activation counts, including a reversal before the first turn finishes.
+    catalog = page.get_by_role("article", name="Portfolio gallery")
+    catalog.evaluate("""el => {
+        const next = el.querySelector('[aria-label="Next project"]');
+        const prev = el.querySelector('[aria-label="Previous project"]');
+        next.click(); next.click(); prev.click();
+    }""")
+    page.wait_for_function("""() => document.querySelector('[aria-label="Project previews"] a').getAttribute('href') === '/portfolio/object-store'""")
+    page.wait_for_timeout(250)
+    assert card_link.get_attribute("href") == "/portfolio/object-store"
 
-    # Even a delayed route response must not block opening the image gallery from the header.
-    instant = browser.new_page(viewport={"width":390, "height":844})
+    # Delay the detailed cover indefinitely. The incoming face must already have
+    # its real preview when the original 360 ms turn exposes the new project.
+    cold = browser.new_page(viewport={"width": 1280, "height": 800})
+    gallery_response = cold.request.get(url + "/portfolio")
+    assert gallery_response.ok and gallery_response.headers.get("x-nextjs-cache") == "HIT"
+    filtered = cold.request.get(url + "/portfolio?service=Web%20Development")
+    assert filtered.ok and 'aria-label="Open Sav Live"' in filtered.text()
+    pending = []
+    cold.route("**/assets/covers/brand-work-study.webp", lambda route: pending.append(route))
+    cold.goto(url + "/portfolio", wait_until="domcontentloaded")
+    next_project = cold.get_by_role("button", name="Next project")
+    cold.wait_for_function("""() => [...document.querySelectorAll('canvas')].some(c => c.width !== 300)""")
+    next_project.click()
+    cold.wait_for_function("""() => document.querySelector('[data-project]').dataset.project === 'brand-work-study'""")
+    durations = cold.locator("[data-project]").evaluate("""s => s.getAnimations({subtree:true})
+        .filter(a => a.animationName?.includes('turn')).map(a => a.effect.getTiming().duration)""")
+    assert durations == [360], durations
+    preview = cold.locator('a[aria-label="Open Morrow Identity"] img[src="/assets/walls/brand-work-study.webp"]')
+    preview.wait_for()
+    assert preview.evaluate("img => img.complete && img.naturalWidth > 0")
+    cold.wait_for_function("() => !document.querySelector('[data-project]').hasAttribute('data-direction')")
+    assert pending, "The detailed image should still be waiting on the network"
+    assert preview.is_visible()
+    # Hide the waiting full image and compare the actual painted card. The
+    # thumbnail should already own these pixels even with that layer present.
+    face = cold.get_by_role("link", name="Open Morrow Identity")
+    before = face.screenshot()
+    face.locator("img[srcset]").evaluate("img => img.style.visibility = 'hidden'")
+    assert face.screenshot() == before, "The pending cover obscured its preview"
+    face.locator("img[srcset]").evaluate("img => img.style.removeProperty('visibility')")
+    for request in pending:
+        request.continue_()
+    cold.wait_for_function("""() => [...document.querySelectorAll('a[aria-label="Open Morrow Identity"] img[srcset]')]
+        .some(img => img.complete && img.naturalWidth > 480)""")
+    cold.close()
+
+    # Even a delayed route response must not block opening or using the deck.
+    instant = browser.new_page(viewport={"width": 390, "height": 844})
     delayed = []
     hold_route = True
     instant.route("**/portfolio?*rsc=*", lambda request: delayed.append(request) if hold_route else request.continue_())
     instant.goto(url, wait_until="domcontentloaded")
     instant.wait_for_function("document.querySelector('#work')?.dataset.ready && !document.documentElement.dataset.intro")
-    instant.get_by_role("button", name="Menu", exact=True).click()
+    instant.get_by_role("button", name="Menu").click()
     instant.get_by_role("navigation", name="Main").get_by_role("link", name="Portfolio").evaluate("link => link.click()")
-    instant.locator('a[data-project][href="/products/trivio"]').wait_for(timeout=1500)
+    instant.get_by_role("link", name="Open Trivio").wait_for(timeout=1500)
+    instant.get_by_role("button", name="Next project").click()
+    instant.get_by_role("link", name="Open Morrow Identity").wait_for(timeout=1500)
     assert delayed
     hold_route = False
     for request in delayed:
         request.continue_()
     instant.wait_for_url("**/portfolio")
+    assert instant.get_by_role("link", name="Open Morrow Identity").is_visible()
     instant.close()
 
     static = browser.new_page(java_script_enabled=False)

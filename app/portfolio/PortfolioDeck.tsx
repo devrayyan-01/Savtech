@@ -1,128 +1,152 @@
 'use client';
 
 import Link from 'next/link';
-import { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PortfolioSlide } from '../../lib/portfolio-images';
-import { coverSizes, portfolioImageSources } from '../../lib/portfolio-images';
+import { listenForSteps } from '../../components/scroll-step-gestures';
+import { canWarmPortfolio, coverSizes, portfolioImageSources, warmCover } from '../../lib/portfolio-images';
+import HoverIcon from '../../components/HoverIcon';
+import PreviewWall from './PreviewWall';
 import styles from './portfolio.module.css';
 
-const lanes = [-31, 17, -8, 29, -26, 7, 32, -17, 18, -32, 1, 25];
-
-function ProjectCard({ entry, index, motion }: { entry: PortfolioSlide; index: number; motion: boolean }) {
-  return <Link href={entry.href} className={motion ? styles.frame : styles.staticFrame}
-    data-project={entry.id}
-    style={motion ? {'--lane': `${lanes[index % lanes.length]}vw`, '--order': index} as CSSProperties : undefined}>
-    <span className={styles.frameArt}>
-      <img src={entry.image} srcSet={portfolioImageSources(entry)}
-        sizes={coverSizes}
-        alt={entry.alt} loading={index < 3 ? 'eager' : 'lazy'} decoding="async" draggable={false}/>
-    </span>
-    <span className={styles.frameCaption}><span>{String(index + 1).padStart(2, '0')} / {entry.service}</span><strong>{entry.title}</strong></span>
-  </Link>;
+function Cover({ entry }: { entry: PortfolioSlide }) {
+  const thumbnail = '/assets/walls/' + entry.image.split('/').pop();
+  return <span className={styles.art}>
+    <img src={thumbnail} alt="" aria-hidden="true" draggable={false}/>
+    <img src={entry.image} srcSet={portfolioImageSources(entry)} sizes={coverSizes}
+      alt={entry.alt} decoding="async" fetchPriority="high" draggable={false}/>
+  </span>;
 }
 
-export default function PortfolioDeck({ entries, motion = true }: { entries: PortfolioSlide[]; motion?: boolean }) {
-  const scene = useRef<HTMLElement>(null);
+export default function PortfolioDeck({ entries }: { entries: PortfolioSlide[] }) {
+  const [index, setIndex] = useState(0);
+  const [turn, setTurn] = useState<{ from: number; direction: number } | null>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const selected = useRef(0);
+  const dragged = useRef(false);
+  const prepared = useRef(new Map<string, HTMLImageElement>());
+  const count = entries.length;
+  const wrap = (i: number) => (i + count) % count;
+  const entry = entries[index];
+  const flip = useCallback((direction: number, loop = true) => {
+    if (count < 2) return false;
+    const from = selected.current;
+    const dest = from + direction;
+    if (!loop && (dest < 0 || dest >= count)) return false;
+    const next = (dest + count) % count;
+    selected.current = next;
+    setIndex(next);
+    setTurn(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? null : { from, direction });
+    return true;
+  }, [count]);
 
-  useLayoutEffect(() => {
-    if (!motion || !scene.current) return;
-    const stage = scene.current;
-    const frames = Array.from(stage.querySelectorAll<HTMLElement>(`.${styles.frame}`));
-    const letters = Array.from(stage.querySelectorAll<HTMLElement>(`.${styles.stageHead} h1 span`));
-    const hint = stage.querySelector<HTMLElement>(`.${styles.stageHint}`);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktop = window.matchMedia('(min-width: 64rem) and (pointer: fine)');
-    let timeline: gsap.core.Timeline | undefined;
-    let mobileTweens: gsap.core.Tween[] = [];
+  useEffect(() => {
+    if (!turn) return;
+    // Only the decorative outgoing face depends on the animation.
+    const timeout = window.setTimeout(() => setTurn(null), 390);
+    return () => window.clearTimeout(timeout);
+  }, [turn]);
 
-    const build = () => {
-      timeline?.scrollTrigger?.kill();
-      timeline?.kill();
-      mobileTweens.forEach(tween => { tween.scrollTrigger?.kill(); tween.kill(); });
-      mobileTweens = [];
-      stage.removeAttribute('data-motion-ready');
-      gsap.set(frames, { clearProps: 'transform,opacity' });
-      gsap.set(letters, { clearProps: 'transform,opacity' });
-      if (hint) gsap.set(hint, { clearProps: 'opacity,visibility' });
-      frames.forEach(frame => { frame.removeAttribute('aria-hidden'); frame.removeAttribute('tabindex'); });
-      if (reduced.matches || !frames.length) return;
+  useEffect(() => {
+    if (count < 2 || !canWarmPortfolio()) return;
+    const offsets = [1, 2, -1, 0];
+    const nearby = offsets.map(offset => entries[(index + offset + count) % count]);
+    const cache = prepared.current;
+    for (const entry of nearby) {
+      if (!cache.has(entry.image)) cache.set(entry.image, warmCover(entry, entry === nearby[0] ? 'auto' : 'low'));
+    }
+    for (const key of cache.keys()) {
+      if (!nearby.some(entry => entry.image === key)) cache.delete(key);
+    }
+  }, [entries, index, count]);
 
-      gsap.registerPlugin(ScrollTrigger);
-      if (!desktop.matches) {
-        mobileTweens = frames.map((frame, index) => gsap.fromTo(frame,
-          { y: 58, rotation: index % 2 ? 4 : -4, scale: .96 },
-          { y: 0, rotation: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'top 58%', scrub: true } }));
-        return;
-      }
-      frames.forEach(frame => { frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1; });
-      const height = () => window.innerHeight;
-      stage.setAttribute('data-motion-ready', '');
-      timeline = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: stage,
-          start: 'top top',
-          end: () => `+=${Math.round(height() * (frames.length * 0.62 + 1.8))}`,
-          scrub: true,
-          pin: true,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-        },
-      });
-      letters.forEach((letter, index) => timeline!.fromTo(letter,
-        { y: () => height() * .25 },
-        { y: 0, duration: 3.8, immediateRender: true }, index * .7));
-      if (hint) timeline.to(hint, { autoAlpha: 0, duration: 1 }, .5);
-      frames.forEach((frame, index) => {
-        const start = index * 0.78;
-        const tilt = index % 2 ? 20 : -20;
-        timeline!.fromTo(frame,
-          { xPercent: -50, yPercent: -50, y: () => height() * (0.5 + 0.2 * index), rotation: tilt, scale: 0.8 },
-          { y: () => -height() * 0.8, rotation: -tilt * 0.25, scale: 1, duration: 5.2, immediateRender: true },
-          start);
-      });
-      ScrollTrigger.refresh();
-    };
-
-    build();
-    reduced.addEventListener('change', build);
-    desktop.addEventListener('change', build);
+  const flipRef = useRef(flip);
+  useEffect(() => { flipRef.current = flip; }, [flip]);
+  useEffect(() => {
+    const previews = scene.current;
+    const main = previews?.closest('main');
+    const header = document.querySelector<HTMLElement>('.site-header');
+    if (!previews || !main || !header) return;
+    // Claim a horizontal drag so native scroll inertia cannot consume the next tap.
+    function claimSwipe(event: TouchEvent) {
+      if (!start.current || !event.cancelable || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const dx = Math.abs(touch.clientX - start.current.x);
+      if (dx > 8 && dx > Math.abs(touch.clientY - start.current.y)) event.preventDefault();
+    }
+    previews.addEventListener('touchmove', claimSwipe, { passive: false });
+    const measure = () => main.style.setProperty('--portfolio-header-height', header.offsetHeight + 'px');
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    const stop = listenForSteps(main, direction => {
+      // Below the gallery, native scrolling brings the full composition back into view.
+      if (main.getBoundingClientRect().top < header.offsetHeight - 2) return false;
+      return flipRef.current(direction, false);
+    });
     return () => {
-      reduced.removeEventListener('change', build);
-      desktop.removeEventListener('change', build);
-      timeline?.scrollTrigger?.kill();
-      timeline?.kill();
-      mobileTweens.forEach(tween => { tween.scrollTrigger?.kill(); tween.kill(); });
-      gsap.set(frames, { clearProps: 'transform,opacity' });
-      gsap.set(letters, { clearProps: 'transform,opacity' });
-      if (hint) gsap.set(hint, { clearProps: 'opacity,visibility' });
-      frames.forEach(frame => { frame.removeAttribute('aria-hidden'); frame.removeAttribute('tabindex'); });
-      stage.removeAttribute('data-motion-ready');
+      previews.removeEventListener('touchmove', claimSwipe);
+      observer.disconnect();
+      stop();
     };
-  }, [entries, motion]);
+  }, []);
 
-  return <article className={styles.gallery} aria-label="Portfolio projects">
-    <section className={styles.stage} ref={scene} aria-label="Portfolio image sequence">
-      <div className={styles.stageHead}>
-        <h1 aria-label="Portfolio">{'portfolio'.split('').map((letter, index) =>
-          <span key={index} style={{'--letter': index} as CSSProperties} aria-hidden="true">{letter}</span>)}</h1>
-        <p className={styles.stageHint}>Scroll to explore <span aria-hidden="true">↓</span></p>
+  const ordinal = (n: number) => String(n + 1).padStart(2, '0');
+  return <article className={styles.gallery} aria-label="Portfolio gallery"
+    onKeyDown={event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      if (!event.repeat) flip(event.key === 'ArrowRight' ? 1 : -1);
+    }}>
+    <div className={styles.scene} ref={scene} tabIndex={0} role="group" aria-label="Project previews"
+      data-project={entry.id} data-direction={turn?.direction}
+      onPointerDown={event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        start.current = { x: event.clientX, y: event.clientY };
+        dragged.current = false;
+        const target = event.target instanceof Element ? event.target.closest('a') : null;
+        (target ?? event.currentTarget).setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        if (start.current && Math.hypot(event.clientX - start.current.x, event.clientY - start.current.y) > 8) dragged.current = true;
+      }}
+      onPointerCancel={() => { start.current = null; dragged.current = true; }}
+      onPointerUp={event => {
+        const origin = start.current;
+        start.current = null;
+        if (!origin) return;
+        const dx = event.clientX - origin.x;
+        if (Math.abs(dx) >= 30 && Math.abs(dx) > Math.abs(event.clientY - origin.y)) flip(dx < 0 ? 1 : -1);
+      }}>
+      {count > 1 && (turn && turn.from !== index ? [turn.from, index] : [index]).map(position =>
+        <div className={styles.walls} key={position} data-incoming={position === index || undefined}>
+          <PreviewWall entry={entries[wrap(position - 1)]} side="left" label={ordinal(position)}/>
+          <PreviewWall entry={entries[wrap(position + 1)]} side="right" label={entries[position].title}/>
+        </div>
+      )}
+      <div className={styles.sheet}>
+        <Link className={styles.face} href={entry.href} aria-label={`Open ${entry.title}`} draggable={false}
+          onClick={event => {
+            if (event.detail > 0 && dragged.current) event.preventDefault();
+          }}>
+          <span key={entry.id} className={styles.cardFaces}>
+            {turn && <span className={styles.departing} aria-hidden="true"><Cover entry={entries[turn.from]}/></span>}
+            <span className={styles.arriving}><Cover entry={entry}/></span>
+          </span>
+        </Link>
       </div>
-      <div className={styles.frames}>
-        {entries.map((entry, index) => <ProjectCard key={entry.id} entry={entry} index={index} motion={motion}/>)}
+    </div>
+    <div className={styles.caption}>
+      <div aria-live="polite" aria-atomic="true">
+        <p className={styles.category}>{entry.service}</p>
+        <h2 className={count > 1 ? styles.compactTitle : undefined}>{entry.title}</h2>
       </div>
-    </section>
-    <section className={styles.directory} aria-label="All projects">
-      <div className={styles.directoryHead}><h2>All projects<span>.</span></h2></div>
-      <ol>{entries.map((entry, index) => <li key={entry.id}><Link href={entry.href}>
-        <span className={styles.directoryNumber}>{String(index + 1).padStart(2, '0')}</span>
-        <span className={styles.directoryTitle}>{entry.title}</span>
-        <span className={styles.directoryService}>{entry.service}</span>
-        <span className={styles.directoryArrow} aria-hidden="true">↗</span>
-      </Link></li>)}</ol>
-    </section>
+      {count > 1 && <div className={styles.controls}>
+        <button type="button" className="action action-primary" aria-label="Previous project" onClick={() => flip(-1)}><HoverIcon name="left"/></button>
+        <button type="button" className="action action-primary" aria-label="Next project" onClick={() => flip(1)}><HoverIcon name="right"/></button>
+      </div>}
+    </div>
+    <noscript><ul>{entries.map(item => <li key={item.id}><a href={item.href}>{item.title}</a></li>)}</ul></noscript>
   </article>;
 }
