@@ -1,12 +1,16 @@
 ---
 type: current-state
 project: "Savtech"
-updated: 2026-12-09
+updated: 2026-12-12
 ---
 
 # Savtech Current State
 
 ## Verified state
+
+The homepage Services section now scrolls eight linked service cards horizontally across the word “services.” Each card names its related project. Browse all services opens the directory, which is also the default when motion is reduced or scripts are disabled. This replaces the Services S described in the earlier notes below.
+
+The standalone Portfolio page now presents all twelve projects as rising, tilted image links over staggered lettering. Phones use a vertically scrolling gallery. A project list provides direct navigation. This replaces the standalone flip gallery; the homepage Products section retains its six-product orbit. The previous version is saved in Git at `before-studio-motion-2026-12-11`, pointing to `77e9ae6`.
 
 The Agency deliverable selector sizes its lime underline to the active title’s rendered text, superseding the fixed short mark. For wrapped labels it follows the bottom line. The descriptions share a grid row sized by the longest entry, giving the action buttons a stable position when the chapter changes.
 

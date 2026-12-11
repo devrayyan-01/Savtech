@@ -35,7 +35,7 @@ def check(browser, base, mobile):
         return el && Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)) < 3
             && document.querySelector('#primary-links [aria-current]')?.textContent === 'Agency';
     }""")
-    assert page.get_by_role("heading",name="Meet Savtech.").is_visible()
+    assert page.locator("#agency-title").inner_text() == "One team from first sketch to launch."
     page.go_back()
     page.wait_for_url("**/portfolio")
     assert page.locator("#primary-links [aria-current]").text_content() == "Portfolio"
